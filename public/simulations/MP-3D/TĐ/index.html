@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cấu tạo Trái Đất 3D</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#070b16;font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;color:#e8edf7}
+#app{position:relative;width:100%;height:100%;min-height:360px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#18264a 0%,#0a1020 62%,#05070f 100%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.pn{position:absolute;background:rgba(10,16,32,.84);border:1px solid #2a3b62;border-radius:10px;padding:12px;overflow:auto}
+#ctl{top:12px;left:12px;width:252px;max-height:calc(100% - 24px)}
+#info{top:12px;right:12px;width:292px;max-height:calc(100% - 24px)}
+h1{font-size:16px;margin:0 0 2px}
+h2{font-size:13px;margin:12px 0 6px;color:#f2c46b;font-weight:600}
+.sub{margin:0;color:#9fb0cf;font-size:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;color:#e8edf7;background:#1a2748;border:1px solid #33497a;border-radius:7px;padding:6px 8px;cursor:pointer}
+button:hover{background:#243562}
+button[aria-pressed=true]{background:#c9822b;border-color:#f2c46b;color:#190d00}
+button:focus-visible,input:focus-visible{outline:2px solid #f2c46b;outline-offset:1px}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.row label{flex:1;cursor:pointer}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #fff4}
+.ly{padding:3px 4px;border-radius:7px;margin:2px 0}
+.ly.on{background:#1f2f57}
+.ly button{flex:1;text-align:left;background:none;border:0;padding:2px 0}
+input[type=range]{width:100%;accent-color:#f2c46b}
+.hint{font-size:12px;color:#9fb0cf;margin-top:10px}
+#info dl{margin:8px 0 0;display:grid;grid-template-columns:96px 1fr;gap:5px 8px}
+#info dt{color:#9fb0cf;font-size:12px}
+#info dd{margin:0}
+.note{font-size:12px;color:#9fb0cf;margin-top:10px;border-top:1px solid #2a3b62;padding-top:8px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0a1020;font-size:16px}
+#msg[hidden]{display:none}
+@media (max-width:760px){
+ #ctl{width:196px;font-size:12px;max-height:62%}
+ #info{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:34%}
+ #info dl{grid-template-columns:84px 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <canvas id="cv" aria-label="Mô hình 3D cấu tạo Trái Đất"></canvas>
+ <aside id="ctl" class="pn">
+  <h1>Cấu tạo Trái Đất</h1>
+  <p class="sub">Kéo chuột để xoay, cuộn để phóng to hoặc thu nhỏ, bấm vào một lớp để xem thông tin.</p>
+  <h2>Cắt lớp</h2>
+  <div class="seg" id="modes">
+   <button data-m="all" aria-pressed="true">Nguyên vẹn</button>
+   <button data-m="octant" aria-pressed="false">Cắt 1/8</button>
+   <button data-m="half" aria-pressed="false">Cắt đôi</button>
+   <button data-m="slice" aria-pressed="false">Lát cắt ngang</button>
+  </div>
+  <div id="sliceBox" hidden>
+   <div class="row"><label for="slice">Vị trí lát cắt</label></div>
+   <input id="slice" type="range" min="-2" max="2" step="0.02" value="0">
+  </div>
+  <h2>Bóc tách các lớp</h2>
+  <div id="layers"></div>
+  <div class="seg" style="margin-top:6px">
+   <button id="peel">Bóc lớp ngoài</button>
+   <button id="restore">Khôi phục</button>
+  </div>
+  <div class="row" style="margin-top:8px"><label for="gap">Tách rời các lớp</label></div>
+  <input id="gap" type="range" min="0" max="4.2" step="0.05" value="0">
+  <h2>Hiển thị</h2>
+  <div class="row"><input id="auto" type="checkbox"><label for="auto">Tự động quay</label></div>
+  <button id="reset" style="margin-top:4px">Đặt lại góc nhìn</button>
+ </aside>
+ <section id="info" class="pn" aria-live="polite"></section>
+ <div id="msg" hidden></div>
+</div>
+<script>
+(function(){
+'use strict';
+var URLS=['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
+var $=function(id){return document.getElementById(id)};
+function fail(t){var m=$('msg');m.hidden=false;m.textContent=t||'Không tải được thư viện 3D (Three.js). Hãy kiểm tra kết nối Internet rồi tải lại trang (F5).'}
+function load(i){
+  if(i>=URLS.length){fail();return}
+  var s=document.createElement('script');s.src=URLS[i];
+  s.onload=function(){window.THREE?start():load(i+1)};
+  s.onerror=function(){load(i+1)};
+  document.head.appendChild(s);
+}
+load(0);
+
+/* Bán kính cảnh 3D: Trái Đất = 2 đơn vị. Vỏ được phóng to khoảng 5 lần để nhìn thấy. */
+var L=[
+ {n:'Vỏ Trái Đất',r:2.0,c:0x3f7d5a,em:0x000000,depth:'0 – 5…70 km (trung bình khoảng 35 km)',rad:'6 336 – 6 371 km',st:'Rắn',t:'Từ khoảng 15 °C ở mặt đất đến khoảng 400 – 900 °C ở đáy vỏ',d:'2,7 – 3,0 g/cm³',p:'0 – khoảng 1 GPa',comp:'Đá silicat: granit (lục địa), bazan (đáy đại dương)',note:'Lớp mỏng nhất, gồm vỏ lục địa (dày hơn) và vỏ đại dương (mỏng hơn). Cùng phần trên cùng của manti tạo thành thạch quyển, bị chia thành các mảng kiến tạo.'},
+ {n:'Manti trên',r:1.94,c:0xc2512d,em:0x2a0d04,depth:'Từ đáy vỏ đến khoảng 660 km',rad:'5 711 – 6 336 km',st:'Rắn, phần trên cùng dẻo (quyển mềm)',t:'Khoảng 900 – 1 500 °C',d:'3,3 – 4,4 g/cm³',p:'Khoảng 1 – 23 GPa',comp:'Đá peridotit giàu magie và sắt',note:'Đá ở quyển mềm có thể chảy rất chậm, tạo ra dòng đối lưu làm các mảng thạch quyển dịch chuyển.'},
+ {n:'Manti dưới',r:1.793,c:0xe27d2f,em:0x3a1a06,depth:'Khoảng 660 – 2 890 km',rad:'3 481 – 5 711 km',st:'Rắn, chịu áp suất rất lớn',t:'Khoảng 1 900 – 3 700 °C',d:'4,4 – 5,6 g/cm³',p:'Khoảng 23 – 136 GPa',comp:'Khoáng vật silicat của magie và sắt ở dạng nén chặt',note:'Chiếm phần lớn thể tích Trái Đất. Manti (trên và dưới) dày khoảng 2 900 km.'},
+ {n:'Nhân ngoài',r:1.09,c:0xf2b632,em:0x5a3a05,depth:'Khoảng 2 890 – 5 150 km',rad:'1 221 – 3 481 km',st:'Lỏng',t:'Khoảng 4 000 – 5 000 °C',d:'9,9 – 12,2 g/cm³',p:'Khoảng 136 – 329 GPa',comp:'Hợp kim sắt và niken, có thêm một lượng nhỏ nguyên tố nhẹ',note:'Sự chuyển động của kim loại lỏng ở đây tạo ra từ trường của Trái Đất.'},
+ {n:'Nhân trong',r:0.383,c:0xfff1b0,em:0x8a7a30,depth:'Khoảng 5 150 – 6 371 km',rad:'0 – 1 221 km',st:'Rắn',t:'Khoảng 5 000 – 5 400 °C',d:'12,6 – 13,0 g/cm³',p:'Khoảng 329 – 364 GPa',comp:'Chủ yếu là sắt và niken',note:'Rất nóng nhưng vẫn ở thể rắn vì áp suất cực lớn.'}
+];
+var gl,start_;
+function start(){
+  var T=THREE,cv=$('cv'),app=$('app'),R;
+  try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}
+  catch(e){fail('Trình duyệt không bật được WebGL. Hãy dùng Chrome hoặc Edge bản mới và bật tăng tốc phần cứng.');return}
+  R.localClippingEnabled=true;
+  var scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,100);
+  scene.add(cam);
+  scene.add(new T.AmbientLight(0xffffff,.55));
+  var dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(2,3,4);cam.add(dl);
+
+  /* Bề mặt Trái Đất sinh bằng nhiễu 3D: không cần ảnh ngoài, không có đường nối ở kinh tuyến 180° */
+  function hash(x,y,z,s){var n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1442695041)+Math.imul(s,1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295}
+  function sm(t){return t*t*(3-2*t)}
+  function lp(a,b,t){return a+(b-a)*t}
+  function vn(x,y,z,s){var xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),fx=sm(x-xi),fy=sm(y-yi),fz=sm(z-zi);
+    return lp(lp(lp(hash(xi,yi,zi,s),hash(xi+1,yi,zi,s),fx),lp(hash(xi,yi+1,zi,s),hash(xi+1,yi+1,zi,s),fx),fy),
+              lp(lp(hash(xi,yi,zi+1,s),hash(xi+1,yi,zi+1,s),fx),lp(hash(xi,yi+1,zi+1,s),hash(xi+1,yi+1,zi+1,s),fx),fy),fz)}
+  function fbm(x,y,z,s,o){var a=1,f=1,t=0,n=0;for(var i=0;i<o;i++){t+=a*vn(x*f,y*f,z*f,s+i);n+=a;a*=.5;f*=2.03}return t/n}
+  function mix(a,b,t){t=t<0?0:t>1?1:t;return[lp(a[0],b[0],t),lp(a[1],b[1],t),lp(a[2],b[2],t)]}
+  var SEA=.55;
+  function col(h,m,la,ice){
+    var c;
+    if(h<SEA)c=mix([58,150,186],[8,34,80],Math.pow(Math.min(1,(SEA-h)/.2),.6));
+    else{var e=h-SEA;
+      if(e<.012)c=[216,198,142];
+      else{c=mix([40,108,54],[198,168,100],(.5-m)*5+.4);
+        c=mix(c,[118,104,90],(e-.07)/.07);c=mix(c,[246,249,252],(e-.13)/.04)}}
+    return mix(c,[240,246,252],ice)
+  }
+  function planet(){
+    var W=1024,H=512,cs=[],im=[];
+    for(var k=0;k<3;k++){var c=document.createElement('canvas');c.width=W;c.height=H;cs.push(c);im.push(c.getContext('2d').createImageData(W,H))}
+    for(var y=0;y<H;y++){var lat=(.5-(y+.5)/H)*Math.PI,cl=Math.cos(lat),py=Math.sin(lat);
+      for(var x=0;x<W;x++){var lon=(x+.5)/W*6.2832,px=cl*Math.cos(lon),pz=cl*Math.sin(lon);
+        var h=fbm(px*2+3,py*2+3,pz*2+3,11,6),m=fbm(px*2.6,py*2.6,pz*2.6,40,3);
+        var ice=(Math.abs(lat)/1.5708+(h-.5)*.25-.8)/.06;ice=ice<0?0:ice>1?1:ice;
+        var c=col(h,m,0,ice),o=(y*W+x)*4,hb=(h<SEA?SEA:h),g=(hb-.5)/.3*255,sp=h<SEA?210*(1-ice):25;
+        im[0].data[o]=c[0];im[0].data[o+1]=c[1];im[0].data[o+2]=c[2];im[0].data[o+3]=255;
+        im[1].data[o]=im[1].data[o+1]=im[1].data[o+2]=g<0?0:g>255?255:g;im[1].data[o+3]=255;
+        im[2].data[o]=im[2].data[o+1]=im[2].data[o+2]=sp;im[2].data[o+3]=255}}
+    var out=cs.map(function(c,k){c.getContext('2d').putImageData(im[k],0,0);return new T.CanvasTexture(c)});
+    var cw=512,ch=256,cc=document.createElement('canvas');cc.width=cw;cc.height=ch;var cx=cc.getContext('2d'),ci=cx.createImageData(cw,ch);
+    for(var y2=0;y2<ch;y2++){var la=(.5-(y2+.5)/ch)*Math.PI,cl2=Math.cos(la);
+      for(var x2=0;x2<cw;x2++){var lo=(x2+.5)/cw*6.2832,n=fbm(cl2*Math.cos(lo)*3,Math.sin(la)*3,cl2*Math.sin(lo)*3,77,5),a=(n-.5)/.16,o2=(y2*cw+x2)*4;
+        a=a<0?0:a>1?1:a;ci.data[o2]=ci.data[o2+1]=ci.data[o2+2]=255;ci.data[o2+3]=a*215}}
+    cx.putImageData(ci,0,0);out.push(new T.CanvasTexture(cc));
+    out.forEach(function(t){t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())});
+    return out
+  }
+  var pt=planet(),tx=pt[0],tb=pt[1],ts=pt[2],tc=pt[3];
+  var meshes=[],geos=[],mats=[];
+  L.forEach(function(d,i){
+    var geo=new T.SphereGeometry(d.r,64,48);
+    var mat=i?new T.MeshStandardMaterial({color:d.c,roughness:.8,metalness:0,side:T.DoubleSide,emissive:d.em})
+             :new T.MeshPhongMaterial({map:tx,bumpMap:tb,bumpScale:2,specularMap:ts,specular:0x556677,shininess:28,side:T.DoubleSide,emissive:d.em});
+    var m=new T.Mesh(geo,mat);m.userData.i=i;scene.add(m);meshes.push(m);geos.push(geo);mats.push(mat)
+  });
+  /* Mây và khí quyển gắn vào lớp vỏ, nên di chuyển và ẩn cùng lớp vỏ */
+  var cm=new T.MeshLambertMaterial({map:tc,transparent:true,depthWrite:false}),
+      clouds=new T.Mesh(new T.SphereGeometry(2.03,64,48),cm);
+  clouds.raycast=function(){};meshes[0].add(clouds);geos.push(clouds.geometry);mats.push(cm);
+  var am=new T.ShaderMaterial({side:T.BackSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false,
+    vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vN;void main(){float i=pow(max(0.,-dot(vN,vec3(0.,0.,1.))),1.6)*2.6;gl_FragColor=vec4(.3,.58,1.,1.)*i;}'}),
+      atm=new T.Mesh(new T.SphereGeometry(2.22,48,32),am);
+  atm.raycast=function(){};meshes[0].add(atm);geos.push(atm.geometry);
+  var sa=new Float32Array(1800);
+  for(var q=0;q<600;q++){var u=Math.random()*2-1,a=Math.random()*6.2832,rr=Math.sqrt(1-u*u);sa[q*3]=45*rr*Math.cos(a);sa[q*3+1]=45*u;sa[q*3+2]=45*rr*Math.sin(a)}
+  var sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sa,3));
+  var smat=new T.PointsMaterial({color:0xbcd2ff,size:1.4,sizeAttenuation:false,transparent:true,opacity:.75,depthWrite:false});
+  scene.add(new T.Points(sg,smat));
+
+  var S={mode:'all',vis:[1,1,1,1,1],sel:0,gap:0,sliceY:0};
+  var planes=[],inter=false;
+  var th=.6,ph=1.2,dist=6.5,dirty=true,raf=0,inView=true,user=false;
+
+  function setCam(){
+    cam.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));
+    cam.lookAt(0,0,0)
+  }
+  function applyClip(){
+    var P=function(x,y,z,c){return new T.Plane(new T.Vector3(x,y,z),c)};
+    inter=false;
+    if(S.mode==='octant'){planes=[P(-1,0,0,0),P(0,-1,0,0),P(0,0,-1,0)];inter=true}
+    else if(S.mode==='half')planes=[P(0,0,-1,0)];
+    else if(S.mode==='slice')planes=[P(0,-1,0,S.sliceY)];
+    else planes=[];
+    mats.forEach(function(m){m.clippingPlanes=planes.length?planes:null;m.clipIntersection=inter;m.needsUpdate=true});
+    atm.visible=S.mode==='all';need()
+  }
+  function applyLayout(){
+    meshes.forEach(function(m,i){m.visible=!!S.vis[i];m.position.x=(i-2)*S.gap;
+      var hi=new T.Color(L[i].em);if(i===S.sel)hi.addScalar(.14);m.material.emissive.copy(hi)});
+    need()
+  }
+  function need(){dirty=true;if(!raf)raf=requestAnimationFrame(loop)}
+  function loop(){
+    raf=0;
+    if(document.hidden||!inView){return}
+    if($('auto').checked&&!user){th+=.004;clouds.rotation.y+=.0007;dirty=true}
+    if(dirty){dirty=false;setCam();R.render(scene,cam)}
+    if($('auto').checked)raf=requestAnimationFrame(loop)
+  }
+
+  /* Giao diện */
+  var box=$('layers');
+  L.forEach(function(d,i){
+    var r=document.createElement('div');r.className='row ly';r.id='ly'+i;
+    r.innerHTML='<input type="checkbox" checked aria-label="Hiện '+d.n+'"><span class="dot" style="background:#'+('000000'+d.c.toString(16)).slice(-6)+'"></span><button type="button">'+d.n+'</button>';
+    r.firstChild.onchange=function(e){S.vis[i]=e.target.checked?1:0;applyLayout()};
+    r.lastChild.onclick=function(){select(i)};
+    box.appendChild(r)
+  });
+  function syncList(){
+    L.forEach(function(d,i){var r=$('ly'+i);r.firstChild.checked=!!S.vis[i];r.className='row ly'+(i===S.sel?' on':'')})
+  }
+  function select(i){
+    S.sel=i;var d=L[i];
+    $('info').innerHTML='<h1>'+d.n+'</h1><p class="sub">'+d.note+'</p><dl>'+
+     '<dt>Độ sâu</dt><dd>'+d.depth+'</dd><dt>Bán kính</dt><dd>'+d.rad+'</dd><dt>Trạng thái</dt><dd>'+d.st+'</dd>'+
+     '<dt>Nhiệt độ</dt><dd>'+d.t+'</dd><dt>Khối lượng riêng</dt><dd>'+d.d+'</dd><dt>Áp suất</dt><dd>'+d.p+'</dd>'+
+     '<dt>Thành phần</dt><dd>'+d.comp+'</dd></dl>'+
+     '<div class="note">Mô hình không theo đúng tỉ lệ ở lớp vỏ: vỏ được phóng to khoảng 5 lần để dễ quan sát. Số liệu là giá trị gần đúng.</div>';
+    syncList();applyLayout()
+  }
+  document.querySelectorAll('#modes button').forEach(function(b){
+    b.onclick=function(){
+      S.mode=b.dataset.m;
+      document.querySelectorAll('#modes button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      $('sliceBox').hidden=S.mode!=='slice';applyClip()
+    }
+  });
+  $('slice').oninput=function(e){S.sliceY=+e.target.value;if(planes[0]&&S.mode==='slice')planes[0].constant=S.sliceY;need()};
+  $('peel').onclick=function(){
+    for(var i=0;i<4;i++)if(S.vis[i]){S.vis[i]=0;if(S.sel===i)select(i+1);break}
+    syncList();applyLayout()
+  };
+  $('restore').onclick=function(){S.vis=[1,1,1,1,1];syncList();applyLayout()};
+  $('gap').oninput=function(e){S.gap=+e.target.value;dist=6.5+S.gap*2.4;applyLayout()};
+  $('auto').onchange=function(){user=false;need()};
+  $('reset').onclick=function(){th=.6;ph=1.2;dist=6.5+S.gap*2.4;need()};
+
+  /* Điều khiển camera và chọn lớp */
+  var down=null,rc=new T.Raycaster(),mv=new T.Vector2();
+  function clipped(p){
+    if(!planes.length)return false;var n=0;
+    planes.forEach(function(pl){if(pl.distanceToPoint(p)<0)n++});
+    return inter?n===planes.length:n>0
+  }
+  function pick(e){
+    var b=cv.getBoundingClientRect();
+    mv.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1);
+    rc.setFromCamera(mv,cam);
+    var hits=rc.intersectObjects(meshes.filter(function(m){return m.visible}));
+    for(var k=0;k<hits.length;k++)if(!clipped(hits[k].point)){select(hits[k].object.userData.i);return}
+  }
+  cv.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,m:0};user=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){
+    if(!down)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;
+    if(Math.abs(dx)+Math.abs(dy)>3)down.m=1;
+    th-=dx*.008;ph=Math.min(3.0,Math.max(.14,ph-dy*.008));down.x=e.clientX;down.y=e.clientY;need()
+  });
+  function up(e){if(down&&!down.m&&e.type==='pointerup')pick(e);down=null;user=false;need()}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',function(e){e.preventDefault();dist=Math.min(26,Math.max(3.5,dist*Math.exp(e.deltaY*.001)));need()},{passive:false});
+
+  /* Kích thước, hiệu năng, giải phóng tài nguyên */
+  function resize(){
+    var w=Math.max(1,app.clientWidth),h=Math.max(1,app.clientHeight);
+    R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);
+    cam.aspect=w/h;cam.updateProjectionMatrix();need()
+  }
+  var ro=window.ResizeObserver?new ResizeObserver(resize):null;
+  if(ro)ro.observe(app);else window.addEventListener('resize',resize);
+  if(window.IntersectionObserver)new IntersectionObserver(function(en){inView=en[0].isIntersecting;if(inView)need()}).observe(app);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)need()});
+  cv.addEventListener('webglcontextlost',function(e){e.preventDefault()});
+  cv.addEventListener('webglcontextrestored',need);
+  window.addEventListener('pagehide',function(){
+    if(raf)cancelAnimationFrame(raf);
+    geos.forEach(function(g){g.dispose()});mats.forEach(function(m){m.dispose()});[tx,tb,ts,tc].forEach(function(t){t.dispose()});am.dispose();sg.dispose();smat.dispose();
+    R.dispose();if(R.forceContextLoss)R.forceContextLoss()
+  });
+
+  resize();applyClip();select(0)
+}
+})();
+</script>
+</body>
+</html>

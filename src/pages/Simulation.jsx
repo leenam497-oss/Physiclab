@@ -8,61 +8,12 @@ import {
 const Simulation = () => {
     const simulations = [
         {
-            id: 28,
-            title: 'Cấu Trúc Hạt Nhân Galactic Hoạt Động (AGN)',
+            id: 1,
+            title: 'Cấu Trúc Trái đất',
             icon: <Orbit className="w-5 h-5" />,
-            description: 'Khám phá cấu trúc của hạt nhân galactic hoạt động trong không gian 3D',
-            iframeUrl: 'https://sketchfab.com/models/c48972411beb4273a6226c6ca2eb9163/embed'
+            description: 'Khám phá cấu trúc của Trái Đất trong không gian 3D',
+            iframeUrl: '/simulations/MP-3D/TĐ/index.html'
         },
-        {
-            id: 29,
-            title: 'Cấu Trúc Mặt Trời',
-            icon: <Atom className="w-5 h-5" />,
-            description: 'Mô phỏng chi tiết cấu trúc bên trong của Mặt Trời',
-            iframeUrl: 'https://sketchfab.com/models/4de530d825d94d84b1f4c0c66ed2a012/embed'
-        },
-        {
-            id: 30,
-            title: 'Môi Trường Xung Quanh Lỗ Đen Không Quay',
-            icon: <Orbit className="w-5 h-5" />,
-            description: 'Khám phá môi trường và không gian xung quanh lỗ đen không quay trong vũ trụ',
-            iframeUrl: 'https://sketchfab.com/models/ee5aa423deca4b28ac8c4d9d15d744bb/embed'
-        },
-        {
-            id: 32,
-            title: 'Hiệu ứng quang điện',
-            icon: <Orbit className="w-5 h-5" />,
-            description: 'Khám phá hiệu ứng quang điện và mối liên hệ giữa các đại lượng trong hiệu ứng quang điện',
-            iframeUrl: 'https://effectuall.github.io/Simulations/Quantum_Photoelectric_Effect'
-        },
-        {
-            id: 33,
-            title: 'Dòng điện xoáy (dòng Foucault)',
-            icon: <Orbit className="w-5 h-5" />,
-            description: 'Mô phỏng thể hiện hướng dòng điện xoáy, hiện tượng cảm ứng điện từ',
-            iframeUrl: 'https://sketchfab.com/models/c5f8170bdb6c445994cfc387e9a4a6f8/embed'
-        },
-        {
-            id: 34,
-            title: 'Hiện tượng phản xạ ánh sáng',
-            icon: <Orbit className="w-5 h-5" />,
-            description: '',
-            iframeUrl: 'https://effectuall.github.io/Simulations/Optics_Reflection_of_Light.html'
-        },
-        {
-            id: 35,
-            title: 'Kính thiên văn',
-            icon: <Orbit className="w-5 h-5" />,
-            description: 'Mô phỏng sơ đồ tia sáng đi vào kính thiên văn',
-            iframeUrl: 'https://effectuall.github.io/Simulations/Optics_Reflection_of_Light.html'
-        },
-        {
-            id: 35,
-            title: 'Chuyển động ném',
-            icon: <Orbit className="w-5 h-5" />,
-            description: 'Mô phỏng chuyển động ném ngang, ném xiên',
-            iframeUrl: 'https://effectuall.github.io/Simulations/Mechanics_Projectile_Motion.html'
-        }
     ];
 
     const [selectedSimulation, setSelectedSimulation] = useState(simulations[0]);
