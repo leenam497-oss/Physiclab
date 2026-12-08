@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 17: Máy phát điện xoay chiều</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--yellow:#ffcf4a;--red:#ff6b6b;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px;align-items:start}.grid.solo{grid-template-columns:minmax(0,1fr)}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panel+.panel{margin-top:18px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.yellow{color:var(--yellow)}.green{color:var(--green)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:6px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select,input[type=number]{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:9px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.small{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:6px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:8px 10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:2px;font-size:15px;font-variant-numeric:tabular-nums}
+.sec{font-size:11px;letter-spacing:.9px;color:#66e4f0;font-weight:800;margin:16px 0 8px;text-transform:uppercase}.sec:first-child{margin-top:0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+.chk{display:flex;gap:8px;align-items:center;color:#c4d3e8;font-size:13px;margin:5px 0;cursor:pointer}.chk input{accent-color:var(--cyan)}
+.posrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.posrow .btn{padding:8px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px 6px;text-align:center}th{background:#0c3a52;font-size:11.5px}tr.sel td{background:#0d2a40}tbody tr{cursor:pointer}.ok{color:var(--green)}.bad{color:var(--red)}
+.tblwrap{overflow-x:auto;padding:0 14px 14px}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+/* Chuỗi nhân quả */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:6px;align-items:stretch;margin-bottom:18px}
+.link{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:14px;padding:10px 13px;min-width:0;transition:border-color .2s}
+.link small{display:block;font-size:10.5px;letter-spacing:.8px;font-weight:800;color:var(--muted)}.link strong{display:block;font-size:19px;margin:3px 0 1px;font-variant-numeric:tabular-nums;white-space:nowrap}.link em{display:block;font-style:normal;font-size:11.5px;color:#9fb2cc;font-variant-numeric:tabular-nums;min-height:17px}.link .eq{display:block;font-size:11.5px;color:#7fa0c0;margin-top:5px;border-top:1px dashed #26354b;padding-top:5px}
+.gauge{position:relative;height:6px;border-radius:4px;background:#0a1322;margin-top:6px;overflow:hidden}.gauge:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3a4c68}.gauge i{position:absolute;top:0;bottom:0;border-radius:3px}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cyan);font-size:22px;font-weight:800;line-height:1;min-width:64px;text-align:center}.arrow small{font-size:10px;color:#7d92ae;font-weight:600;margin-top:3px;line-height:1.2}
+.l1 strong{color:var(--cyan)}.l2 strong{color:#7fc4ff}.l3 strong{color:var(--yellow)}.l4 strong{color:var(--green)}
+.segrow{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 0}.seg{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:9px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}.seg.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.mixer{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:4px 16px 8px}.mixer .control{margin:0}
+.qa{padding:4px 18px 14px}.qa details{background:#0d1728;border:1px solid #26354b;border-radius:10px;margin-top:9px;padding:9px 12px}.qa summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#d9e8fa}.qa p{margin:8px 0 2px;color:#aebdd2;font-size:13px}
+.inp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:0 14px 12px}.inp label{font-size:12px;color:#aebdd2;display:block}.inp label span{display:block;margin-bottom:4px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:1fr 1fr}.chain .arrow{display:none}.mixer{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}.tag{display:none}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO</small><h1>VẬT LÍ 12 · BÀI 17: MÁY PHÁT ĐIỆN XOAY CHIỀU</h1><p>Khung dây quay → Từ thông biến thiên → Suất điện động xoay chiều → Dòng điện xoay chiều · Đồ họa V2 (2.5D)</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>
+<b style="display:inline;color:#fff">Kéo trực tiếp khung dây</b> (hoặc rôto ở tab 02) để quay bằng tay — suất điện động được tính từ tốc độ biến thiên của từ thông nên quay nhanh thì e lớn, dừng tay thì e = 0. ·
+<b style="display:inline;color:#fff">Kéo vào nền</b> để xoay góc nhìn. · Nút <b style="display:inline;color:#fff">① … ⑤</b> đặt khung vào 5 vị trí của Hình 17.2. · Ở tab 02, <b style="display:inline;color:#fff">bấm vào từng bộ phận</b> để xem chức năng; dùng thanh “Cắt lớp” và “Tách bộ phận” để quan sát bên trong. · Tab 03 kiểm chứng công thức bằng nhiều bộ thông số. · Tab 04 luyện đọc đồ thị i(t) như Hình 17.3.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Khung quay → Φ → e → i</button><button class="tab" data-t="t2">02 · Máy phát điện (cắt lớp)</button><button class="tab" data-t="t3">03 · Kiểm chứng công thức</button><button class="tab" data-t="t4">04 · Đọc đồ thị i(t)</button></nav>
+
+<div class="chain" id="chain">
+ <div class="link l1"><small>① KHUNG QUAY ĐỀU</small><strong id="cA">—</strong><em id="cA2">—</em><div class="gauge"><i id="gA"></i></div><span class="eq">α = ωt + α₀</span></div>
+ <div class="arrow">➜<small>góc giữa n và B thay đổi</small></div>
+ <div class="link l2"><small>② TỪ THÔNG BIẾN THIÊN</small><strong id="cP">—</strong><em id="cP2">—</em><div class="gauge"><i id="gP"></i></div><span class="eq">Φ = BS·cosα (một vòng)</span></div>
+ <div class="arrow">➜<small>cảm ứng điện từ</small></div>
+ <div class="link l3"><small>③ SUẤT ĐIỆN ĐỘNG</small><strong id="cE">—</strong><em id="cE2">—</em><div class="gauge"><i id="gE"></i></div><span class="eq">e = −N·dΦ/dt = E₀cos(ωt+φ₀)</span></div>
+ <div class="arrow">➜<small>mạch kín có điện trở R</small></div>
+ <div class="link l4"><small>④ DÒNG ĐIỆN XOAY CHIỀU</small><strong id="cI">—</strong><em id="cI2">—</em><div class="gauge"><i id="gI"></i></div><span class="eq">i = e / R = I₀cos(ωt+φ₀)</span></div>
+</div>
+
+<div class="grid" id="mainGrid"><div id="leftCol" style="min-width:0">
+
+<!-- ============ TAB 1 ============ -->
+<section id="t1">
+ <div class="panel"><div class="panelhead"><h2>Khung dây MNPQ quay đều quanh trục OO′ trong từ trường đều</h2><span class="tag">KÉO KHUNG DÂY ĐỂ QUAY · KÉO NỀN ĐỂ ĐỔI GÓC NHÌN</span></div>
+  <div class="stage"><canvas id="cv1" width="1000" height="600" style="aspect-ratio:1000/600"></canvas></div>
+  <div class="stats"><div class="stat"><span>Thời gian t</span><strong class="cyan" id="sT">—</strong></div><div class="stat"><span>Số vòng đã quay</span><strong id="sR">—</strong></div><div class="stat"><span>Chế độ</span><strong id="sM">—</strong></div></div>
+  <div class="explain" id="why1"><b>Hiện tượng</b>—</div></div>
+ <div class="panel"><div class="panelhead"><h2>Đồ thị Φ(t), e(t), i(t) – vẽ từ chính chuyển động của khung dây</h2><span class="tag">GHI THEO THỜI GIAN</span></div>
+  <div class="stage"><canvas id="gr" width="1000" height="560" style="aspect-ratio:1000/560"></canvas></div>
+  <div class="explain" style="border-left-color:#ffcf4a"><b style="color:#ffcf4a">Cách đọc</b>Đường tiếp tuyến màu cam trên đồ thị Φ(t) có độ dốc bằng dΦ/dt. Tiếp tuyến càng dốc thì |e| càng lớn; tiếp tuyến nằm ngang (Φ cực trị) thì e = 0. Các số ①–④ trên đồ thị e(t) ứng với các vị trí của khung dây ở Hình 17.2.</div></div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section id="t2" class="hidden">
+ <div class="panel"><div class="panelhead"><h2>Mô hình máy phát điện xoay chiều dạng cắt lớp</h2><span class="tag">BẤM VÀO BỘ PHẬN · KÉO RÔTO ĐỂ QUAY</span></div>
+  <div class="segrow"><button class="seg active" data-v="A">Cách 1 · Stato là nam châm, rôto là khung dây (Hình 17.4)</button><button class="seg" data-v="B">Cách 2 · Rôto là nam châm, stato là cuộn dây (Hình 17.5)</button></div>
+  <div class="stage"><canvas id="cv2" width="1000" height="600" style="aspect-ratio:1000/600"></canvas></div>
+  <div class="mixer">
+   <div class="control" id="mxCut"><label for="cut">Cắt lớp vỏ máy <output id="cutO">—</output></label><input id="cut" type="range" min="0" max="100" value="100"></div>
+   <div class="control"><label for="exp">Tách các bộ phận <output id="expO">—</output></label><input id="exp" type="range" min="0" max="100" value="0"></div>
+   <div class="control" id="mxWire"><label for="wire">Cách đưa điện ra mạch ngoài</label><select id="wire"><option value="ring">Vành khuyên + chổi quét</option><option value="direct">Nối dây trực tiếp (thử xem)</option></select></div>
+  </div>
+  <div class="explain" id="partInfo"><b>Chọn một bộ phận</b>Bấm vào khung dây, nam châm, vành khuyên, chổi quét… để xem tên gọi và chức năng của bộ phận đó.</div></div>
+ <div class="panel"><div class="panelhead"><h2>Nhiệm vụ khám phá (SGK trang 74–75)</h2><span class="tag">THẢO LUẬN</span></div>
+  <div class="qa">
+   <details><summary>1. Làm thế nào để dẫn dòng điện ra mạch ngoài khi khung dây quay đều?</summary><p>Ở Cách 1, chọn “Nối dây trực tiếp” rồi cho khung quay: hai sợi dây bị xoắn lại và sẽ đứt. Dùng hai vành khuyên gắn với hai đầu khung (cùng quay với khung) trượt trên hai chổi quét đứng yên thì dòng điện được truyền ra mạch ngoài liên tục.</p></details>
+   <details><summary>2. Vì sao máy phát có stato là cuộn dây (Cách 2) không cần vành khuyên và chổi quét?</summary><p>Cuộn dây (phần ứng) đứng yên nên hai đầu cuộn dây nối thẳng ra mạch ngoài; chỉ có nam châm (rôto) quay. Nhờ vậy không có chi tiết trượt, không bị mòn khi quay nhanh.</p></details>
+   <details><summary>3. Hai cách có giống nhau về bản chất vật lí không?</summary><p>Có. Ở cả hai cách, góc α giữa pháp tuyến của cuộn dây và vectơ B biến thiên đều theo thời gian: α = ωt + α₀, nên Φ = BS·cosα biến thiên điều hoà và e = −N·dΦ/dt = NBSω·sinα. Chỉ khác là vật nào đứng yên, vật nào quay.</p></details>
+  </div></div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section id="t3" class="hidden">
+ <div class="panel"><div class="panelhead"><h2>Kiểm chứng công thức E₀ = NBSω bằng nhiều bộ thông số</h2><span class="tag">ĐO TRÊN MÔ HÌNH, SO VỚI LÍ THUYẾT</span></div>
+  <div class="explain" style="margin-top:14px"><b>Cách kiểm chứng</b>Mỗi hàng chạy lại mô hình vật lí (cùng đoạn mã tính Φ → e → i như thí nghiệm ở tab 01) trong nhiều chu kì: <b style="display:inline;color:#fff">E₀ đo</b> là giá trị lớn nhất của |e| tính từ −N·ΔΦ/Δt; <b style="display:inline;color:#fff">T đo</b> là khoảng thời gian giữa hai lần e đổi dấu cùng chiều; <b style="display:inline;color:#fff">I đo</b> là căn bậc hai của trung bình i² trong số nguyên chu kì. Các giá trị “lí thuyết” tính độc lập từ công thức SGK. Bấm vào một hàng để xem đồ thị so sánh và nút “Áp dụng” để đưa bộ thông số đó vào thí nghiệm.</div>
+  <div class="btnrow" style="padding:0 14px"><button class="btn" id="vtRun">▶ Kiểm tra lại 3 bộ chuẩn</button><button class="btn secondary" id="vtAdd">＋ Ghi bộ thông số hiện tại</button><button class="btn secondary" id="vtApply">Áp dụng hàng đang chọn vào thí nghiệm</button><button class="btn secondary" id="vtClear">Xoá hàng tự thêm</button></div>
+  <div class="tblwrap"><table id="vt"><thead><tr><th rowspan="2">#</th><th rowspan="2">Thông số</th><th colspan="3">E₀ (V)</th><th colspan="3">T (s)</th><th colspan="2">φ₀ (rad)</th><th colspan="2">I₀ (A)</th><th colspan="2">I hiệu dụng (A)</th></tr><tr><th>lí thuyết</th><th>đo</th><th>Δ%</th><th>lí thuyết</th><th>đo</th><th>Δ%</th><th>lí thuyết</th><th>đo</th><th>lí thuyết</th><th>đo</th><th>lí thuyết</th><th>đo</th></tr></thead><tbody id="vtb"></tbody></table></div>
+  <div class="stage"><canvas id="cmp" width="1000" height="420" style="aspect-ratio:1000/420"></canvas></div>
+  <div class="explain" id="vtNote"><b>Nhận xét</b>—</div></div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section id="t4" class="hidden">
+ <div class="panel"><div class="panelhead"><h2>Đọc đồ thị cường độ dòng điện xoay chiều (Hình 17.3)</h2><span class="tag">DI CHUỘT / CHẠM VÀO ĐỒ THỊ ĐỂ ĐỌC GIÁ TRỊ</span></div>
+  <div class="stage"><canvas id="cv4" width="1000" height="460" style="aspect-ratio:1000/460"></canvas></div>
+  <div class="explain" id="rd4"><b>Đọc giá trị</b>Di chuyển chuột trên đồ thị. Bấm để ghim tối đa 3 điểm.</div>
+  <div class="inp">
+   <label><span>Chu kì T (s)</span><input type="text" inputmode="decimal" autocomplete="off" id="aT"></label>
+   <label><span>Tần số f (Hz)</span><input type="text" inputmode="decimal" autocomplete="off" id="aF"></label>
+   <label><span>I₀ (A)</span><input type="text" inputmode="decimal" autocomplete="off" id="aI0"></label>
+   <label><span>I hiệu dụng (A)</span><input type="text" inputmode="decimal" autocomplete="off" id="aI"></label>
+   <label><span>Pha ban đầu φ₀ (rad)</span><select id="aPh"></select></label>
+  </div>
+  <div class="btnrow" style="padding:0 14px 14px"><button class="btn" id="ck4">Kiểm tra</button><button class="btn secondary" id="nw4">Đề khác</button><button class="btn secondary" id="sh4">Xem biểu thức i(t)</button><button class="btn secondary" id="sg4">Đề SGK (Hình 17.3)</button></div>
+  <div class="explain" id="fb4" style="border-left-color:#28d49a"><b style="color:#28d49a">Nhiệm vụ</b>Xác định chu kì, tần số, giá trị cực đại, giá trị hiệu dụng, pha ban đầu rồi viết biểu thức i = I₀cos(ωt + φ₀).</div></div>
+</section>
+</div>
+
+<!-- ============ BẢNG ĐIỀU KHIỂN CHUNG (tab 1–3) ============ -->
+<aside class="panel" id="ctrl"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THÍ NGHIỆM</span></div>
+<div class="controls">
+ <div class="btnrow"><button class="btn" id="bRun">⏸ Tạm dừng</button><button class="btn secondary" id="bReset">↺ Đặt lại</button><button class="btn secondary" id="bView">⟲ Góc nhìn</button></div>
+ <div class="sec">Đặt khung vào vị trí (Hình 17.2)</div>
+ <div class="posrow"><button class="btn secondary" data-pos="90" title="Mặt phẳng khung song song B: Φ = 0, e = +E₀">①</button><button class="btn secondary" data-pos="180" title="Khung vuông góc B: Φ = −BS, e = 0">②</button><button class="btn secondary" data-pos="270" title="Mặt phẳng khung song song B: Φ = 0, e = −E₀">③</button><button class="btn secondary" data-pos="360" title="Khung vuông góc B: Φ = +BS, e = 0">④</button><button class="btn secondary" data-pos="450" title="Trở lại vị trí ①: hết một chu kì">⑤</button></div>
+ <div class="sec">Thông số của khung dây và từ trường</div>
+ <div class="control"><label for="pN">Số vòng dây N <output id="oN"></output></label><input id="pN" type="range" min="1" max="200" step="1"></div>
+ <div class="control"><label for="pB">Cảm ứng từ B <output id="oB"></output></label><input id="pB" type="range" min="0.05" max="1" step="0.05"></div>
+ <div class="control"><label for="pS">Diện tích khung S <output id="oS"></output></label><input id="pS" type="range" min="20" max="500" step="10"></div>
+ <div class="control"><label for="pF">Tần số quay f <output id="oF"></output></label><input id="pF" type="range" min="0.5" max="60" step="0.5"></div>
+ <div class="control"><label for="pA">Góc ban đầu α₀ (n, B) lúc t = 0 <output id="oA"></output></label><input id="pA" type="range" min="0" max="345" step="15"></div>
+ <div class="control"><label for="pR">Điện trở mạch ngoài R <output id="oR"></output></label><input id="pR" type="range" min="1" max="100" step="1"></div>
+ <div class="control"><label for="pV">Tốc độ phát (chuyển động chậm) </label><select id="pV"><option value="1">×1 (thời gian thật)</option><option value="0.5">×1/2</option><option value="0.2">×1/5</option><option value="0.1">×1/10</option><option value="0.05">×1/20</option><option value="0.02">×1/50</option></select></div>
+ <div class="sec">Bộ thông số mẫu</div>
+ <div class="btnrow"><button class="btn secondary small" data-pre="0">Bộ 1</button><button class="btn secondary small" data-pre="1">Bộ 2 (f = 50 Hz)</button><button class="btn secondary small" data-pre="2">Bộ 3</button></div>
+ <div class="sec">Hiển thị</div>
+ <label class="chk"><input type="checkbox" id="kLines" checked> Đường sức từ xuyên qua khung</label>
+ <label class="chk"><input type="checkbox" id="kLab" checked> Nhãn và vectơ n, B, góc α</label>
+ <label class="chk"><input type="checkbox" id="kTan" checked> Tiếp tuyến trên đồ thị Φ(t)</label>
+ <div class="sec">Kết quả theo công thức</div>
+ <div class="readouts">
+  <div class="readout"><small>Tần số góc ω = 2πf</small><strong id="rW">—</strong></div><div class="readout"><small>Chu kì T = 1/f</small><strong id="rT">—</strong></div>
+  <div class="readout"><small>Từ thông cực đại BS</small><strong id="rP">—</strong></div><div class="readout"><small>E₀ = NBSω</small><strong id="rE">—</strong></div>
+  <div class="readout"><small>I₀ = E₀/R</small><strong id="rI0">—</strong></div><div class="readout"><small>I = I₀/√2 (hiệu dụng)</small><strong id="rIe">—</strong></div>
+  <div class="readout" style="grid-column:span 2"><small>Pha ban đầu của e: φ₀ = α₀ − π/2</small><strong id="rPh">—</strong></div>
+ </div>
+ <div class="note" id="note">Mô hình lí tưởng: từ trường đều; khung quay đều với tốc độ góc ω; bỏ qua điện trở của khung dây và hiện tượng tự cảm nên i = e/R. Φ được tính cho một vòng dây, suất điện động của N vòng là e = −N·dΦ/dt.</div>
+</div></aside>
+</div></main>
+<footer>PhysicsLab · Bài 17 – Máy phát điện xoay chiều (Kết nối tri thức, Vật lí 12)</footer>
+<script>
+'use strict';
+/* ====================================================================
+   PHYSICSLAB · BÀI 17 · MÁY PHÁT ĐIỆN XOAY CHIỀU  (V2 – đồ họa 2.5D)
+   Chuỗi nhân quả của mô hình:
+   khung quay (α = ωt + α₀) → Φ = BS·cosα → e = −N·ΔΦ/Δt → i = e/R
+   ==================================================================== */
+const $=id=>document.getElementById(id), TAU=Math.PI*2, DEG=Math.PI/180;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const wrapPi=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+const num=(x,d=2)=>{if(!isFinite(x))return '—';let v=Math.abs(x)<0.5*Math.pow(10,-d)?0:x;return v.toFixed(d).replace('.',',')};
+const sg=(x,d=2)=>(x>=0?'+':'−')+num(Math.abs(x),d);
+
+//<PHYS>
+/* ---------- MÔ HÌNH VẬT LÍ (đơn vị SI) ----------
+   N vòng dây, diện tích S (m²), cảm ứng từ B (T), tần số f (Hz), α₀ (rad), R (Ω)
+   α = góc giữa pháp tuyến n của khung và B  = ωt + α₀
+   Φ = BS·cosα              (Wb, qua một vòng dây)           (SGK: Φ = BS cosα)
+   e = −N·dΦ/dt             (V)  → với dα/dt = ω: e = NBSω·sinα = E₀cos(ωt+φ₀), φ₀ = α₀ − π/2
+   i = e/R                  (A)  (bỏ qua điện trở khung và tự cảm)
+   I = I₀/√2                (giá trị hiệu dụng, công thức 17.4)            */
+const Phys={
+ make(o){const w=2*Math.PI*o.f,BS=o.B*o.S,E0=o.N*BS*w;
+  return {N:o.N,B:o.B,S:o.S,f:o.f,w:w,T:1/o.f,a0:o.a0,R:o.R,phi0:o.a0-Math.PI/2,Phi0:BS,E0:E0,I0:E0/o.R,I:E0/o.R/Math.SQRT2};},
+ flux(p,a){return p.B*p.S*Math.cos(a);},
+ emfInst(p,a){return p.N*p.B*p.S*p.w*Math.sin(a);},
+ emfNum(p,phi0,phi1,dt){return -p.N*(phi1-phi0)/dt;},
+ wrap(a){a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;},
+ /* Chạy mô hình trong nPer chu kì, spp bước/chu kì: e lấy từ −N·ΔΦ/Δt (không dùng công thức đóng) */
+ measure(p,nPer,spp){
+  const dt=p.T/spp,n=nPer*spp;let a=p.a0,phi=Phys.flux(p,a);
+  const ts=new Float64Array(n),es=new Float64Array(n);let emax=0,s2=0;const cr=[];
+  for(let k=0;k<n;k++){
+   const a1=a+p.w*dt,phi1=Phys.flux(p,a1),e=Phys.emfNum(p,phi,phi1,dt),tm=(k+0.5)*dt;
+   ts[k]=tm;es[k]=e;if(Math.abs(e)>emax)emax=Math.abs(e);s2+=(e/p.R)*(e/p.R);
+   if(k>0&&es[k-1]<0&&e>=0)cr.push(ts[k-1]+(0-es[k-1])*(tm-ts[k-1])/(e-es[k-1]));
+   a=a1;phi=phi1;}
+  const Tm=cr.length>1?(cr[cr.length-1]-cr[0])/(cr.length-1):NaN;
+  const ph=cr.length?Phys.wrap(-Math.PI/2-p.w*cr[0]):NaN;
+  return {E0m:emax,Tm:Tm,phi0m:ph,I0m:emax/p.R,Irms:Math.sqrt(s2/n),ts:ts,es:es};}
+};
+//</PHYS>
+
+/* ---------- Tham số & trạng thái ---------- */
+const PRESETS=[
+ {N:100,B:0.5,S:100,f:1,a0:90,R:10,speed:0.5},
+ {N:200,B:0.2,S:50,f:50,a0:0,R:20,speed:0.02},
+ {N:50,B:0.8,S:250,f:25,a0:210,R:8,speed:0.02}];
+const prm=Object.assign({},PRESETS[0]);
+let P=null;
+const sim={om:0,t:0,alpha:Math.PI/2,run:true,dragging:false,dragTarget:0,phi:0,e:0,eS:0,dphi:0,hist:[],flow:0,brk:false,acc:0,
+ showLines:true,showLab:true,showTan:true};
+const mkP=()=>Phys.make({N:prm.N,B:prm.B,S:prm.S*1e-4,f:prm.f,a0:prm.a0*DEG,R:prm.R});
+
+function clearTrace(){sim.hist=[];sim.brk=true;}
+function rebuild(){ // đổi thông số: tính lại mốc Φ để không sinh e giả
+ P=mkP();sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;clearTrace();}
+function resetSim(){P=mkP();sim.t=0;sim.alpha=prm.a0*DEG;sim.run=true;sim.dragging=false;sim.acc=0;sim.flow=0;
+ sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;sim.hist=[];sim.brk=false;}
+function pushSample(){sim.hist.push({t:sim.t,phi:sim.phi,e:sim.eS,i:sim.eS/P.R,a:sim.alpha,brk:sim.brk});sim.brk=false;
+ if(sim.hist.length>6000)sim.hist=sim.hist.slice(-3500);}
+function stepRun(dt){ // một bước thời gian: khung quay thêm ω·dt, e tính từ độ biến thiên từ thông
+ const a1=sim.alpha+P.w*dt,phi1=Phys.flux(P,a1);
+ sim.e=Phys.emfNum(P,sim.phi,phi1,dt);sim.eS=sim.e;sim.dphi=(phi1-sim.phi)/dt;
+ sim.om=P.w;sim.alpha=a1;sim.phi=phi1;sim.t+=dt;pushSample();}
+function stepDrag(dt){ // khung do tay kéo: tốc độ quay do tay quyết định
+ dt=Math.max(dt,1e-3);const a1=sim.alpha+(sim.dragTarget-sim.alpha)*0.45,phi1=Phys.flux(P,a1);
+ const dphi=(phi1-sim.phi)/dt,e=-P.N*dphi;sim.eS=sim.eS*0.6+e*0.4;sim.dphi=sim.dphi*0.6+dphi*0.4;sim.e=e;sim.om=sim.om*0.6+((a1-sim.alpha)/dt)*0.4;
+ sim.alpha=a1;sim.phi=phi1;sim.t+=dt;pushSample();}
+function setAlphaDeg(deg){ // đặt khung vào vị trí (tạm dừng, đóng băng thời gian)
+ let a=deg*DEG;a+=TAU*Math.round((sim.alpha-a)/TAU);sim.alpha=a;sim.phi=Phys.flux(P,a);sim.run=false;sim.dragging=false;sim.brk=true;}
+/* Giá trị hiển thị: chạy/kéo tay → đo từ ΔΦ/Δt; tạm dừng → giá trị tức thời nếu khung quay đều với ω đã chọn */
+function readout(){
+ const a=sim.alpha,phi=sim.phi;let e,dphi;
+ if(sim.dragging||sim.run){e=sim.eS;dphi=sim.dphi;}
+ else{e=Phys.emfInst(P,a);dphi=-e/P.N;}
+ return {a:a,phi:phi,dphi:dphi,e:e,i:e/P.R};}
+
+/* ---------- Camera 2.5D (phối cảnh, quay quanh trục đứng) ---------- */
+class Cam{
+ constructor(yaw,pitch,D,F,cy){this.yaw=yaw;this.pitch=pitch;this.D=D||9.6;this.F=F||1000;this.cy=cy||300;this.y0=yaw;this.p0=pitch;this.D0=this.D;}
+ reset(){this.yaw=this.y0;this.pitch=this.p0;this.D=this.D0;}
+ tr(p){const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
+  const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];const y2=y*cp-z*sp,z2=y*sp+z*cp;const d=this.D-z2,k=this.F/d;
+  return [500+x*k,this.cy-y2*k,d];}
+ planePoint(sx,sy,yp){ // giao của tia nhìn với mặt phẳng nằm ngang y = yp
+  yp=yp||0;
+  const cy=Math.cos(this.yaw),sy_=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
+  const m=-(sy-this.cy)/this.F,den=sp-m*cp;if(Math.abs(den)<1e-4)return null;const d=(this.D*sp-yp)/den;if(d<=0||d>90)return null;
+  const xv=(sx-500)*d/this.F,y2=m*d,z2=this.D-d;const z1=-y2*sp+z2*cp;
+  return [xv*cy-z1*sy_,y2*cp+z2*sp,xv*sy_+z1*cy];}
+}
+const LD=(()=>{const v=[-0.35,0.8,0.5],l=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/l)})();
+function lit(c,n,two){let d=n[0]*LD[0]+n[1]*LD[1]+n[2]*LD[2];d=two?Math.abs(d):Math.max(0,d);const f=0.42+0.58*d;
+ return 'rgb('+((c[0]*f)|0)+','+((c[1]*f)|0)+','+((c[2]*f)|0)+')';}
+function inPoly(q,x,y){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];
+ if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function distSeg(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=clamp(t,0,1);
+ return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy));}
+
+/* ---------- Bộ dựng cảnh: các đối tượng được sắp xếp theo độ sâu (thuật toán người vẽ) ---------- */
+class Scene{
+ constructor(cam){this.cam=cam;this.items=[];this.texts=[];}
+ poly(pts,fill,o){o=o||{};const q=pts.map(p=>this.cam.tr(p));let d=0;for(const v of q)d+=v[2];
+  const sel=o.part&&o.part===Scene.sel;this.items.push({k:1,d:d/q.length+(o.bias||0),q:q,fill:fill,stroke:sel?'#ffe27a':o.stroke,lw:sel?2.4:(o.lw||1),al:o.al==null?1:o.al,part:o.part});}
+ line(a,b,col,w,o){o=o||{};const A=this.cam.tr(a),B=this.cam.tr(b),d=(A[2]+B[2])/2;
+  this.items.push({k:2,d:d+(o.bias||0),a:A,b:B,col:(o.part&&o.part===Scene.sel)?'#ffe27a':col,w:w*this.cam.D/d,al:o.al==null?1:o.al,part:o.part});}
+ path(pts,col,w,o){for(let i=0;i<pts.length-1;i++)this.line(pts[i],pts[i+1],col,w,o);}
+ dot(p,r,col,o){o=o||{};const A=this.cam.tr(p);this.items.push({k:3,d:A[2]+(o.bias||0),x:A[0],y:A[1],r:r*this.cam.D/A[2],col:col,al:o.al==null?1:o.al,part:o.part});}
+ back(fn,d){this.items.push({k:4,d:d||1e6,fn:fn});}
+ txt(p,s,o){o=o||{};const A=this.cam.tr(p);this.texts.push({x:A[0]+(o.dx||0),y:A[1]+(o.dy||0),s:s,col:o.col||'#e8f2ff',sz:o.sz||14,b:o.b!==false,pill:o.pill!==false,d:A[2]});}
+ box(c,h,rot,col,o){o=o||{};const cr=Math.cos(rot),sr=Math.sin(rot);
+  const L=(x,y,z)=>[c[0]+x*cr+z*sr,c[1]+y,c[2]-x*sr+z*cr],Nn=(x,y,z)=>[x*cr+z*sr,y,-x*sr+z*cr];
+  const F=[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]]],
+   [[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]]],
+   [[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]]];
+  for(const f of F){const w=f[1].map(v=>L(v[0]*h[0],v[1]*h[1],v[2]*h[2])),nw=Nn(f[0][0],f[0][1],f[0][2]);
+   this.poly(w,lit(o.colFn?o.colFn(f[0]):col,nw,false),{part:o.part,stroke:o.stroke||'rgba(255,255,255,.10)',al:o.al,bias:o.bias});}}
+ /* hình trụ rỗng (trục đứng) giữa r0..r1, y0..y1, góc a0..a1 */
+ ring(c,r0,r1,y0,y1,a0,a1,seg,col,o){o=o||{};const P3=(r,a,y)=>[c[0]+r*Math.cos(a),y,c[2]+r*Math.sin(a)];
+  const n=Math.max(1,Math.round(seg*(a1-a0)/TAU));
+  for(let i=0;i<n;i++){const A=a0+(a1-a0)*i/n,B=a0+(a1-a0)*(i+1)/n,M=(A+B)/2,cm=Math.cos(M),sm=Math.sin(M);
+   if(!o.noOuter)this.poly([P3(r1,A,y0),P3(r1,B,y0),P3(r1,B,y1),P3(r1,A,y1)],lit(col,[cm,0,sm],true),{part:o.part,al:o.al,bias:o.bias,stroke:o.stroke});
+   if(r0>0&&!o.noInner)this.poly([P3(r0,A,y0),P3(r0,B,y0),P3(r0,B,y1),P3(r0,A,y1)],lit(col,[-cm,0,-sm],true),{part:o.part,al:o.al,bias:o.bias});
+   if(!o.noTop)this.poly([P3(r0,A,y1),P3(r1,A,y1),P3(r1,B,y1),P3(r0,B,y1)],lit(col,[0,1,0],true),{part:o.part,al:o.al,bias:o.bias,stroke:o.stroke});
+   if(!o.noBot)this.poly([P3(r0,A,y0),P3(r1,A,y0),P3(r1,B,y0),P3(r0,B,y0)],lit(col,[0,-1,0],true),{part:o.part,al:o.al,bias:o.bias});}
+  if(o.ends&&Math.abs(a1-a0)<TAU-1e-6){for(const A of [a0,a1])this.poly([P3(r0,A,y0),P3(r1,A,y0),P3(r1,A,y1),P3(r0,A,y1)],lit(col,[-Math.sin(A),0,Math.cos(A)],true),{part:o.part,al:o.al,bias:o.bias,stroke:'rgba(255,255,255,.25)'});}}
+ flush(ctx){this.items.sort((a,b)=>b.d-a.d);
+  for(const it of this.items){ctx.globalAlpha=it.al==null?1:it.al;
+   if(it.k===4){it.fn(ctx);}
+   else if(it.k===1){ctx.beginPath();for(let i=0;i<it.q.length;i++){const v=it.q[i];i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]);}ctx.closePath();
+    if(it.fill){ctx.fillStyle=it.fill;ctx.fill();}if(it.stroke){ctx.strokeStyle=it.stroke;ctx.lineWidth=it.lw;ctx.stroke();}}
+   else if(it.k===2){ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.b[0],it.b[1]);ctx.strokeStyle=it.col;ctx.lineWidth=it.w;ctx.lineCap='round';ctx.stroke();}
+   else if(it.k===3){ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,TAU);ctx.fillStyle=it.col;ctx.fill();}}
+  ctx.globalAlpha=1;}
+ drawTexts(ctx){for(const t of this.texts){ctx.font=(t.b?'700 ':'')+t.sz+'px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(t.s).width+10,h=t.sz+7;
+  if(t.pill){ctx.fillStyle='rgba(7,13,24,.74)';ctx.beginPath();ctx.roundRect?ctx.roundRect(t.x-w/2,t.y-h/2,w,h,6):ctx.rect(t.x-w/2,t.y-h/2,w,h);ctx.fill();}
+  ctx.fillStyle=t.col;ctx.fillText(t.s,t.x,t.y+0.5);}}
+ hit(x,y){for(let i=this.items.length-1;i>=0;i--){const it=this.items[i];if(!it.part)continue;
+  if(it.k===1){if(inPoly(it.q,x,y))return it.part;}
+  else if(it.k===2){if(distSeg(x,y,it.a,it.b)<=Math.max(7,it.w/2+3))return it.part;}
+  else if(it.k===3){if(Math.hypot(x-it.x,y-it.y)<=it.r+3)return it.part;}}return null;}
+}
+
+Scene.sel=null;
+/* ---------- View: canvas + camera + tương tác chuột/cảm ứng ---------- */
+class View{
+ constructor(id,cam,build,opt){this.cv=$(id);this.ctx=this.cv.getContext('2d');this.cam=cam;this.build=build;this.opt=opt||{};
+  this.mode=null;this.scene=null;this.sc=1;this.hover=null;
+  const c=this.cv;c.addEventListener('pointerdown',e=>this.down(e));c.addEventListener('pointermove',e=>this.move(e));
+  c.addEventListener('pointerup',e=>this.up(e));c.addEventListener('pointercancel',e=>this.up(e));
+  c.addEventListener('wheel',e=>{e.preventDefault();this.cam.D=clamp(this.cam.D*(1+Math.sign(e.deltaY)*0.06),9,24);},{passive:false});}
+ fit(){const r=this.cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(320,Math.round(r.width*dpr)),h=Math.round(w*0.6);if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;}this.sc=this.cv.width/1000;}
+ pos(e){const r=this.cv.getBoundingClientRect();return [(e.clientX-r.left)*1000/r.width,(e.clientY-r.top)*600/r.height];}
+ render(){this.fit();const ctx=this.ctx;ctx.setTransform(this.sc,0,0,this.sc,0,0);
+  const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#0f1c31');g.addColorStop(1,'#0a111f');ctx.fillStyle=g;ctx.fillRect(0,0,1000,600);
+  const S=new Scene(this.cam);this.build(S,this);S.flush(ctx);S.drawTexts(ctx);this.scene=S;if(this.opt.overlay)this.opt.overlay(ctx,this);}
+ down(e){if(e.button>0)return;const p=this.pos(e);this.cv.setPointerCapture(e.pointerId);this.last=p;this.moved=0;
+  const part=this.scene?this.scene.hit(p[0],p[1]):null,dr=this.opt.drag;
+  if(part&&dr&&dr.parts.indexOf(part)>=0){this.mode='part';this.dpart=part;this.gy=dr.planeY?dr.planeY(p,part):0;const q=this.cam.planePoint(p[0],p[1],this.gy);this.prev=q?Math.atan2(q[2],q[0]):null;dr.start();this.cv.style.cursor='grabbing';}
+  else{this.mode='orbit';this.dpart=part;this.cv.style.cursor='move';}}
+ move(e){const p=this.pos(e);
+  if(this.mode==='part'){const q=this.cam.planePoint(p[0],p[1],this.gy);
+   if(q&&Math.hypot(q[0],q[2])>0.12){const a=Math.atan2(q[2],q[0]);if(this.prev!=null)this.opt.drag.move(wrapPi(a-this.prev));this.prev=a;}else this.prev=null;
+   this.moved+=Math.abs(p[0]-this.last[0])+Math.abs(p[1]-this.last[1]);this.last=p;}
+  else if(this.mode==='orbit'){const dx=p[0]-this.last[0],dy=p[1]-this.last[1];this.moved+=Math.abs(dx)+Math.abs(dy);
+   this.cam.yaw=clamp(this.cam.yaw+dx*0.006,-1.25,1.25);this.cam.pitch=clamp(this.cam.pitch+dy*0.005,0.12,1.0);this.last=p;}
+  else{const part=this.scene?this.scene.hit(p[0],p[1]):null,dr=this.opt.drag;this.hover=part;
+   this.cv.style.cursor=part&&dr&&dr.parts.indexOf(part)>=0?'grab':(part?'pointer':'default');}}
+ up(e){if(!this.mode)return;if(this.mode==='part')this.opt.drag.end();
+  if(this.moved<7&&this.dpart&&this.opt.click)this.opt.click(this.dpart);this.mode=null;this.cv.style.cursor='default';}
+}
+
+/* =====================  CẢNH 2.5D DÙNG CHUNG  ===================== */
+const FW=1.5,FH=1.8,PXF=2.55,FLOORY=-1.62;
+const C_COP=[224,138,60],C_IRON=[142,156,178],C_GRAY=[112,126,146],C_RED=[214,72,72],C_BLUE=[62,112,222],C_CASE=[96,116,142],C_PART=[205,190,150];
+const frameBasis=a=>({n:[Math.cos(a),0,Math.sin(a)],u:[-Math.sin(a),0,Math.cos(a)]});
+
+function drawFloor(S,hx,hz,y){
+ const c=[[-hx,y,-hz],[hx,y,-hz],[hx,y,hz],[-hx,y,hz]];
+ S.back(ctx=>{const q=c.map(p=>S.cam.tr(p));ctx.beginPath();q.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();
+  ctx.fillStyle='#101c30';ctx.fill();ctx.strokeStyle='#2a3b57';ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle='rgba(70,105,150,.30)';ctx.lineWidth=1;
+  for(let x=-hx+0.8;x<hx-0.01;x+=0.8){const A=S.cam.tr([x,y,-hz]),B=S.cam.tr([x,y,hz]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();}
+  for(let z=-hz+0.8;z<hz-0.01;z+=0.8){const A=S.cam.tr([-hx,y,z]),B=S.cam.tr([hx,y,z]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();}},1e6);}
+function shadowPoly(S,pts,al){const q=pts.map(p=>{const h=p[1]-FLOORY;return [p[0]+0.35*h,FLOORY,p[2]-0.3*h];});
+ S.poly(q,'rgba(0,0,0,'+(al||0.3)+')',{bias:9e5});}  // bóng: vẽ ngay sau sàn
+function arrow3(S,a,b,col,w,o){o=o||{};S.line(a,b,col,w,o);
+ const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[0],d[1],d[2])||1,e=d.map(x=>x/l),h=o.head||0.2,k=h*0.38;
+ const s=[e[2],0,-e[0]]; // vuông góc ngang
+ const base=[b[0]-e[0]*h,b[1]-e[1]*h,b[2]-e[2]*h];
+ for(const v of [[0,k,0],[0,-k,0],[s[0]*k,0,s[2]*k],[-s[0]*k,0,-s[2]*k]])S.line(b,[base[0]+v[0],base[1]+v[1],base[2]+v[2]],col,w,{bias:-0.02,al:o.al,part:o.part});}
+function arcPts(c,r,y,a0,a1,n){const o=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;o.push([c[0]+r*Math.cos(t),y,c[2]+r*Math.sin(t)]);}return o;}
+
+/* các chấm tải điện chạy dọc dây dẫn: chiều theo dấu của i, tốc độ ∝ |i| */
+function flowDots(S,pts,phase,mag,col,r,gap){
+ if(mag<0.03)return;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));
+ const tot=L[L.length-1];if(tot<1e-6)return;const n=Math.max(3,Math.round(tot/(gap||0.55)));
+ for(let k=0;k<n;k++){const s=(((phase+k/n)%1)+1)%1*tot;let j=1;while(j<L.length-1&&L[j]<s)j++;
+  const t=(s-L[j-1])/((L[j]-L[j-1])||1),a=pts[j-1],b=pts[j];
+  const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  S.dot(p,(r||3.4)*1.9,'rgba(255,210,60,.28)',{bias:-0.3,al:mag});S.dot(p,r||3.4,col||'#ffe27a',{bias:-0.31,al:Math.min(1,mag+0.25)});}}
+
+/* đường sức từ (nam châm chữ U, B hướng từ N sang S, dọc trục x); hi=true: tô sáng các đường sức xuyên qua khung */
+function fieldLines(S,a,o){
+ const ca=Math.cos(a),sa=Math.sin(a),st=o.sparse?2:1;
+ for(let k=0;k<9;k+=st)for(let j=0;j<13;j+=st){
+  const y=-0.84+0.21*k,z=-0.78+0.13*j,xa=-PXF+0.02,xb=PXF-0.02;
+  const cross=o.hi&&Math.abs(ca)>0.02&&Math.abs(z)<=FW/2*Math.abs(ca)&&Math.abs(y)<=FH/2;
+  if(cross){const xi=-z*sa/ca;const col=ca>0?'#4fdcff':'#ffa24a';
+   S.line([xa,y,z],[xi,y,z],col,1.7,{al:0.8});S.line([xi,y,z],[xb,y,z],col,1.7,{al:0.8});S.dot([xi,y,z],2.6,col,{bias:-0.05});}
+  else S.line([xa,y,z],[xb,y,z],'#78c8ff',1.1,{al:o.hi?0.2:0.3});
+  if(st===2||(k%2===0&&j%2===0)){const xh=1.75;for(const dy of [0.05,-0.05])S.line([xh+0.12,y,z],[xh-0.04,y+dy,z],cross?(ca>0?'#4fdcff':'#ffa24a'):'#78c8ff',1.2,{al:cross?0.8:0.4});}}}
+
+/* nam châm chữ U: cực N bên trái, cực S bên phải */
+function drawMagnet(S,dx){
+ S.box([-3.0-dx,0,0],[0.45,1.2,1.15],0,C_RED,{part:'magN'});S.box([3.0+dx,0,0],[0.45,1.2,1.15],0,C_BLUE,{part:'magS'});
+ S.box([0,0,-1.45],[3.45,1.2,0.3],0,C_GRAY,{part:'yoke'});
+ S.txt([-3.0-dx,0,1.2],'N',{sz:32,col:'#ffe3e3',pill:false});S.txt([3.0+dx,0,1.2],'S',{sz:32,col:'#dbe8ff',pill:false});}
+
+/* khung dây MNPQ: P1..P4 theo chiều dòng điện dương (vòng quanh pháp tuyến n theo quy tắc bàn tay phải) */
+function drawFrame(S,a,o){
+ o=o||{};const bs=frameBasis(a),u=bs.u,yo=o.yo||0,hw=FW/2,hh=FH/2,pt=(su,sy)=>[u[0]*su,sy+yo,u[2]*su];
+ const cor=[pt(-hw,-hh),pt(-hw,hh),pt(hw,hh),pt(hw,-hh)];
+ shadowPoly(S,cor,0.28);
+ S.poly(cor,'rgba(60,190,240,0.15)',{part:'frame',stroke:'rgba(130,225,255,.45)',lw:1});
+ const loops=P.N<2?1:(P.N<20?2:3),g=0.07;
+ for(let k=0;k<loops;k++){const w=hw-0.07*k,h=hh-0.07*k,c=[pt(-w,-h),pt(-w,h),pt(w,h),pt(w,-h)];
+  for(let i=0;i<4;i++){
+   const segs=[];
+   if(o.gap&&i===3){segs.push([c[3],pt(g,-h)]);segs.push([pt(-g,-h),c[0]]);}else segs.push([c[i],c[(i+1)%4]]);
+   for(const s of segs){S.line(s[0],s[1],'#d9822f',5.2,{part:'frame'});S.line(s[0],s[1],'#ffcf99',1.6,{part:'frame',bias:-0.02});}}}
+ if(o.labels){const off=0.17;[['M',-hw-off,-hh-off],['N',-hw-off,hh+off],['P',hw+off,hh+off],['Q',hw+off,-hh-off]].forEach(l=>S.txt(pt(l[1],l[2]),l[0],{sz:15,col:'#ffd9a8'}));}
+ return {pt:pt,cor:cor,hw:hw,hh:hh};}
+
+function legendLine(ctx,x,y,col,text,dash){ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+26,y);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#c8d8ee';ctx.font='12.5px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x+34,y);}
+function drawMiniCircuit(ctx,x,y,w,h,title){
+ const rd=readout(),mag=clamp(Math.abs(rd.i)/P.I0,0,1);
+ ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(8,14,25,.84)';ctx.strokeStyle='#2a3d58';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,w,h,10):ctx.rect(0,0,w,h);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#8fb2d4';ctx.font='700 11px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(title||'MẠCH KÍN',10,7);
+ const L=30,Rr=w-30,T=40,B=h-18,cx=L,cy=(T+B)/2;
+ ctx.strokeStyle='#8aa4c4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,cy-17);ctx.lineTo(L,T);ctx.lineTo(Rr,T);ctx.lineTo(Rr,cy-19);ctx.moveTo(Rr,cy+19);ctx.lineTo(Rr,B);ctx.lineTo(L,B);ctx.lineTo(L,cy+17);ctx.stroke();
+ ctx.fillStyle='#10233a';ctx.beginPath();ctx.arc(cx,cy,16,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffcf4a';ctx.font='700 18px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('~',cx,cy-1);
+ ctx.fillStyle='#10233a';ctx.fillRect(Rr-9,cy-19,18,38);ctx.strokeRect(Rr-9,cy-19,18,38);
+ ctx.fillStyle='#c8d8ee';ctx.font='12px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.fillText('R = '+num(P.R,0)+' Ω',Rr-86,cy);ctx.textAlign='center';ctx.fillText('e',cx+30,cy-2);
+ if(mag>0.03){ // chiều dương = chiều kim đồng hồ trong sơ đồ
+  const per=2*((Rr-L)+(B-T)),sgn=Math.sign(rd.i),n=10;
+  for(let k=0;k<n;k++){let s=(((sim.flow+k/n)%1)+1)%1*per,px,py;const a=Rr-L,b=B-T;
+   if(s<a){px=L+s;py=T;}else if(s<a+b){px=Rr;py=T+(s-a);}else if(s<2*a+b){px=Rr-(s-a-b);py=B;}else{px=L;py=B-(s-2*a-b);}
+   ctx.fillStyle='rgba(255,226,122,'+(0.35+0.65*mag)+')';ctx.beginPath();ctx.arc(px,py,3.2,0,TAU);ctx.fill();}
+  ctx.fillStyle='#ffe27a';ctx.font='700 13px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.fillText(sgn>0?'→':'←',(L+Rr)/2,T-11);ctx.fillText(sgn>0?'←':'→',(L+Rr)/2,B+11);}
+ ctx.fillStyle='#8fb2d4';ctx.font='11px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.fillText('i = '+num(rd.i,3)+' A',cx+26,T+14);
+ ctx.restore();}
+
+/* =====================  TAB 1: KHUNG QUAY TRONG TỪ TRƯỜNG ĐỀU  ===================== */
+function buildScene1(S,V){
+ const a=sim.alpha,bs=frameBasis(a),rd=readout(),mag=clamp(Math.abs(rd.i)/P.I0,0,1);
+ drawFloor(S,4.9,3.5,FLOORY);
+ drawMagnet(S,0);
+ fieldLines(S,a,{hi:sim.showLines});
+ // trục quay OO′ và giá đỡ
+ S.box([0,-1.55,0],[0.55,0.07,0.55],0,C_GRAY,{part:'axis'});S.box([0,1.5,0],[0.14,0.07,0.14],0,C_GRAY,{part:'axis'});
+ S.line([0,1.5,-1.45],[0,1.5,0],'#7f8ea8',5);
+ S.line([0,-1.5,0],[0,1.5,0],'#a9b8cf',6,{part:'axis'});S.line([0,-1.5,0],[0,1.5,0],'#eaf3ff',1.8,{bias:-0.02});
+ const F=drawFrame(S,a,{labels:sim.showLab});
+ flowDots(S,[F.cor[0],F.cor[1],F.cor[2],F.cor[3],F.cor[0]],sim.flow,mag,'#ffe27a');
+ if(sim.showLab){
+  S.txt([0,-1.62,0.3],'O',{sz:15,col:'#c9d8ee'});S.txt([0,1.72,0],"O′",{sz:15,col:'#c9d8ee'});
+  arrow3(S,[0,0,0],[1.25*bs.n[0],0,1.25*bs.n[2]],'#35e0a1',3.2);S.txt([1.55*bs.n[0],0.14,1.55*bs.n[2]],'n',{sz:16,col:'#35e0a1'});
+  arrow3(S,[-1.7,1.28,1.0],[1.7,1.28,1.0],'#58d6ff',3.2);S.txt([0,1.52,1.0],'B  (từ cực N sang cực S)',{sz:13,col:'#9fe6ff'});
+  const m=((a%TAU)+TAU)%TAU;if(m>0.03){S.path(arcPts([0,0,0],0.62,0,0,m,Math.max(6,Math.ceil(m*8))),'#ffd34d',2.6,{});
+   const mid=m/2;S.txt([0.92*Math.cos(mid),0,0.92*Math.sin(mid)],'α = '+num(m/DEG,0)+'°',{sz:13,col:'#ffd34d'});}
+  if(sim.run||sim.dragging){const ap=arcPts([0,0,0],0.46,1.12,a+0.5,a+0.5+4.2,22);S.path(ap,'#ffffff',2,{al:0.8});
+   const e=ap[ap.length-1],p=ap[ap.length-2];arrow3(S,p,e,'#ffffff',2,{head:0.16,al:0.8});S.txt([0,1.34,0],'ω',{sz:14,col:'#fff'});}
+ }
+}
+function overlay1(ctx,V){
+ ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.fillStyle='#8fb2d4';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('CHÚ THÍCH',16,22);
+ legendLine(ctx,16,44,'#4fdcff','Đường sức xuyên qua khung theo chiều của n (Φ > 0)');
+ legendLine(ctx,16,64,'#ffa24a','Đường sức xuyên qua khung ngược chiều n (Φ < 0)');
+ legendLine(ctx,16,84,'#ffe27a','Chấm vàng: dòng điện cảm ứng (chiều dương theo n)',[2,4]);
+ drawMiniCircuit(ctx,738,452,246,134,'MẠCH KÍN: i = e / R');
+ ctx.fillStyle='rgba(8,14,25,.7)';const t=sim.dragging?'✋ Đang kéo khung dây':(sim.run?'▶ Khung quay đều với ω = '+num(P.w,2)+' rad/s':'⏸ Tạm dừng (đóng băng thời gian)');
+ ctx.font='700 13px Inter,Segoe UI,Arial,sans-serif';const w=ctx.measureText(t).width+22;ctx.beginPath();ctx.roundRect?ctx.roundRect(1000-16-w,14,w,28,14):ctx.rect(1000-16-w,14,w,28);ctx.fill();
+ ctx.fillStyle=sim.dragging?'#ffe27a':(sim.run?'#35e0a1':'#9fb2cc');ctx.textAlign='right';ctx.fillText(t,1000-27,29);
+ if(!sim.dragging&&V.hover==='frame'){ctx.fillStyle='#ffe27a';ctx.textAlign='center';ctx.fillText('Giữ chuột và kéo để quay khung',500,580);}}
+
+/* =====================  TAB 2: MÁY PHÁT ĐIỆN (CẮT LỚP)  ===================== */
+const ui2={v:'A',cut:1,exp:0,wire:'ring'};
+const INFO={
+ frame:['Rôto – khung dây dẫn (phần ứng)','Khung dây quay quanh trục trong từ trường của stato. Từ thông qua khung biến thiên điều hoà nên trong khung xuất hiện suất điện động cảm ứng e = −N·dΦ/dt. Bạn có thể kéo trực tiếp khung dây để quay.'],
+ magN:['Stato – nam châm (phần cảm), cực N','Nam châm đặt cố định, tạo ra từ trường. Vectơ B ở khoảng giữa hai cực hướng từ cực N sang cực S.'],
+ magS:['Stato – nam châm (phần cảm), cực S','Cực S của nam châm cố định. Từ trường giữa hai cực coi là đều (mô hình lí tưởng).'],
+ yoke:['Gông nam châm chữ U','Nối hai cực để tạo thành nam châm chữ U. Không tham gia trực tiếp vào việc tạo suất điện động.'],
+ axis:['Trục quay OO′','Trục vuông góc với đường sức từ. Khung dây quay đều quanh trục này nên góc α giữa n và B tăng đều: α = ωt + α₀.'],
+ shaft:['Trục quay','Trục gắn chặt với rôto. Khi trục quay, góc α giữa pháp tuyến của cuộn dây và B biến thiên đều theo thời gian.'],
+ ring:['Vành khuyên','Hai vành khuyên gắn chặt vào hai đầu khung dây, đồng trục với trục quay và cùng quay với khung. Hai vành cách điện với nhau.'],
+ brush:['Chổi quét','Hai chổi quét đứng yên, tì sát vào hai vành khuyên. Khi khung quay, hai vành trượt trên hai chổi quét và dòng điện được dẫn từ khung ra mạch ngoài liên tục.'],
+ load:['Mạch ngoài – điện trở R','Hai đầu khung dây nối với điện trở R tạo thành mạch kín: i = e/R. Dòng điện biến thiên điều hoà cùng tần số với suất điện động.'],
+ wire:['Dây dẫn ra mạch ngoài','Dẫn dòng điện giữa máy phát và mạch ngoài. Nếu nối trực tiếp vào khung quay thì dây bị xoắn — vì thế cần vành khuyên và chổi quét.'],
+ rotor:['Rôto – nam châm quay','Ở cách thứ hai, rôto là nam châm (thường là nam châm điện) được nuôi bằng dòng điện một chiều. Rôto quay làm từ trường tại các cuộn dây của stato thay đổi hướng: góc α giữa B và pháp tuyến cuộn dây tăng đều theo thời gian. Kéo trực tiếp rôto để quay.'],
+ stator:['Stato – lõi sắt','Lõi sắt xếp thành vòng tròn, giữ các cuộn dây của phần ứng. Đứng yên.'],
+ coil:['Stato – cuộn dây (phần ứng)','Các cuộn dây cố định có lõi sắt. Suất điện động cảm ứng xuất hiện trực tiếp trong cuộn dây và được dẫn ra mạch ngoài, không cần vành khuyên và chổi quét. (Mô hình rút gọn: 2 cuộn mắc nối tiếp, tổng cộng N vòng.)'],
+ casing:['Vỏ máy','Che chắn và giữ các bộ phận. Không tham gia tạo suất điện động. Kéo thanh “Cắt lớp vỏ máy” để nhìn vào bên trong.']};
+function showInfo(part){const f=document.getElementById('partInfo');if(!INFO[part]){f.innerHTML='<b>Chọn một bộ phận</b>Bấm vào khung dây, nam châm, vành khuyên, chổi quét… để xem tên gọi và chức năng của bộ phận đó.';return;}
+ f.innerHTML='<b>'+INFO[part][0]+'</b>'+INFO[part][1];}
+
+function buildScene2A(S,V){
+ const a=sim.alpha,rd=readout(),mag=clamp(Math.abs(rd.i)/P.I0,0,1),ex=ui2.exp,ring=ui2.wire==='ring',yo=ex*0.5,hh=FH/2;
+ drawFloor(S,4.9,3.7,FLOORY);
+ drawMagnet(S,ex*0.9);
+ fieldLines(S,a,{hi:false,sparse:true});
+ const bs=frameBasis(a),u=bs.u,pt=(su,sy)=>[u[0]*su,sy,u[2]*su];
+ // trục
+ const yBot=-1.6;
+ S.box([0,1.5,0],[0.14,0.07,0.14],0,C_GRAY,{part:'shaft'});S.line([0,1.5,-1.45],[0,1.5,0],'#7f8ea8',5);
+ S.box([0,yBot-0.07,0],[0.5,0.06,0.5],0,C_GRAY,{part:'shaft'});
+ S.line([0,yBot,0],[0,1.5,0],'#a9b8cf',6,{part:'shaft'});S.line([0,yBot,0],[0,1.5,0],'#eaf3ff',1.8,{bias:-0.02});
+ const F=drawFrame(S,a,{gap:true,yo:yo,labels:false});
+ const g=0.07,G1=pt(-g,-hh+yo),G2=pt(g,-hh+yo);
+ const y1=-1.12-ex*0.2,y2=-1.42-ex*0.2,rr=0.3;
+ const brz=0.4+ex*0.7;
+ // đường dẫn của dòng điện (chiều dương)
+ const pathA=[G1,F.cor[0],F.cor[1],F.cor[2],F.cor[3],G2];
+ // vành khuyên
+ const Rt=[1.95,FLOORY+0.18,1.6],hR=[0.45,0.12,0.2];
+ S.box(Rt,hR,0,C_PART,{part:'load'});S.txt([Rt[0],Rt[1]+0.38,Rt[2]],'R = '+num(P.R,0)+' Ω',{sz:13,col:'#ffe9b8'});
+ const Ra=[Rt[0]-hR[0]-0.05,Rt[1],Rt[2]],Rb=[Rt[0]+hR[0]+0.05,Rt[1],Rt[2]];
+ if(ring){
+  S.ring([0,0,0],0,rr,y1-0.09,y1+0.09,0,TAU,24,[200,206,216],{part:'ring'});S.ring([0,0,0],0,rr,y2-0.09,y2+0.09,0,TAU,24,[200,206,216],{part:'ring'});
+  // dây nối hai đầu khung với hai vành
+  const l1=[G1,pt(-0.12,y1+0.55),pt(-0.2,y1+0.09)],l2=[G2,pt(0.37,-hh+yo-0.2),pt(0.37,y2+0.55),pt(0.3,y2+0.09)];
+  S.path(l1,'#d9822f',3.4,{part:'ring'});S.path(l2,'#d9822f',3.4,{part:'ring'});
+  // chổi quét (đứng yên) + dây ra điện trở
+  const b1=[0,y1,brz],b2=[0,y2,brz];
+  S.box(b1,[0.12,0.09,0.12],0,[60,66,78],{part:'brush'});S.box(b2,[0.12,0.09,0.12],0,[60,66,78],{part:'brush'});
+  S.txt([-0.5,y1+0.02,brz+0.25],'Chổi quét',{sz:12,col:'#cfe0f5'});
+  const w1=[[0,y1,brz+0.1],[0.2,y1,1.35],[Ra[0],Ra[1]+0.1,Ra[2]+0.2],Ra],w2=[[0,y2,brz+0.1],[1.0,y2,2.1],[Rb[0],Rb[1]+0.1,Rb[2]+0.3],Rb];
+  S.path(w1,'#c9d2e0',3,{part:'wire'});S.path(w2,'#c9d2e0',3,{part:'wire'});
+  S.txt([0,y2-0.12,0.1],'Vành khuyên',{sz:12,col:'#cfe0f5',dx:-70,dy:14});
+  // dòng điện: phần quay (khung + dây nối vành) và phần đứng yên (chổi → R → chổi)
+  flowDots(S,[G1].concat(pathA.slice(1,5)).concat([G2,l2[1],l2[2],l2[3]]),sim.flow,mag,'#ffe27a');
+  flowDots(S,[l1[2],l1[1],G1],sim.flow,mag,'#ffe27a');
+  flowDots(S,[[0,y2,brz+0.1]].concat(w2.slice(1)).concat(w1.slice().reverse().slice(0,3)).concat([[0,y1,brz+0.1]]),sim.flow,mag,'#ffe27a');
+  if(mag>0.03){S.txt([0.55,y2-0.18,brz+0.3],(rd.i>=0?'+':'−'),{sz:15,col:rd.i>=0?'#ff8a8a':'#8ab4ff',dx:30});}
+ }else{ // nối trực tiếp: dây bị xoắn
+  const ya=-hh+yo,yb=-1.5,tw=a/TAU;
+  for(let k=0;k<2;k++){const pts=[];for(let i=0;i<=48;i++){const s=i/48,ang=a*(1-s)+(k?Math.PI:0)+(k?-Math.PI/2:-Math.PI/2)*0;
+    const r=0.13;const th=ang+Math.PI/2;pts.push([r*Math.cos(th),ya+(yb-ya)*s,r*Math.sin(th)]);}
+   S.path(pts,k?'#e9a15a':'#c9d2e0',3,{part:'wire'});
+   const e=pts[48];S.path([e,[(k?1:-1)*0.5,FLOORY+0.1,0.8],k?Rb:Ra],'#c9d2e0',3,{part:'wire'});}
+  S.box(Rt,hR,0,C_PART,{part:'load'});
+  S.txt([0,-1.62-0.28,0.9],Math.abs(tw)<0.75?'Dây bắt đầu bị xoắn…':'Dây bị xoắn '+num(Math.abs(tw),1)+' vòng → sẽ đứt!',{sz:13,col:Math.abs(tw)<0.75?'#ffe27a':'#ff7a7a'});
+  flowDots(S,pathA,sim.flow,mag,'#ffe27a');}
+ S.txt([-3.0-ex*0.9,1.5,0],'Stato (nam châm)',{sz:13,col:'#ffd0d0'});S.txt([0,1.82+yo,0],'Rôto (khung dây)',{sz:13,col:'#ffd9a8'});
+ S.txt([0,-0.0,0],'',{});
+}
+
+function buildScene2B(S,V){
+ const a=sim.alpha,rd=readout(),mag=clamp(Math.abs(rd.i)/P.I0,0,1),ex=ui2.exp,h=ui2.cut*1.48,b=[Math.cos(a),0,Math.sin(a)];
+ drawFloor(S,5.4,4.2,FLOORY-0.0);
+ const a0=Math.PI/2+h,a1=Math.PI/2-h+TAU,full=h<0.02,yb=-1.4;
+ // vỏ máy
+ S.ring([0,0,0],2.27,2.35,-1.3,1.3,a0,a1,48,C_CASE,{part:'casing',al:0.93,noTop:true,noBot:true,ends:!full});
+ S.ring([0,0,0],0,2.35,yb,-1.3,0,TAU,48,C_CASE,{part:'casing',noInner:true});
+ S.ring([0,0,0],0.16,2.35,1.3+ex*1.2,1.38+ex*1.2,a0,a1,48,C_CASE,{part:'casing',al:0.95,bias:-0.4,ends:!full});
+ // stato: lõi sắt
+ S.ring([0,0,0],1.2,1.5,-0.75,0.75,a0,a1,40,C_IRON,{part:'stator',ends:!full});
+ // hai cuộn dây đối diện, mắc nối tiếp
+ const cx=1.35+ex*0.55,coilFlow=[];
+ for(const sgn of [1,-1]){
+  S.box([sgn*cx,0,0],[0.38,0.72,0.52],0,[160,92,38],{part:'coil'});
+  for(let k=0;k<6;k++){const x=sgn*(cx-0.3+0.12*k),yy=0.745,zz=0.545;
+   const c=[[x,-yy,-zz],[x,yy,-zz],[x,yy,zz],[x,-yy,zz]];
+   for(let i=0;i<4;i++){S.line(c[i],c[(i+1)%4],'#f2a55b',2.4,{bias:-0.15,part:'coil'});}
+   if(k%2===0)coilFlow.push([c[0],c[1],c[2],c[3],c[0]]);}}
+ for(const l of coilFlow)flowDots(S,l,sim.flow,mag,'#ffe27a',3,0.8);
+ // rôto: nam châm quay
+ const yr=ex*1.0,rot=-a;
+ S.box([b[0]*0.33,yr,b[2]*0.33],[0.33,0.6,0.26],rot,C_RED,{part:'rotor'});S.box([-b[0]*0.33,yr,-b[2]*0.33],[0.33,0.6,0.26],rot,C_BLUE,{part:'rotor'});
+ S.txt([b[0]*0.36,yr+0.64,b[2]*0.36],'N',{sz:16,col:'#ffe3e3',pill:false});S.txt([-b[0]*0.36,yr+0.64,-b[2]*0.36],'S',{sz:16,col:'#dbe8ff',pill:false});
+ S.line([0,-1.3,0],[0,1.55+yr,0],'#a9b8cf',5,{part:'shaft'});
+ // vectơ B (rôto) và pháp tuyến n của cuộn dây, góc α
+ arrow3(S,[-b[0]*0.9,yr+0.8,-b[2]*0.9],[b[0]*1.2,yr+0.8,b[2]*1.2],'#58d6ff',3.2);S.txt([b[0]*1.45,yr+0.95,b[2]*1.45],'B',{sz:16,col:'#9fe6ff'});
+ arrow3(S,[cx+0.45,0.95,0],[cx+1.1,0.95,0],'#35e0a1',3.2);S.txt([cx+1.35,1.0,0],'n',{sz:16,col:'#35e0a1'});
+ const m=((a%TAU)+TAU)%TAU;if(m>0.03){S.path(arcPts([0,0,0],0.85,yr+0.8,0,m,Math.max(6,Math.ceil(m*8))),'#ffd34d',2.6);
+  S.txt([1.1*Math.cos(m/2),yr+0.8,1.1*Math.sin(m/2)],'α = '+num(m/DEG,0)+'°',{sz:13,col:'#ffd34d'});}
+ // mạch ngoài
+ const T1=[cx+0.38,0,0],T2=[-cx-0.38,0,0],Rt=[0,FLOORY+0.18,3.05],hR=[0.45,0.12,0.2];
+ S.box(Rt,hR,0,C_PART,{part:'load'});S.txt([0,Rt[1]+0.4,Rt[2]],'R = '+num(P.R,0)+' Ω',{sz:13,col:'#ffe9b8'});
+ const w1=[T1,[2.55,0,0],[2.55,FLOORY+0.2,0.0],[2.55,FLOORY+0.2,Rt[2]],[hR[0]+0.05,Rt[1],Rt[2]]];
+ const w2=[T2,[-2.55,0,0],[-2.55,FLOORY+0.2,0.0],[-2.55,FLOORY+0.2,Rt[2]],[-hR[0]-0.05,Rt[1],Rt[2]]];
+ S.path(w1,'#c9d2e0',3,{part:'wire',bias:-0.5});S.path(w2,'#c9d2e0',3,{part:'wire',bias:-0.5});
+ flowDots(S,w1.concat(w2.slice().reverse()),sim.flow,mag,'#ffe27a',3.2,0.7);
+ if(mag>0.03){S.txt([T1[0]+0.55,0.35,0],rd.i>=0?'+':'−',{sz:16,col:rd.i>=0?'#ff8a8a':'#8ab4ff'});S.txt([T2[0]-0.55,0.35,0],rd.i>=0?'−':'+',{sz:16,col:rd.i>=0?'#8ab4ff':'#ff8a8a'});}
+ S.txt([-cx,0.98,0],'Cuộn dây (stato)',{sz:12.5,col:'#ffd9a8'});S.txt([0,yr-0.85,0.6],'Rôto (nam châm)',{sz:12.5,col:'#ffd0d0'});S.txt([0,1.52+ex*1.2,-2.3],'Vỏ máy',{sz:12.5,col:'#cfe0f5'});
+}
+function overlay2(ctx,V){
+ ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.fillStyle='#8fb2d4';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillText(ui2.v==='A'?'CÁCH 1: stato = nam châm · rôto = khung dây · cần vành khuyên và chổi quét':'CÁCH 2: rôto = nam châm · stato = cuộn dây · không cần vành khuyên, chổi quét',16,22);
+ drawMiniCircuit(ctx,738,452,246,134,'e = '+num(readout().e,2)+' V');
+ const t=sim.dragging?'✋ Đang quay bằng tay':(sim.run?'▶ Quay đều ω = '+num(P.w,2)+' rad/s':'⏸ Tạm dừng');
+ ctx.font='700 13px Inter,Segoe UI,Arial,sans-serif';ctx.fillStyle=sim.dragging?'#ffe27a':(sim.run?'#35e0a1':'#9fb2cc');ctx.textAlign='right';ctx.fillText(t,984,46);}
+
+/* =====================  ĐỒ THỊ Φ(t), e(t), i(t)  ===================== */
+function niceStep(v){const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1.2?1:f<=2.4?2:f<=6?5:10)*e;}
+function fitCanvas(cv,ratio){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ const w=Math.max(320,Math.round(r.width*dpr)),h=Math.round(w*ratio);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}return cv.width/1000;}
+function tdec(T){return T>=1?2:T>=0.1?3:T>=0.01?4:5;}
+function drawGraphs(){
+ const cv=$('gr'),ctx=cv.getContext('2d'),sc=fitCanvas(cv,0.56);ctx.setTransform(sc,0,0,sc,0,0);
+ ctx.fillStyle='#0d1729';ctx.fillRect(0,0,1000,560);
+ const L=88,Rm=28,W=1000-L-Rm,Tw=2*P.T,x0=Math.floor((sim.t+1e-12)/Tw)*Tw,ph=140,tops=[12,176,340],rd=readout();
+ const pl=[{k:'phi',nm:'Φ (mWb)',col:'#00c5df',A:P.Phi0*1e3,m:1e3,tag:'Φ = BS·cosα'},{k:'e',nm:'e (V)',col:'#ffcf4a',A:P.E0,m:1,tag:'e = −N·dΦ/dt'},{k:'i',nm:'i (A)',col:'#28d49a',A:P.I0,m:1,tag:'i = e/R'}];
+ const xOf=t=>L+(t-x0)/Tw*W;const H=sim.hist;
+ pl.forEach((p,idx)=>{
+  const top=tops[idx];let A=p.A;for(const s of H){if(s.t>=x0-Tw){const v=Math.abs(s[p.k])*p.m;if(v>A)A=v;}}
+  const st=niceStep(A/3),ym=Math.max(st,Math.ceil(A*1.03/st)*st),yOf=v=>top+ph/2-v/ym*(ph/2);p.yOf=yOf;p.ym=ym;
+  ctx.fillStyle='#0b1424';ctx.fillRect(L,top,W,ph);
+  ctx.lineWidth=1;ctx.font='11px Inter,Segoe UI,Arial,sans-serif';ctx.textBaseline='middle';
+  for(let v=-ym;v<=ym+1e-9;v+=st){const y=yOf(v);ctx.strokeStyle=Math.abs(v)<1e-9?'#5b7090':'#1e2e45';ctx.lineWidth=Math.abs(v)<1e-9?1.6:1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+W,y);ctx.stroke();
+   ctx.fillStyle='#8fa3be';ctx.textAlign='right';ctx.fillText(num(v,st<1?(st<0.1?3:2):(st%1?1:0)),L-7,y);}
+  for(let k=0;k<=4;k++){const x=xOf(x0+k*P.T/2);ctx.strokeStyle='#1e2e45';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+ph);ctx.stroke();}
+  ctx.strokeStyle='#3a4c68';ctx.strokeRect(L,top,W,ph);
+  ctx.save();ctx.translate(15,top+ph/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=p.col;ctx.font='700 13px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.fillText(p.nm,0,0);ctx.restore();
+  ctx.fillStyle=p.col;ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.fillText(p.tag,L+8,top+13);
+  // vết ghi
+  ctx.save();ctx.beginPath();ctx.rect(L,top,W,ph);ctx.clip();ctx.strokeStyle=p.col;ctx.lineJoin='round';
+  for(const pass of [0,1]){ctx.globalAlpha=pass?1:0.22;ctx.lineWidth=pass?2.3:1.6;ctx.beginPath();let pen=false;
+   for(const s of H){let t=s.t;if(pass===0){t+=Tw;if(t<=sim.t||t>x0+Tw+1e-9)continue;if(t<x0)continue;}else if(s.t<x0-1e-12||s.t>x0+Tw+1e-9)continue;
+    const x=xOf(t),y=yOf(s[p.k]*p.m);if(!pen||s.brk){ctx.moveTo(x,y);pen=true;}else ctx.lineTo(x,y);}
+   ctx.stroke();}
+  ctx.globalAlpha=1;ctx.restore();
+ });
+ // mốc ①–④ trên đồ thị e(t): các thời điểm khung ở vị trí Hình 17.2
+ {const p=pl[1];ctx.font='700 11px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=1;i<H.length;i++){const s0=H[i-1],s1=H[i];if(s1.brk||s1.t<x0||s1.t>x0+Tw)continue;
+   const q0=Math.floor((s0.a-Math.PI/2)/(Math.PI/2)),q1=Math.floor((s1.a-Math.PI/2)/(Math.PI/2));
+   if(q1>q0){const x=xOf(s1.t),y=p.yOf(s1.e),lab=(((q1%4)+4)%4)+1;ctx.fillStyle='#0d1c2c';ctx.strokeStyle='#ffd34d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd34d';ctx.fillText(String(lab),x,y+0.5);}}}
+ // con trỏ thời gian hiện tại
+ const xc=xOf(sim.t);ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xc,tops[0]);ctx.lineTo(xc,tops[2]+ph);ctx.stroke();ctx.setLineDash([]);
+ const vals=[rd.phi*1e3,rd.e,rd.i],units=['mWb','V','A'],names=['Φ','e','i'],dec=[3,2,3];
+ pl.forEach((p,idx)=>{const y=p.yOf(vals[idx]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(xc,y,5.5,0,TAU);ctx.fill();ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(xc,y,3.5,0,TAU);ctx.fill();
+  const txt=names[idx]+' = '+num(vals[idx],dec[idx])+' '+units[idx],right=xc>L+W-170;ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign=right?'right':'left';ctx.textBaseline='middle';
+  const tw=ctx.measureText(txt).width+10,tx=right?xc-10:xc+10;ctx.fillStyle='rgba(7,13,24,.8)';ctx.fillRect(right?tx-tw+5:tx-5,y-11-(y-tops[idx]<22?-24:0),tw,20);ctx.fillStyle=p.col;ctx.fillText(txt,tx,y-1-(y-tops[idx]<22?-24:0));});
+ // tiếp tuyến của Φ(t): độ dốc = dΦ/dt
+ if(sim.showTan){const p=pl[0],m=rd.dphi*1e3,d=Tw/9,y0=rd.phi*1e3;ctx.save();ctx.beginPath();ctx.rect(L,tops[0],W,ph);ctx.clip();ctx.strokeStyle='#ff9a3c';ctx.lineWidth=2.6;ctx.beginPath();
+  ctx.moveTo(xOf(sim.t-d),p.yOf(y0-m*d));ctx.lineTo(xOf(sim.t+d),p.yOf(y0+m*d));ctx.stroke();ctx.restore();
+  ctx.fillStyle='#ff9a3c';ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('tiếp tuyến: dΦ/dt = '+sg(m,2)+' mWb/s  ⇒  e = −N·dΦ/dt = '+num(rd.e,2)+' V',L+8,tops[0]+ph-12);}
+ // trục thời gian
+ const dd=tdec(P.T);ctx.fillStyle='#8fa3be';ctx.font='11px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+ for(let k=0;k<=4;k++){const x=xOf(x0+k*P.T/2);ctx.fillText(num(x0+k*P.T/2,dd),x,tops[2]+ph+7);if(k===2||k===4){ctx.fillStyle='#ffd34d';ctx.fillText(k===2?'(1 chu kì T)':'(2T)',x,tops[2]+ph+22);ctx.fillStyle='#8fa3be';}}
+ ctx.textAlign='right';ctx.fillText('t (s)',L-24,tops[2]+ph+7);
+ ctx.textAlign='left';ctx.fillStyle='#6f84a2';ctx.fillText('Nét mờ: dữ liệu của lượt ghi trước · Chấm trắng: thời điểm hiện tại · Mỗi lượt ghi dài 2T = '+num(2*P.T,dd)+' s',L,tops[2]+ph+40);
+}
+
+/* =====================  TAB 3: KIỂM CHỨNG CÔNG THỨC  ===================== */
+const VT={rows:[],sel:0};
+function sig(x,n){if(!isFinite(x))return '—';if(Math.abs(x)<1e-9)return '0';const d=Math.max(0,Math.min(8,(n||4)-1-Math.floor(Math.log10(Math.abs(x)))));return num(x,d);}
+function vtMeasure(st,label){const p=Phys.make({N:st.N,B:st.B,S:st.S*1e-4,f:st.f,a0:st.a0*DEG,R:st.R});return {label:label,st:Object.assign({},st),p:p,m:Phys.measure(p,4,2000)};}
+function vtPresets(){VT.rows=VT.rows.filter(r=>r.user);const base=PRESETS.map((s,i)=>vtMeasure(s,'Bộ '+(i+1)));VT.rows=base.concat(VT.rows);}
+function vtRender(){
+ const tb=$('vtb');tb.innerHTML='';
+ VT.rows.forEach((r,i)=>{const p=r.p,m=r.m,tr=document.createElement('tr');if(i===VT.sel)tr.className='sel';
+  const dE=(m.E0m-p.E0)/p.E0*100,dT=(m.Tm-p.T)/p.T*100;
+  const cells=[r.label,'N='+r.st.N+' · B='+num(r.st.B,2)+' T · S='+r.st.S+' cm²<br>f='+num(r.st.f,1)+' Hz · α₀='+r.st.a0+'° · R='+r.st.R+' Ω',
+   sig(p.E0),sig(m.E0m),sig(dE,2)+'%',sig(p.T),sig(m.Tm),sig(dT,2)+'%',sig(Phys.wrap(p.phi0)),sig(m.phi0m),sig(p.I0),sig(m.I0m),sig(p.I),sig(m.Irms)];
+  tr.innerHTML=cells.map((c,j)=>'<td'+((j===3||j===6||j===9||j===11||j===13)?' class="ok"':'')+'>'+c+'</td>').join('');
+  tr.onclick=()=>{VT.sel=i;vtRender();};tb.appendChild(tr);});
+ const r=VT.rows[VT.sel];if(r){drawCmp(r);
+  let wE=0,wT=0,wI=0;for(const q of VT.rows){wE=Math.max(wE,Math.abs((q.m.E0m-q.p.E0)/q.p.E0));wT=Math.max(wT,Math.abs((q.m.Tm-q.p.T)/q.p.T));wI=Math.max(wI,Math.abs((q.m.Irms-q.p.I)/q.p.I));}
+  $('vtNote').innerHTML='<b>Nhận xét</b>Trên '+VT.rows.length+' bộ thông số, sai lệch tương đối lớn nhất giữa mô phỏng và công thức là '+sig(wE*100,2)+'% với E₀, '+sig(wT*100,2)+'% với T và '+sig(wI*100,2)+'% với giá trị hiệu dụng I. Sai lệch rất nhỏ này do mô phỏng tính e từ ΔΦ/Δt với bước thời gian hữu hạn (T/2000) và lấy giá trị lớn nhất trên các điểm rời rạc, không phải do công thức sai. Hàng đang chọn: <b style="display:inline;color:#fff">'+r.label+'</b> — E₀ = NBSω = '+r.st.N+' × '+num(r.st.B,2)+' × '+num(r.st.S*1e-4,4)+' × '+sig(r.p.w)+' = '+sig(r.p.E0)+' V.';}}
+function drawCmp(r){
+ const cv=$('cmp'),ctx=cv.getContext('2d'),sc=fitCanvas(cv,0.42);ctx.setTransform(sc,0,0,sc,0,0);ctx.fillStyle='#0d1729';ctx.fillRect(0,0,1000,420);
+ const p=r.p,L=80,Rm=24,T=34,B=52,W=1000-L-Rm,Hh=420-T-B,Tw=2*p.T,A=p.E0,st=niceStep(A/2),ym=Math.ceil(A*1.1/st)*st;
+ const xO=t=>L+t/Tw*W,yO=v=>T+Hh/2-v/ym*Hh/2;
+ ctx.font='11px Inter,Segoe UI,Arial,sans-serif';ctx.textBaseline='middle';
+ for(let v=-ym;v<=ym+1e-9;v+=st){ctx.strokeStyle=Math.abs(v)<1e-9?'#5b7090':'#1e2e45';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,yO(v));ctx.lineTo(L+W,yO(v));ctx.stroke();ctx.fillStyle='#8fa3be';ctx.textAlign='right';ctx.fillText(sig(v,3),L-7,yO(v));}
+ for(let k=0;k<=4;k++){const x=xO(k*p.T/2);ctx.strokeStyle='#1e2e45';ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+Hh);ctx.stroke();ctx.fillStyle='#8fa3be';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(sig(k*p.T/2,3),x,T+Hh+8);ctx.textBaseline='middle';}
+ ctx.strokeStyle='#3a4c68';ctx.strokeRect(L,T,W,Hh);
+ ctx.strokeStyle='#ffcf4a';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=400;i++){const t=Tw*i/400,v=p.E0*Math.cos(p.w*t+p.phi0);i?ctx.lineTo(xO(t),yO(v)):ctx.moveTo(xO(t),yO(v));}ctx.stroke();
+ ctx.fillStyle='#35e0a1';const step=Math.max(1,Math.round(r.m.ts.length/4/50));for(let k=0;k<r.m.ts.length&&r.m.ts[k]<=Tw;k+=step){ctx.beginPath();ctx.arc(xO(r.m.ts[k]),yO(r.m.es[k]),2.6,0,TAU);ctx.fill();}
+ ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillStyle='#ffcf4a';ctx.fillText('— Công thức: e = E₀cos(ωt + φ₀)',L+8,16);ctx.fillStyle='#35e0a1';ctx.fillText('●  Mô phỏng: e = −N·ΔΦ/Δt',L+270,16);
+ ctx.fillStyle='#8fa3be';ctx.textAlign='right';ctx.fillText('t (s)',1000-6,420-14);
+ ctx.save();ctx.translate(16,T+Hh/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.fillText('e (V)',0,0);ctx.restore();}
+
+/* =====================  TAB 4: ĐỌC ĐỒ THỊ i(t) (HÌNH 17.3)  ===================== */
+const Q4={p:{I0:4,f:50,ph:-90},show:false,pins:[],hov:null};
+const PHD=[-150,-120,-90,-60,-30,0,30,60,90,120,150,180];
+function phLab(d){const m={0:'0','-150':'−5π/6','-120':'−2π/3','-90':'−π/2','-60':'−π/3','-30':'−π/6',30:'π/6',60:'π/3',90:'π/2',120:'2π/3',150:'5π/6',180:'π'};return m[d];}
+function q4tmax(){const T=1/Q4.p.f;return Math.ceil(2.3*T*200)/200;}
+function q4i(t){const p=Q4.p;return p.I0*Math.cos(2*Math.PI*p.f*t+p.ph*DEG);}
+function q4expr(){const p=Q4.p,k=2*p.f,ph=p.ph;return 'i = '+p.I0+'cos('+k+'πt '+(ph<0?'− ':(ph>0?'+ ':''))+(ph===0?'':phLab(Math.abs(ph)===180?180:Math.abs(ph)))+') A   (ω = '+k+'π rad/s)';}
+function q4new(sgk){if(sgk)Q4.p={I0:4,f:50,ph:-90};else{const I=[2,3,4,5,6],F=[25,50,100];Q4.p={I0:I[Math.floor(Math.random()*5)],f:F[Math.floor(Math.random()*3)],ph:PHD[Math.floor(Math.random()*PHD.length)]};}
+ Q4.pins=[];Q4.show=false;['aT','aF','aI0','aI'].forEach(i=>$(i).value='');$('aPh').value='0';$('fb4').innerHTML='<b style="color:#28d49a">Nhiệm vụ</b>Xác định chu kì, tần số, giá trị cực đại, giá trị hiệu dụng, pha ban đầu rồi viết biểu thức i = I₀cos(ωt + φ₀).';$('fb4').style.borderLeftColor='#28d49a';}
+function q4geom(){return {L:70,Rm:24,T:20,B:50,W:1000-70-24,H:460-20-50};}
+function drawQ4(){
+ const cv=$('cv4'),ctx=cv.getContext('2d'),sc=fitCanvas(cv,0.46);ctx.setTransform(sc,0,0,sc,0,0);ctx.fillStyle='#0d1729';ctx.fillRect(0,0,1000,460);
+ const g=q4geom(),p=Q4.p,tm=q4tmax(),ym=Math.ceil(p.I0)+1,ys=ym>6?2:1,ts=niceStep(tm/6);
+ const xO=t=>g.L+t/tm*g.W,yO=v=>g.T+g.H/2-v/ym*g.H/2;
+ ctx.font='11.5px Inter,Segoe UI,Arial,sans-serif';
+ for(let v=-ym;v<=ym;v+=ys){ctx.strokeStyle=v===0?'#6a7f9e':'#1e2e45';ctx.lineWidth=v===0?1.6:1;ctx.beginPath();ctx.moveTo(g.L,yO(v));ctx.lineTo(g.L+g.W,yO(v));ctx.stroke();ctx.fillStyle='#8fa3be';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(v),g.L-8,yO(v));}
+ for(let t=0;t<=tm+1e-9;t+=ts){ctx.strokeStyle='#1e2e45';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xO(t),g.T);ctx.lineTo(xO(t),g.T+g.H);ctx.stroke();ctx.fillStyle='#8fa3be';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(num(t,ts<0.01?3:2),xO(t),g.T+g.H+8);}
+ ctx.strokeStyle='#3a4c68';ctx.strokeRect(g.L,g.T,g.W,g.H);
+ ctx.strokeStyle='#28d49a';ctx.lineWidth=2.6;ctx.beginPath();for(let i=0;i<=600;i++){const t=tm*i/600;i?ctx.lineTo(xO(t),yO(q4i(t))):ctx.moveTo(xO(t),yO(q4i(t)));}ctx.stroke();
+ ctx.fillStyle='#8fa3be';ctx.textAlign='right';ctx.fillText('t (s)',1000-8,460-22);ctx.save();ctx.translate(16,g.T+g.H/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('i (A)',0,0);ctx.restore();
+ const mark=(t,col,lab)=>{const x=xO(t),y=yO(q4i(t));ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
+  if(lab){ctx.font='700 12px Inter,Segoe UI,Arial,sans-serif';const w=ctx.measureText(lab).width+10;ctx.fillStyle='rgba(7,13,24,.85)';ctx.fillRect(x+8,y-24,w,20);ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(lab,x+13,y-14);}};
+ Q4.pins.forEach(t=>mark(t,'#ffcf4a','('+num(t,4)+' s; '+num(q4i(t),2)+' A)'));
+ if(Q4.hov!=null){const x=xO(Q4.hov);ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(x,g.T);ctx.lineTo(x,g.T+g.H);ctx.stroke();ctx.setLineDash([]);mark(Q4.hov,'#00c5df',null);}
+ let h='<b>Đọc giá trị</b>';h+=Q4.hov!=null?'Con trỏ: t = '+num(Q4.hov,4)+' s ⇒ i = '+num(q4i(Q4.hov),2)+' A. ':'Di chuyển chuột (hoặc chạm) trên đồ thị. ';h+='Bấm để ghim điểm ('+Q4.pins.length+'/3).';
+ if($('rd4').dataset.h!==h){$('rd4').innerHTML=h;$('rd4').dataset.h=h;}}
+function q4t(e){const cv=$('cv4'),r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width,g=q4geom();return clamp((x-g.L)/g.W,0,1)*q4tmax();}
+function q4check(){
+ const p=Q4.p,T=1/p.f,w=2*Math.PI*p.f,ok=(v,t)=>isFinite(v)&&Math.abs(v-t)<=0.03*Math.abs(t)+1e-12;
+ const get=id=>{const s=$(id).value.trim().replace(',','.');return s===''?NaN:parseFloat(s);};
+ const ans=[['Chu kì T',ok(get('aT'),T)],['Tần số f',ok(get('aF'),p.f)],['Giá trị cực đại I₀',ok(get('aI0'),p.I0)],['Giá trị hiệu dụng I',ok(get('aI'),p.I0/Math.SQRT2)],['Pha ban đầu φ₀',parseInt($('aPh').value,10)===p.ph]];
+ const all=ans.every(a=>a[1]);
+ $('fb4').innerHTML=(all?'<b style="color:#28d49a">Chính xác!</b>':'<b style="color:#ffcf4a">Kết quả kiểm tra</b>')+ans.map(a=>(a[1]?'✓ ':'✗ ')+a[0]).join(' · ')+(all?'<br>'+q4expr():'<br>Gợi ý: T là thời gian đi hết một dao động đầy đủ; I = I₀/√2; φ₀ suy từ giá trị i tại t = 0 và chiều biến thiên của đường cong.');
+ $('fb4').style.borderLeftColor=all?'#28d49a':'#ffcf4a';}
+
+/* =====================  ĐIỀU KHIỂN & VÒNG LẶP CHÍNH  ===================== */
+let curTab='t1',sel2=null;
+function updateStatic(){
+ $('rW').textContent=num(P.w,2)+' rad/s';$('rT').textContent=num(P.T,P.T<0.1?4:3)+' s';$('rP').textContent=num(P.Phi0*1e3,2)+' mWb';
+ $('rE').textContent=num(P.E0,2)+' V';$('rI0').textContent=num(P.I0,3)+' A';$('rIe').textContent=num(P.I,3)+' A';
+ const ph=Phys.wrap(P.phi0);$('rPh').textContent=num(ph,3)+' rad  ('+num(ph/DEG,0)+'°)';}
+function syncControls(){
+ $('pN').value=prm.N;$('pB').value=prm.B;$('pS').value=prm.S;$('pF').value=prm.f;$('pA').value=prm.a0;$('pR').value=prm.R;$('pV').value=String(prm.speed);
+ $('oN').textContent=prm.N+' vòng';$('oB').textContent=num(prm.B,2)+' T';$('oS').textContent=prm.S+' cm²';$('oF').textContent=num(prm.f,1)+' Hz';$('oA').textContent=prm.a0+'°';$('oR').textContent=prm.R+' Ω';}
+function setRunBtn(){$('bRun').textContent=sim.run?'⏸ Tạm dừng':'▶ Quay đều';}
+function bindControls(){
+ const map={pN:['N',1],pB:['B',0],pS:['S',0],pF:['f',0],pA:['a0',2],pR:['R',0]};
+ Object.keys(map).forEach(id=>$(id).addEventListener('input',()=>{prm[map[id][0]]=parseFloat($(id).value);syncControls();
+  if(map[id][0]==='a0'){resetSim();}else rebuild();updateStatic();setRunBtn();}));
+ $('pV').addEventListener('change',()=>{prm.speed=parseFloat($('pV').value);});
+ $('bRun').onclick=()=>{sim.run=!sim.run;sim.brk=true;sim.acc=0;setRunBtn();};
+ $('bReset').onclick=()=>{resetSim();setRunBtn();};
+ $('bView').onclick=()=>{cam1.reset();cam2.reset();};
+ document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{setAlphaDeg(+b.dataset.pos);setRunBtn();});
+ document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{Object.assign(prm,PRESETS[+b.dataset.pre]);syncControls();resetSim();updateStatic();setRunBtn();});
+ $('kLines').onchange=e=>sim.showLines=e.target.checked;$('kLab').onchange=e=>sim.showLab=e.target.checked;$('kTan').onchange=e=>sim.showTan=e.target.checked;
+ $('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
+ // tab 2
+ const segs=document.querySelectorAll('.seg');
+ segs.forEach(b=>b.onclick=()=>{segs.forEach(x=>x.classList.toggle('active',x===b));ui2.v=b.dataset.v;sel2=null;showInfo(null);setVariant();});
+ $('cut').oninput=()=>{ui2.cut=$('cut').value/100;$('cutO').textContent=$('cut').value+'%';};
+ $('exp').oninput=()=>{ui2.exp=$('exp').value/100;$('expO').textContent=$('exp').value+'%';};
+ $('wire').onchange=()=>{ui2.wire=$('wire').value;};
+ $('cutO').textContent=$('cut').value+'%';$('expO').textContent=$('exp').value+'%';
+ // tab 3
+ $('vtRun').onclick=()=>{vtPresets();VT.sel=Math.min(VT.sel,VT.rows.length-1);vtRender();};
+ $('vtAdd').onclick=()=>{if(VT.rows.length>=9)VT.rows.splice(3,1);const r=vtMeasure(prm,'Của bạn '+(VT.rows.filter(x=>x.user).length+1));r.user=true;VT.rows.push(r);VT.sel=VT.rows.length-1;vtRender();};
+ $('vtClear').onclick=()=>{VT.rows=VT.rows.filter(r=>!r.user);VT.sel=0;vtRender();};
+ $('vtApply').onclick=()=>{const r=VT.rows[VT.sel];if(!r)return;Object.assign(prm,r.st);if(!r.st.speed)prm.speed=Math.min(prm.speed,r.st.f>5?0.02:0.5);syncControls();resetSim();updateStatic();setRunBtn();switchTab('t1');};
+ // tab 4
+ $('aPh').innerHTML=PHD.map(d=>'<option value="'+d+'">'+phLab(d)+'</option>').join('');$('aPh').value='0';
+ $('ck4').onclick=q4check;$('nw4').onclick=()=>q4new(false);$('sg4').onclick=()=>q4new(true);
+ $('sh4').onclick=()=>{Q4.show=true;$('fb4').innerHTML='<b style="color:#28d49a">Biểu thức</b>T = '+num(1/Q4.p.f,3)+' s · f = '+Q4.p.f+' Hz · I₀ = '+Q4.p.I0+' A · I = I₀/√2 ≈ '+num(Q4.p.I0/Math.SQRT2,2)+' A · φ₀ = '+phLab(Q4.p.ph)+'<br>'+q4expr();$('fb4').style.borderLeftColor='#28d49a';};
+ const c4=$('cv4');c4.addEventListener('pointermove',e=>{Q4.hov=q4t(e);});c4.addEventListener('pointerleave',()=>{Q4.hov=null;});
+ c4.addEventListener('pointerdown',e=>{const t=q4t(e);Q4.hov=t;if(Q4.pins.length>=3)Q4.pins=[];Q4.pins.push(t);});
+}
+function setVariant(){
+ $('mxCut').classList.toggle('hidden',ui2.v!=='B');$('mxWire').classList.toggle('hidden',ui2.v!=='A');
+ V2.opt.drag.parts=ui2.v==='A'?['frame','ring','shaft']:['rotor','shaft'];}
+function switchTab(id){
+ curTab=id;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===id));
+ ['t1','t2','t3','t4'].forEach(t=>$(t).classList.toggle('hidden',t!==id));
+ const solo=id==='t4';$('ctrl').classList.toggle('hidden',solo);$('mainGrid').classList.toggle('solo',solo);$('chain').classList.toggle('hidden',solo);
+ if(id==='t3'){if(!VT.rows.length)vtPresets();vtRender();}
+ if(id==='t4')q4new(true);}
+function gauge(el,v,mode){const x=clamp(v,-1,1);if(mode==='turn'){el.style.left='0';el.style.width=(clamp(v,0,1)*100)+'%';el.style.background='#00c5df';return;}
+ el.style.width=Math.abs(x)*50+'%';el.style.left=(x>=0?50:50+x*50)+'%';el.style.background=x>=0?'#ffcf4a':'#7fa7ff';}
+function whyText(rd){
+ if(sim.dragging&&Math.abs(sim.om)<0.3)return ['Khung đang đứng yên (hoặc quay rất chậm)','dΦ/dt ≈ 0 nên e ≈ 0 dù từ thông có thể rất lớn. Muốn có suất điện động, từ thông phải biến thiên — hãy kéo khung quay nhanh hơn rồi quan sát e.'];
+ const c=Math.cos(rd.a),s=Math.sin(rd.a);
+ if(Math.abs(c)<0.05)return ['Mặt phẳng khung song song với B (α = 90° hoặc 270°)','Φ = 0 nhưng Φ đang biến thiên nhanh nhất (tiếp tuyến dốc nhất), nên |e| đạt cực đại: e = ±E₀ = ±NBSω = ±'+num(P.E0,2)+' V.'];
+ if(Math.abs(s)<0.05)return ['Mặt phẳng khung vuông góc với B (α = 0° hoặc 180°)','Từ thông đạt giá trị cực trị |Φ| = BS nhưng tiếp tuyến nằm ngang (dΦ/dt = 0) nên e = 0. Ngay sau đó e đổi dấu: dòng điện đổi chiều.'];
+ return ['Φ đang '+(rd.dphi>0?'tăng':'giảm')+' → e '+(rd.e>0?'> 0':'< 0'),'dΦ/dt '+(rd.dphi>0?'> 0':'< 0')+' nên e = −N·dΦ/dt '+(rd.e>0?'> 0':'< 0')+'. Độ lớn |e| = NBSω·|sinα| = '+num(Math.abs(P.E0*Math.sin(rd.a)),2)+' V; i = e/R = '+num(rd.i,3)+' A.'];}
+let lastWhy='';
+function updateUI(){
+ const rd=readout(),m=((rd.a/DEG)%360+360)%360;
+ $('cA').textContent=num(m,1)+'°';$('cA2').textContent=(sim.dragging?'ω (tay) = '+num(sim.om,1):'ω = '+num(P.w,2))+' rad/s';
+ $('cP').textContent=num(rd.phi*1e3,3)+' mWb';$('cP2').textContent='dΦ/dt = '+sg(rd.dphi*1e3,2)+' mWb/s';
+ $('cE').textContent=num(rd.e,2)+' V';$('cE2').textContent='E₀ = NBSω = '+num(P.E0,2)+' V';
+ $('cI').textContent=num(rd.i,3)+' A';$('cI2').textContent='I₀ = '+num(P.I0,3)+' A';
+ gauge($('gA'),m/360,'turn');gauge($('gP'),rd.phi/P.Phi0);gauge($('gE'),rd.e/P.E0);gauge($('gI'),rd.i/P.I0);
+ $('sT').textContent=num(sim.t,sim.t<10?3:2)+' s';$('sR').textContent=num((sim.alpha-prm.a0*DEG)/TAU,2)+' vòng';
+ $('sM').textContent=sim.dragging?'✋ Kéo tay':(sim.run?'▶ Quay đều':'⏸ Tạm dừng');
+ const w=whyText(rd),h='<b>'+w[0]+'</b>'+w[1];if(h!==lastWhy){$('why1').innerHTML=h;lastWhy=h;}}
+function speedWarn(ctx){if(prm.f*prm.speed>3&&sim.run){ctx.fillStyle='#ff9a8a';ctx.font='700 12.5px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillText('⚠ Khung quay '+num(prm.f*prm.speed,0)+' vòng/s: quá nhanh để quan sát. Hãy chọn tốc độ phát chậm hơn.',16,580);}}
+
+function framePlaneY(V,p){ // độ cao của điểm trên mặt phẳng khung dây mà con trỏ đang nắm → kéo khung bám sát con trỏ
+ const a=sim.alpha,c=Math.cos(a),s=Math.sin(a),q0=V.cam.planePoint(p[0],p[1],0),q1=V.cam.planePoint(p[0],p[1],1);if(!q0||!q1)return 0;
+ const f0=q0[0]*c+q0[2]*s,f1=q1[0]*c+q1[2]*s;if(Math.abs(f1-f0)<1e-6)return 0;return clamp(-f0/(f1-f0),-1.2,1.2);}
+const cam1=new Cam(-0.5,0.28,13.5,1400,300),cam2=new Cam(-0.4,0.40,15.5,1500,282);
+const V1=new View('cv1',cam1,(S,V)=>{Scene.sel=null;buildScene1(S,V);},{overlay:(c,V)=>{overlay1(c,V);speedWarn(c);},
+ drag:{parts:['frame'],planeY:(p)=>framePlaneY(V1,p),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:()=>{sim.dragging=false;sim.alpha=sim.dragTarget;sim.phi=Phys.flux(P,sim.alpha);sim.brk=true;sim.acc=0;}}});
+const V2=new View('cv2',cam2,(S,V)=>{Scene.sel=sel2;(ui2.v==='A'?buildScene2A:buildScene2B)(S,V);},{overlay:(c,V)=>{overlay2(c,V);speedWarn(c);},
+ click:p=>{sel2=p;showInfo(p);},
+ drag:{parts:['frame','ring','shaft'],planeY:(p,part)=>ui2.v==='B'?(part==='rotor'?ui2.exp*1.0+0.6:0):(part==='frame'?framePlaneY(V2,p):0),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:()=>{sim.dragging=false;sim.alpha=sim.dragTarget;sim.phi=Phys.flux(P,sim.alpha);sim.brk=true;sim.acc=0;}}});
+let lastT=performance.now();
+function loop(now){
+ const dtR=Math.min(0.05,Math.max(0,(now-lastT)/1000));lastT=now;
+ if(curTab!=='t4'){
+  if(sim.dragging)stepDrag(dtR);
+  else if(sim.run){sim.acc+=dtR*prm.speed;const dts=P.T/400;let n=0;while(sim.acc>=dts&&n<3000){stepRun(dts);sim.acc-=dts;n++;}if(n>=3000)sim.acc=0;}
+  const rd=readout();sim.flow+=clamp(rd.i/P.I0,-1.2,1.2)*0.45*dtR;
+  updateUI();
+  if(curTab==='t1'){V1.render();drawGraphs();}else if(curTab==='t2')V2.render();else if(curTab==='t3')drawCmp(VT.rows[VT.sel]||VT.rows[0]);}
+ else drawQ4();
+ requestAnimationFrame(loop);}
+window.__sim={sim,prm,get P(){return P},Phys,VT,Q4,ui2,V1,V2,setAlphaDeg,resetSim,rebuild,switchTab,stepRun};
+bindControls();syncControls();resetSim();updateStatic();setRunBtn();setVariant();vtPresets();
+requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 16: Từ thông. Hiện tượng cảm ứng điện từ</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none;cursor:default}
+.hint{margin:10px 2px 0;color:#8fa3be;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat>span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.gold{color:#ffd166}.grn{color:var(--green)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:15px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:6px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.on{outline:2px solid #ffd166}
+.chip{background:#0d1728;border:1px solid #30415c;color:#cfe0f5;border-radius:18px;padding:5px 11px;font-weight:700;cursor:pointer;font-size:12px}.chip:hover{border-color:var(--cyan)}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:6px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:9px 10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:2px;font-size:15px;font-variant-numeric:tabular-nums}
+.right-section{padding:15px 18px;border-top:1px solid var(--line)}.right-section h3{font-size:14px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+.chart{width:100%;height:190px;display:block;background:#0b1424;border:1px solid #24324a;border-radius:10px}
+.tbl{max-height:175px;overflow:auto;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:4px;text-align:center}th{background:#0c3a52;position:sticky;top:0}
+.chk{display:flex;align-items:center;gap:8px;color:#aebdd2;font-size:13px;margin:4px 0 12px;cursor:pointer}
+.v{position:relative;display:inline-block;font-style:normal}.v::before{content:'';position:absolute;left:0;right:0;top:.04em;height:1.2px;background:currentColor}.v::after{content:'';position:absolute;right:-1px;top:-.03em;border:3px solid transparent;border-left:5px solid currentColor;border-right:0}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO · 3D</small><h1>VẬT LÍ 12 · BÀI 16: TỪ THÔNG. HIỆN TƯỢNG CẢM ỨNG ĐIỆN TỪ</h1><p>Chương III – Từ trường · Kết nối tri thức với cuộc sống</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>
+<u>Chung:</u> kéo vào vùng trống để xoay góc nhìn; lăn chuột (hoặc chụm hai ngón) để phóng to/thu nhỏ.<br>
+<u>Tab 1:</u> kéo <span class="grn">chấm xanh lá ở đầu mũi tên <span class="v">n</span></span> để xoay khung dây (đổi góc α); kéo <span class="cyan">chấm xanh dương ở góc khung</span> để đổi diện tích S; thanh trượt chỉ hỗ trợ.<br>
+<u>Tab 2:</u> kéo trực tiếp <b style="display:inline;color:#ffd166">thanh nam châm</b> lại gần hoặc ra xa cuộn dây (nhấp đúp hoặc nút “Đảo cực” để đổi đầu N/S); có thể dùng nút chạy tự động với tốc độ cố định.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Từ thông Φ = BS·cosα</button><button class="tab" data-t="t2">02 · Chiều dòng điện cảm ứng – Định luật Lenz</button></nav>
+
+<section id="t1"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Từ thông qua khung dây trong từ trường đều</h2><span class="tag">KÉO <span class="v">n</span> ĐỂ XOAY KHUNG</span></div>
+<div class="stage"><canvas id="c1"></canvas><p class="hint">Các đường sức <span class="gold">màu vàng</span> là những đường xuyên qua diện tích khung dây. Kéo chấm xanh lá (<span class="v">n</span>) để xoay khung, kéo chấm xanh dương ở góc để đổi diện tích.</p></div>
+<div class="stats"><div class="stat"><span>Từ thông Φ</span><strong class="cyan" id="s1phi">—</strong></div><div class="stat"><span>Góc α giữa <span class="v">n</span> và <span class="v">B</span></span><strong id="s1a">—</strong></div><div class="stat"><span>Đường sức xuyên qua khung</span><strong class="gold" id="s1n">—</strong></div></div>
+<div class="explain"><b>Hiện tượng</b><span id="ex1"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAM SỐ</span></div>
+<div class="controls">
+<div class="control"><label for="sB">Cảm ứng từ B <output id="oB"></output></label><input id="sB" type="range" min="0.2" max="2" step="0.05"></div>
+<div class="control"><label for="sS">Diện tích khung S <output id="oS"></output></label><input id="sS" type="range" min="0.04" max="1" step="0.01"></div>
+<div class="control"><label for="sA">Góc α <output id="oA"></output></label><input id="sA" type="range" min="0" max="180" step="1"></div>
+<div class="btnrow" id="pre"><button class="chip" data-a="0">α = 0°</button><button class="chip" data-a="60">60°</button><button class="chip" data-a="90">90°</button><button class="chip" data-a="120">120°</button><button class="chip" data-a="180">180°</button></div>
+<div class="btnrow"><button class="btn" id="bFlip">⇄ Đảo chiều <span class="v">n</span></button><button class="btn" id="bRec">＋ Ghi số liệu</button><button class="btn secondary" id="bClr">Xoá bảng</button><button class="btn secondary" id="bRst1">Đặt lại</button></div>
+<div class="readouts"><div class="readout"><small>Φ = B·S·cosα</small><strong id="rPhi">—</strong></div><div class="readout"><small>cosα</small><strong id="rCos">—</strong></div><div class="readout"><small>Dấu của Φ</small><strong id="rSign">—</strong></div><div class="readout"><small>B · S</small><strong id="rBS">—</strong></div></div>
+</div>
+<div class="right-section"><h3>Đồ thị Φ theo α (cho B, S hiện tại)</h3><canvas class="chart" id="g1"></canvas></div>
+<div class="right-section"><h3>Bảng số liệu</h3><div class="tbl"><table><thead><tr><th>Lần</th><th>B (T)</th><th>S (m²)</th><th>α (°)</th><th>cosα</th><th>Φ (Wb)</th></tr></thead><tbody id="tb1"></tbody></table></div>
+<div class="note">Giả thiết: từ trường đều; mật độ đường sức vẽ tỉ lệ với B. Chiều của <span class="v">n</span> chọn tuỳ ý — đảo <span class="v">n</span> thì α → 180° − α và Φ đổi dấu. 1 Wb = 1 T·m².</div></div>
+</aside></div></section>
+
+<section id="t2" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Nam châm – cuộn dây – điện kế: chiều dòng điện cảm ứng</h2><span class="tag">KÉO NAM CHÂM</span></div>
+<div class="stage"><canvas id="c2"></canvas><p class="hint">Kéo thanh nam châm theo trục cuộn dây. Điện kế: dòng vào chốt G₀, ra chốt (−) thì kim lệch về phía (+) (sang phải); ngược lại kim lệch sang trái (theo SGK).</p></div>
+<div class="stats"><div class="stat"><span>Từ thông Φ qua cuộn dây</span><strong class="cyan" id="s2phi">—</strong></div><div class="stat"><span>Tốc độ biến thiên |ΔΦ/Δt|</span><strong class="gold" id="s2e">—</strong></div><div class="stat"><span>Dòng qua điện kế</span><strong id="s2i">—</strong></div></div>
+<div class="explain"><b>Định luật Lenz áp dụng</b><span id="ex2"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="btnrow"><button class="btn" id="bIn">▶ Cực lại gần</button><button class="btn" id="bOut">◀ Ra xa</button><button class="btn secondary" id="bStop">⏸ Dừng</button></div>
+<div class="control"><label for="sV">Tốc độ chạy tự động <output id="oV"></output></label><input id="sV" type="range" min="2" max="30" step="1"></div>
+<div class="btnrow"><button class="btn secondary" id="bFlip2">⇄ Đảo cực nam châm</button><button class="btn secondary" id="bRst2">Đặt lại</button></div>
+<label class="chk"><input type="checkbox" id="chkL" checked> Hiện đường sức từ của nam châm</label>
+<div class="readouts"><div class="readout"><small>Từ trường <span class="v">B</span>₀ (nam châm) trong cuộn dây</small><strong id="r2B0">—</strong></div><div class="readout"><small>Từ trường <span class="v">B</span>c (dòng cảm ứng)</small><strong id="r2Bc">—</strong></div><div class="readout"><small>Từ thông qua cuộn dây</small><strong id="r2T">—</strong></div><div class="readout"><small>Khoảng cách đầu nam châm – cuộn dây</small><strong id="r2D">—</strong></div></div>
+</div>
+<div class="right-section"><h3>Φ và độ lệch kim điện kế theo thời gian</h3><canvas class="chart" id="g2" style="height:210px"></canvas></div>
+<div class="right-section"><h3>Định luật Lenz</h3><p>Dòng điện cảm ứng xuất hiện trong mạch kín có chiều sao cho từ trường do nó sinh ra có tác dụng <b>chống lại sự biến thiên của từ thông</b> qua mạch kín đó.</p>
+<div class="note">Mô hình: nam châm thanh biểu diễn bằng hai cực từ; cuộn dây được coi là một tiết diện tròn bán kính 5 cm. Φ tính từ góc nhìn của tiết diện này; |e<sub>c</sub>| = |ΔΦ/Δt| (k = 1, SI); kim điện kế lệch tỉ lệ với dòng cảm ứng (có bão hoà ở cuối thang). Nam châm không đi vào trong cuộn dây. Đơn vị: Φ (µWb), |ΔΦ/Δt| (µWb/s = µV).</div></div>
+</aside></div></section>
+</main><footer>PhysicsLab · Bài 16 – Từ thông. Hiện tượng cảm ứng điện từ (Kết nối tri thức) · Đồ họa 3D (V3)</footer>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>mul(a,1/(len(a)||1));
+const fmt=(x,d=2)=>{const s=x.toFixed(d);return(+s===0?(0).toFixed(d):s)};
+const wrapPi=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+function fit(cv){const r=cv.getBoundingClientRect();if(r.width<10)return null;const d=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+
+/* ================= BỘ DỰNG HÌNH 3D (Canvas, phối cảnh thật, camera quỹ đạo) ================= */
+class Scene3D{
+ constructor(cv,o){this.c=cv;this.ctx=cv.getContext('2d');this.cam={yaw:o.yaw,pitch:o.pitch,dist:o.dist,t:o.target.slice(),fov:(o.fov||40)*Math.PI/180};
+  this.dmin=o.dmin;this.dmax=o.dmax;this.items=[];this.W=800;this.H=450;this.dpr=1;this.pick=()=>null;this.hover=()=>false;this.ondbl=null;
+  this.ptrs=new Map();this.drag=null;this.last=null;this.pinch=0;this.bind()}
+ resize(){const r=this.c.getBoundingClientRect();if(r.width<10)return false;const d=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(this.c.width!==w||this.c.height!==h){this.c.width=w;this.c.height=h}this.W=r.width;this.H=r.height;this.dpr=d;return true}
+ begin(){const c=this.cam,cp=Math.cos(c.pitch);this.pos=[c.t[0]+c.dist*cp*Math.sin(c.yaw),c.t[1]+c.dist*Math.sin(c.pitch),c.t[2]+c.dist*cp*Math.cos(c.yaw)];
+  this.f=norm(sub(c.t,this.pos));this.r=norm(cross(this.f,[0,1,0]));this.u=cross(this.r,this.f);this.focal=this.H/(2*Math.tan(c.fov/2));this.items.length=0}
+ P(p){const v=sub(p,this.pos),z=dot(v,this.f);if(z<0.1)return null;return{x:this.W/2+dot(v,this.r)/z*this.focal,y:this.H/2-dot(v,this.u)/z*this.focal,z,s:this.focal/z}}
+ ray(sx,sy){const d=norm(add(add(this.f,mul(this.r,(sx-this.W/2)/this.focal)),mul(this.u,-(sy-this.H/2)/this.focal)));return{o:this.pos,d}}
+ add(d,fn,l=1){this.items.push({d,fn,l})}
+ line(a,b,col,w,o={}){const A=this.P(a),B=this.P(b);if(!A||!B)return;const px=o.world?w*(A.s+B.s)/2:w;this.add((A.z+B.z)/2-(o.bias||0),x=>{x.strokeStyle=col;x.lineWidth=Math.max(.6,px);x.lineCap='round';x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke()},o.layer)}
+ poly(pts,fill,stroke,o={}){const P=pts.map(p=>this.P(p));if(P.some(q=>!q))return;const d=P.reduce((s,q)=>s+q.z,0)/P.length-(o.bias||0);this.add(d,x=>{x.beginPath();P.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=o.lw||1;x.stroke()}},o.layer)}
+ disc(p,r,col,o={}){const A=this.P(p);if(!A)return;const R=Math.max(2,r*A.s);this.add(A.z-(o.bias||0),x=>{const g=x.createRadialGradient(A.x-R*.3,A.y-R*.3,R*.1,A.x,A.y,R);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,o.edge||'#0006');x.fillStyle=g;x.beginPath();x.arc(A.x,A.y,R,0,7);x.fill();if(o.ring){x.strokeStyle=o.ring;x.lineWidth=2;x.stroke()}},o.layer)}
+ text(p,s,col,font,align,o={}){const A=this.P(p);if(!A)return;this.add(A.z-(o.bias||0),x=>{x.fillStyle=col;x.font=font||'bold 14px Segoe UI,Arial';x.textAlign=align||'center';x.textBaseline='middle';const tx=A.x+(o.dx||0),ty=A.y+(o.dy||0);x.fillText(s,tx,ty);
+  if(o.vec){const w=x.measureText(s).width,cx=align==='right'?tx-w/2:align==='left'?tx+w/2:tx,yy=ty-11;x.strokeStyle=col;x.lineWidth=1.4;x.beginPath();x.moveTo(cx-6,yy);x.lineTo(cx+6,yy);x.stroke();x.beginPath();x.moveTo(cx+7,yy);x.lineTo(cx+3,yy-3);x.lineTo(cx+3,yy+3);x.closePath();x.fill()}},o.layer)}
+ head(p,dir,col,size,o={}){const A=this.P(p),B=this.P(add(p,mul(norm(dir),.05)));if(!A||!B)return;let dx=B.x-A.x,dy=B.y-A.y;const l=Math.hypot(dx,dy);if(l<1e-6)return;dx/=l;dy/=l;this.add(A.z-(o.bias||0),x=>{x.fillStyle=col;x.beginPath();x.moveTo(A.x+dx*size,A.y+dy*size);x.lineTo(A.x-dx*size*.5-dy*size*.55,A.y-dy*size*.5+dx*size*.55);x.lineTo(A.x-dx*size*.5+dy*size*.55,A.y-dy*size*.5-dx*size*.55);x.closePath();x.fill()},o.layer)}
+ arrow(a,b,col,w,hs,o={}){this.line(a,b,col,w,o);this.head(b,sub(b,a),col,hs||9,o)}
+ box(c,h,col,o={}){const L=norm([-.35,.8,.5]);for(let a=0;a<3;a++)for(const s of[-1,1]){const nr=[0,0,0];nr[a]=s;const fc=add(c,mul(nr,h[a]));if(dot(nr,sub(this.pos,fc))<=0)continue;const b1=(a+1)%3,b2=(a+2)%3;
+   const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const q=c.slice();q[a]+=s*h[a];q[b1]+=i*h[b1];q[b2]+=j*h[b2];return q});const sh=.5+.5*Math.max(0,dot(nr,L));
+   this.poly(pts,`rgb(${col[0]*sh|0},${col[1]*sh|0},${col[2]*sh|0})`,'rgba(0,0,0,.4)',{bias:o.bias||0})}}
+ flush(){const x=this.ctx,d=this.dpr;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,this.W,this.H);const g=x.createLinearGradient(0,0,0,this.H);g.addColorStop(0,'#13233b');g.addColorStop(1,'#0a1220');x.fillStyle=g;x.fillRect(0,0,this.W,this.H);
+  this.items.sort((a,b)=>a.l-b.l||b.d-a.d);for(const it of this.items)it.fn(x)}
+ zoom(k){this.cam.dist=clamp(this.cam.dist*k,this.dmin,this.dmax)}
+ pdist(){const a=[...this.ptrs.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}
+ bind(){const c=this.c,pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);const p=pos(e);this.ptrs.set(e.pointerId,p);if(this.ptrs.size===2){this.drag=null;this.pinch=this.pdist();return}
+   this.drag=this.pick(p[0],p[1])||{orbit:true};this.last=p;if(this.drag.start)this.drag.start(p[0],p[1]);if(!this.drag.orbit)c.style.cursor='grabbing'});
+  c.addEventListener('pointermove',e=>{const p=pos(e);if(!this.ptrs.has(e.pointerId)){c.style.cursor=this.hover(p[0],p[1])?'grab':'default';return}
+   this.ptrs.set(e.pointerId,p);if(this.ptrs.size===2){const d=this.pdist();if(this.pinch>0)this.zoom(this.pinch/d);this.pinch=d;return}
+   if(!this.drag)return;if(this.drag.orbit){this.cam.yaw-=(p[0]-this.last[0])*.008;this.cam.pitch=clamp(this.cam.pitch+(p[1]-this.last[1])*.006,-.25,1.45)}else this.drag.move(p[0],p[1]);this.last=p});
+  const up=e=>{this.ptrs.delete(e.pointerId);if(this.ptrs.size<2)this.pinch=0;this.drag=null;c.style.cursor='default'};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+  c.addEventListener('dblclick',e=>{const p=pos(e);if(this.ondbl)this.ondbl(p[0],p[1])})}
+}
+
+/* ================= TAB 1: TỪ THÔNG Φ = B·S·cosα ================= */
+// Đơn vị: B (T), kích thước khung (m), S (m²), Φ (Wb). <span class="v">B</span> hướng theo +x. <span class="v">n</span> = (cosθ, 0, −sinθ) => cosα = <span class="v">n</span>·B = cosθ.
+const T1={B:1,w:.9,h:.7,th:40*Math.PI/180,rows:[]};
+const n1=()=>[Math.cos(T1.th),0,-Math.sin(T1.th)], u1=()=>[Math.sin(T1.th),0,Math.cos(T1.th)];
+const alphaDeg=()=>Math.acos(clamp(Math.cos(T1.th),-1,1))*180/Math.PI;
+const flux1=(B,S,aRad)=>B*S*Math.cos(aRad);              // (16.1)  Φ = B·S·cosα
+const sc1=new Scene3D($('c1'),{yaw:.12,pitch:.3,dist:5.7,target:[0,0,0],dmin:2.2,dmax:9,fov:34});
+let hN=null,hC=null,nHit=0;
+sc1.pick=(sx,sy)=>{const t=(p,q)=>p&&Math.hypot(p.x-sx,p.y-sy)<(q||20);
+ if(t(hN))return{move:(x,y)=>{const r=sc1.ray(x,y);if(Math.abs(r.d[1])<1e-4)return;const k=-r.o[1]/r.d[1];const px=r.o[0]+k*r.d[0],pz=r.o[2]+k*r.d[2];if(Math.hypot(px,pz)<.05)return;T1.th=Math.atan2(-pz,px);sync1()}};
+ if(t(hC))return{move:(x,y)=>{const r=sc1.ray(x,y),n=n1(),dn=dot(r.d,n);if(Math.abs(dn)<.25)return;const k=-dot(r.o,n)/dn;const p=add(r.o,mul(r.d,k));T1.w=clamp(2*Math.abs(dot(p,u1())),.2,1);T1.h=clamp(2*Math.abs(p[1]),.2,1);sync1()}};
+ return null};
+sc1.hover=(sx,sy)=>[hN,hC].some(p=>p&&Math.hypot(p.x-sx,p.y-sy)<20);
+function render1(){const S=sc1;if(!S.resize())return;S.begin();const n=n1(),u=u1(),W=T1.w,H=T1.h,a=alphaDeg();
+ for(let g=-2;g<=2.01;g+=.5){S.line([g,-1.25,-2],[g,-1.25,2],'rgba(120,150,190,.16)',1,{layer:0});S.line([-2,-1.25,g],[2,-1.25,g],'rgba(120,150,190,.16)',1,{layer:0})}
+ // đường sức từ đều: mật độ tỉ lệ với B (d = 0.30/√B)
+ const d=.27/Math.sqrt(T1.B),R=1.15,m=Math.floor(R/d),L=1.8;nHit=0;
+ const seg=(y,z,x0,x1,col,w)=>{const k=Math.max(1,Math.ceil((x1-x0)/1.1));for(let i=0;i<k;i++)S.line([x0+(x1-x0)*i/k,y,z],[x0+(x1-x0)*(i+1)/k,y,z],col,w)};
+ for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){const y=i*d,z=j*d;let hit=false,xc=0;
+  if(Math.abs(n[0])>1e-3){xc=-(z*n[2])/n[0];const U=xc*u[0]+z*u[2];hit=Math.abs(U)<=W/2&&Math.abs(y)<=H/2&&Math.abs(xc)<L}
+  const col=hit?'rgba(255,209,102,.95)':'rgba(0,197,223,.34)',w=hit?2.2:1.2;
+  if(hit){nHit++;seg(y,z,-L,xc,col,w);seg(y,z,xc,L,col,w)}else seg(y,z,-L,L,col,w);
+  S.head([L,y,z],[1,0,0],hit?'#ffd166':'rgba(0,197,223,.6)',5)}
+ // khung dây
+ const cs=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([p,q])=>[p*W/2*u[0],q*H/2,p*W/2*u[2]]);
+ S.poly(cs,'rgba(255,110,110,.17)',null);
+ for(let i=0;i<4;i++)S.line(cs[i],cs[(i+1)%4],'#ff6b6b',.035,{world:true});
+ // vectơ pháp tuyến + tay nắm xoay
+ const tip=mul(n,.85);S.arrow([0,0,0],tip,'#28d49a',3,10);S.disc(tip,.055,'#28d49a',{ring:'#fff'});S.text(add(tip,[0,.12,0]),'n','#28d49a','bold 18px Segoe UI,Arial','center',{vec:true});hN=S.P(tip);
+ const co=cs[0];S.disc(co,.05,'#19b7ff',{ring:'#fff'});hC=S.P(co);
+ // cung góc α
+ if(a>.5){const sg=Math.sin(T1.th)>=0?1:-1,pts=[];for(let k=0;k<=24;k++){const f=sg*a*Math.PI/180*k/24;pts.push([.45*Math.cos(f),0,-.45*Math.sin(f)])}for(let k=0;k<24;k++)S.line(pts[k],pts[k+1],'#ffd166',2);const fm=sg*a*Math.PI/180/2;S.text([.62*Math.cos(fm),0,-.62*Math.sin(fm)],'α','#ffd166','bold 16px Segoe UI,Arial')}
+ S.arrow([-1.8,1.3,0],[-.9,1.3,0],'#00c5df',4,12);S.text([-1.8,1.52,0],'B','#7ee8f6','bold 17px Segoe UI,Arial','center',{vec:true});S.text([-1.8,1.52,0],'= '+fmt(T1.B,2)+' T','#7ee8f6','bold 15px Segoe UI,Arial','left',{dx:12});
+ S.flush();
+ // số liệu
+ const phi=flux1(T1.B,W*H,T1.th),c=Math.cos(T1.th);
+ $('s1phi').textContent=fmt(phi,3)+' Wb';$('s1a').textContent=fmt(a,0)+'°';$('s1n').textContent=nHit;
+ $('rPhi').textContent=fmt(phi,3)+' Wb';$('rCos').textContent=fmt(c,3);$('rBS').textContent=fmt(T1.B*W*H,3)+' Wb';
+ $('rSign').textContent=Math.abs(c)<.0035?'Φ = 0':c>0?'Φ > 0':'Φ < 0';
+ let s;if(Math.abs(c)<.0035)s='α = 90°: vectơ <span class="v">n</span> vuông góc với <span class="v">B</span>, các đường sức song song với mặt phẳng khung nên không có đường sức nào xuyên qua → Φ = 0.';
+ else if(c>0)s=`α = ${fmt(a,0)}° là góc nhọn → cosα > 0 → Φ > 0: đường sức xuyên qua khung theo chiều của <span class="v">n</span>.`+(a<.5?' Khi α = 0 (<span class="v">B</span> vuông góc với mặt khung, <span class="v">n</span> song song <span class="v">B</span>) Φ = BS có giá trị lớn nhất.':'');
+ else s=`α = ${fmt(a,0)}° là góc tù → cosα < 0 → Φ < 0: đường sức xuyên qua khung ngược chiều <span class="v">n</span>.`+(a>179.5?' Khi α = 180°, Φ = −BS.':'');
+ if($('ex1').innerHTML!==s)$('ex1').innerHTML=s;
+ drawG1(phi,a)}
+function drawG1(phi,a){const f=fit($('g1'));if(!f)return;const[x,W,H]=f,BS=T1.B*T1.w*T1.h;let ym=Math.max(.5,BS,...T1.rows.map(r=>Math.abs(r.phi)));ym=Math.ceil(ym*4)/4;
+ const l=46,r=12,t=12,b=32,X=al=>l+al/180*(W-l-r),Y=p=>t+(1-(p+ym)/(2*ym))*(H-t-b);x.clearRect(0,0,W,H);x.font='11px Segoe UI,Arial';x.lineWidth=1;
+ for(let al=0;al<=180;al+=30){x.strokeStyle='#1f2f46';x.beginPath();x.moveTo(X(al),t);x.lineTo(X(al),H-b);x.stroke();x.fillStyle='#8fa3be';x.textAlign='center';x.fillText(al+'',X(al),H-b+13)}
+ for(let k=-2;k<=2;k++){const v=ym*k/2;x.strokeStyle=k===0?'#4a5f80':'#1f2f46';x.beginPath();x.moveTo(l,Y(v));x.lineTo(W-r,Y(v));x.stroke();x.fillStyle='#8fa3be';x.textAlign='right';x.fillText(fmt(v,2),l-5,Y(v)+4)}
+ x.fillStyle='#aebdd2';x.textAlign='center';x.fillText('α (°)',(l+W-r)/2,H-4);x.save();x.translate(11,(t+H-b)/2);x.rotate(-Math.PI/2);x.fillText('Φ (Wb)',0,0);x.restore();
+ x.strokeStyle='#00c5df';x.lineWidth=2;x.beginPath();for(let al=0;al<=180;al+=2){const p=flux1(T1.B,T1.w*T1.h,al*Math.PI/180);al?x.lineTo(X(al),Y(p)):x.moveTo(X(al),Y(p))}x.stroke();
+ for(const q of T1.rows){x.fillStyle='#28d49a';x.beginPath();x.arc(X(q.a),Y(q.phi),4,0,7);x.fill()}
+ x.fillStyle='#ffd166';x.beginPath();x.arc(X(a),Y(phi),6,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}
+function sync1(){const S=T1.w*T1.h;$('sB').value=T1.B;$('oB').textContent=fmt(T1.B,2)+' T';$('sS').value=S;$('oS').textContent=fmt(S,2)+' m²';const a=alphaDeg();$('sA').value=a;$('oA').textContent=fmt(a,0)+'°'}
+const setAlpha=a=>{const sg=wrapPi(T1.th)<0?-1:1;T1.th=sg*a*Math.PI/180;sync1()};
+$('sB').oninput=e=>{T1.B=+e.target.value;sync1()};
+$('sS').oninput=e=>{const S=+e.target.value,asp=T1.w/T1.h;T1.w=clamp(Math.sqrt(S*asp),.2,1);T1.h=clamp(Math.sqrt(S/asp),.2,1);sync1()};
+$('sA').oninput=e=>setAlpha(+e.target.value);
+$('pre').onclick=e=>{if(e.target.dataset.a!==undefined)setAlpha(+e.target.dataset.a)};
+$('bFlip').onclick=()=>{T1.th=wrapPi(T1.th+Math.PI);sync1()};
+function tab1(){$('tb1').innerHTML=T1.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${fmt(r.B,2)}</td><td>${fmt(r.S,3)}</td><td>${fmt(r.a,0)}</td><td>${fmt(r.c,3)}</td><td>${fmt(r.phi,3)}</td></tr>`).join('')}
+$('bRec').onclick=()=>{const S=T1.w*T1.h,a=alphaDeg();T1.rows.push({B:T1.B,S,a,c:Math.cos(T1.th),phi:flux1(T1.B,S,T1.th)});if(T1.rows.length>12)T1.rows.shift();tab1()};
+$('bClr').onclick=()=>{T1.rows=[];tab1()};
+$('bRst1').onclick=()=>{Object.assign(T1,{B:1,w:.9,h:.7,th:40*Math.PI/180,rows:[]});Object.assign(sc1.cam,{yaw:.12,pitch:.3,dist:5.7});tab1();sync1()};
+
+/* ================= TAB 2: ĐỊNH LUẬT LENZ ================= */
+// Đơn vị: chiều dài cm, Φ µWb. Cuộn dây trục Ox, tiết diện tròn bán kính a tại x = 0, pháp tuyến tham chiếu +x.
+// Nam châm thanh = hai cực ±q tại ±PO so với tâm. Từ thông qua đĩa bán kính a do một cực cách đĩa d (trên trục):
+//   Φcực = Φ0·(1 − d/√(d²+a²))/2   (Φ0 = từ thông toàn phần phát ra từ một cực). Φ = Φ_N − Φ_S.
+// Suất điện động cảm ứng (k = 1): e = −ΔΦ/Δt ; i ∝ e ; e < 0 ⇔ dòng đi vào G0, ra (−) ⇔ kim lệch sang phải (+).
+const A_COIL=5,PHI0=70,PO=5.5,MH=7,MW=1.3,XMAX=-(MH+3),XMIN=-38,E0=25,AMAX=42,THR=.5;
+const T2={x:-18,flip:false,mode:null,v:10,phi:0,eRaw:0,e:0,ang:0,t:0,hist:[],s:0};
+const polePhi=d=>PHI0*.5*(1-d/Math.sqrt(d*d+A_COIL*A_COIL));
+function coilFlux(xc,flip){const sN=flip?-1:1;return polePhi(-(xc+sN*PO))-polePhi(-(xc-sN*PO))}
+T2.phi=coilFlux(T2.x,T2.flip);
+const sc2=new Scene3D($('c2'),{yaw:.3,pitch:.28,dist:56,target:[-6,1.5,1],dmin:20,dmax:130,fov:38});
+// đường sức từ của nam châm (tích phân số từ trường hai cực, toạ độ cục bộ, cực N ở +x)
+const MLINES=(()=>{const B=p=>{let b=[0,0,0];for(const[px,s]of[[PO,1],[-PO,-1]]){const d=[p[0]-px,p[1],p[2]],r2=dot(d,d)+1e-6,k=s/Math.pow(r2,1.5);b=add(b,mul(d,k))}return norm(b)};
+ const ls=[];for(const rho of[0,.65,1.1])for(let q=0;q<(rho?4:1);q++){const ph=q*Math.PI/2;let p=[MH+.15,rho*Math.cos(ph),rho*Math.sin(ph)];const pts=[p];
+  for(let k=0;k<420;k++){const b1=B(p),mid=add(p,mul(b1,.4)),b2=B(mid);p=add(p,mul(b2,.8));pts.push(p);if(len(p)>30||p[1]<-5.3||(p[0]<-MH-.1&&Math.hypot(p[1],p[2])<1.7))break}ls.push(pts)}return ls})();
+// đường đi của dòng điện (chiều i>0): cuộn dây trái→phải → đầu phải → chốt (−) → qua điện kế → chốt G0 → đầu trái
+const NS=7*24,helix=[];for(let k=0;k<=NS;k++){const t=Math.PI+2*Math.PI*7*k/NS;helix.push([-2+4*k/NS,A_COIL*Math.cos(t),A_COIL*Math.sin(t)])}
+const leftLead=[helix[0],[-3,-5.2,6.5],[12.8,-5.2,6.5],[12.8,-3.7,3.4]],rightLead=[helix[NS],[3,-5.2,4.5],[17,-5.2,4.5],[17,-3.7,3.4]];
+const flow=[...helix,...rightLead.slice(1),[17,-3.7,1.5],[12.8,-3.7,1.5],...leftLead.slice().reverse()],cum=[0];for(let i=1;i<flow.length;i++)cum.push(cum[i-1]+len(sub(flow[i],flow[i-1])));
+const FL=cum[cum.length-1];
+function pathAt(s){s=((s%FL)+FL)%FL;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;cum[m]<=s?lo=m:hi=m}const t=(s-cum[lo])/(cum[hi]-cum[lo]||1);return add(flow[lo],mul(sub(flow[hi],flow[lo]),t))}
+function hitMagnet(sx,sy){const xs=[],ys=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const p=sc2.P([T2.x+i*MH,j*MW,k*MW]);if(p){xs.push(p.x);ys.push(p.y)}}return xs.length&&sx>Math.min(...xs)-8&&sx<Math.max(...xs)+8&&sy>Math.min(...ys)-8&&sy<Math.max(...ys)+8}
+sc2.hover=hitMagnet;
+sc2.pick=(sx,sy)=>{if(!hitMagnet(sx,sy))return null;const a=sc2.P([T2.x,0,0]),b=sc2.P([T2.x+1,0,0]),ax=[b.x-a.x,b.y-a.y],x0=T2.x;let s0;
+ return{start:(x,y)=>{s0=[x,y];T2.mode=null;btns()},move:(x,y)=>{T2.x=clamp(x0+((x-s0[0])*ax[0]+(y-s0[1])*ax[1])/(ax[0]*ax[0]+ax[1]*ax[1]),XMIN,XMAX)}}};
+sc2.ondbl=(x,y)=>{if(hitMagnet(x,y))flip2()};
+function flip2(){T2.flip=!T2.flip;T2.phi=coilFlux(T2.x,T2.flip);T2.mode=null;btns()}
+function tick2(dt){
+ if(T2.mode){T2.x+=(T2.mode==='in'?1:-1)*T2.v*dt;if(T2.x>=XMAX||T2.x<=XMIN){T2.x=clamp(T2.x,XMIN,XMAX);T2.mode=null;btns()}}
+ const phi=coilFlux(T2.x,T2.flip);T2.eRaw=dt>0?-(phi-T2.phi)/dt:0;T2.phi=phi;       // e = −ΔΦ/Δt (µV)
+ T2.e+=(T2.eRaw-T2.e)*(1-Math.exp(-dt/.08));if(Math.abs(T2.e)<.02)T2.e=0;
+ const tgt=-AMAX*Math.tanh(T2.e/E0);T2.ang+=(tgt-T2.ang)*(1-Math.exp(-dt/.07));          // kim lệch phải (+) khi e<0
+ if(Math.abs(T2.e)>THR)T2.s+=Math.sign(T2.e)*(5+45*Math.tanh(Math.abs(T2.e)/E0))*dt;
+ T2.t+=dt;T2.hist.push({t:T2.t,phi,a:T2.ang/AMAX});while(T2.hist.length&&T2.hist[0].t<T2.t-8)T2.hist.shift()}
+function drawGalv(S,ang){const gx=17,zf=3.02,pv=[gx,-1,zf];S.box([gx,-.5,0],[7,5,3],[62,70,88]);
+ S.poly([[11,-1.9,zf],[23,-1.9,zf],[23,4.1,zf],[11,4.1,zf]],'#efe9d6','#111',{bias:.4});
+ for(let a=-45;a<=45;a+=5){const r=a%15===0?[3.3,3.9]:[3.55,3.9],s=Math.sin(a*Math.PI/180),c=Math.cos(a*Math.PI/180);S.line([gx+r[0]*s,-1+r[0]*c,zf],[gx+r[1]*s,-1+r[1]*c,zf],'#222',a%15===0?1.6:1,{bias:.8})}
+ S.text([gx-3,.8,zf],'−','#b3261e','bold 17px Segoe UI,Arial','center',{bias:.8});S.text([gx+3,.8,zf],'+','#b3261e','bold 17px Segoe UI,Arial','center',{bias:.8});S.text([gx,2.3,zf],'0','#222','bold 12px Segoe UI,Arial','center',{bias:.8});S.text([gx-3.8,-.9,zf],'G','#222','bold 16px Segoe UI,Arial','center',{bias:.8});
+ const a=ang*Math.PI/180,tip=[gx+3.7*Math.sin(a),-1+3.7*Math.cos(a),zf];S.line(pv,tip,'#d62828',3,{bias:1.2});S.disc(add(pv,[0,0,.1]),.4,'#333',{bias:1.4});
+ for(const[x,l,c]of[[12.8,'G₀','#111'],[17,'−','#111'],[21.2,'+','#d62828']]){S.disc([x,-3.7,3.2],.6,c,{ring:'#cdd6e5'});S.text([x,-4.8,3.1],l,'#e6eefc','bold 12px Segoe UI,Arial')}}
+function render2(){const S=sc2;if(!S.resize())return;S.begin();const sN=T2.flip?-1:1,xc=T2.x;
+ // mặt bàn
+ S.poly([[-48,-5.6,-14],[30,-5.6,-14],[30,-5.6,16],[-48,-5.6,16]],'#0f1b2f','#26354b',{bias:-1000,layer:0});
+ for(let g=-48;g<=30;g+=6)S.line([g,-5.6,-14],[g,-5.6,16],'rgba(120,150,190,.12)',1,{layer:.5});for(let g=-14;g<=16;g+=6)S.line([-48,-5.6,g],[30,-5.6,g],'rgba(120,150,190,.12)',1,{layer:.5});
+ S.poly([[xc-MH,-5.55,-MW*1.6],[xc+MH,-5.55,-MW*1.6],[xc+MH,-5.55,MW*1.6],[xc-MH,-5.55,MW*1.6]],'rgba(0,0,0,.35)',null,{layer:.6});
+ // nam châm
+ S.box([xc+sN*MH/2,0,0],[MH/2,MW,MW],[212,62,62]);S.box([xc-sN*MH/2,0,0],[MH/2,MW,MW],[52,104,214]);
+ for(const[cx,l]of[[xc+sN*MH/2,'N'],[xc-sN*MH/2,'S']]){S.text([cx,MW+.02,0],l,'#fff','bold 15px Segoe UI,Arial','center',{bias:.2});S.text([cx,0,MW+.02],l,'#fff','bold 15px Segoe UI,Arial','center',{bias:.2})}
+ // đường sức từ
+ if($('chkL').checked)for(const L of MLINES){let k0=Math.floor(L.length*.3);for(let i=0;i<L.length-1;i++){const a=[xc+sN*L[i][0],L[i][1],L[i][2]],b=[xc+sN*L[i+1][0],L[i+1][1],L[i+1][2]];S.line(a,b,'rgba(0,197,223,.5)',1.3);if(i===k0)S.head(a,sub(b,a),'#00c5df',5)}}
+ // cuộn dây + tiết diện đo từ thông
+ const disc=[];for(let k=0;k<40;k++){const t=k/40*2*Math.PI;disc.push([0,A_COIL*Math.cos(t),A_COIL*Math.sin(t)])}S.poly(disc,'rgba(255,255,255,.05)','rgba(255,255,255,.3)',{lw:1});
+ for(let k=0;k<NS;k++)S.line(helix[k],helix[k+1],'#e0953f',.55,{world:true});
+ for(const[ld,c]of[[leftLead,'#ff5d5d'],[rightLead,'#b8c4d8']])for(let k=0;k<ld.length-1;k++)S.line(ld[k],ld[k+1],c,.32,{world:true});
+ drawGalv(S,T2.ang);
+ // dòng điện cảm ứng (hạt điện tích chạy dọc mạch) + chiều từ trường
+ const act=Math.abs(T2.e)>THR;
+ if(act)for(let k=0;k<Math.floor(FL/9);k++)S.disc(pathAt(T2.s+k*9),.42,'#ffe066',{edge:'#c98a00',bias:.5});
+ const b0=Math.sign(T2.phi),bc=Math.sign(T2.e);
+ if(Math.abs(T2.phi)>.2){S.arrow([-3*b0,8,0],[3*b0,8,0],'#00c5df',4,11);S.text([-5,8,0],'B₀','#7ee8f6','bold 17px Segoe UI,Arial','right',{vec:true})}
+ if(act){S.arrow([-3*bc,10.5,0],[3*bc,10.5,0],'#ff9f43',4,11);S.text([-5,10.5,0],'Bc','#ffb36b','bold 17px Segoe UI,Arial','right',{vec:true});
+  const lp=bc<0?'N':'S',rp=bc<0?'S':'N',col=p=>p==='N'?'#d43f3f':'#3468d6';S.disc([-2,6.4,0],.95,col(lp));S.disc([2,6.4,0],.95,col(rp));S.text([-2,6.4,0],lp,'#fff','bold 13px Segoe UI,Arial','center',{bias:1});S.text([2,6.4,0],rp,'#fff','bold 13px Segoe UI,Arial','center',{bias:1})}
+ S.text([0,-5.6,10],'Cuộn dây','#9fb3cf','bold 12px Segoe UI,Arial');S.text([17,-5.6,10],'Điện kế','#9fb3cf','bold 12px Segoe UI,Arial');
+ S.flush();
+ // thông số
+ const dist=-(xc+MH*1)+0;const gap=-(xc+MH);                     // khoảng cách đầu nam châm tới tiết diện cuộn dây
+ const sPhi=fmt(T2.phi,2)+' µWb';$('s2phi').textContent=sPhi;$('r2T').textContent=sPhi;$('s2e').textContent=fmt(Math.abs(T2.e),1)+' µV';$('r2D').textContent=fmt(gap,1)+' cm';
+ const dir=!act?'Không có dòng':T2.e<0?'G₀ → (−) · kim lệch (+)':'(−) → G₀ · kim lệch (−)';$('s2i').textContent=!act?'0':T2.e<0?'G₀→(−) ⟹ (+)':'(−)→G₀ ⟹ (−)';
+ const arr=v=>v>0?'→ (+x)':'← (−x)';$('r2B0').textContent=Math.abs(T2.phi)>.2?arr(b0):'—';$('r2Bc').textContent=act?arr(bc):'không có';
+ let s;if(!act)s='Nam châm đứng yên (Φ không đổi, ΔΦ = 0) → không có dòng điện cảm ứng, kim điện kế chỉ vạch 0. Hãy kéo nam châm lại gần hoặc ra xa cuộn dây.';
+ else{const dPhi=-T2.e,inc=b0*dPhi>0,same=b0===bc;
+  s=`Nam châm ${inc?'lại gần':'ra xa'} cuộn dây → từ thông qua cuộn dây ${inc?'tăng':'giảm'} → <span class="v">B</span>c ${same?'CÙNG chiều':'NGƯỢC chiều'} <span class="v">B</span>₀ (${same?'chống lại sự giảm':'chống lại sự tăng'} của Φ). Theo quy tắc nắm tay phải, dòng cảm ứng ${bc<0?'ngược chiều':'cùng chiều'} kim đồng hồ khi nhìn từ phía nam châm; đầu cuộn dây gần nam châm là cực ${bc<0?'Bắc':'Nam'} → ${inc?'cản nam châm lại gần':'giữ nam châm ở lại'}. Dòng đi ${T2.e<0?'vào G₀, ra (−): kim lệch sang phải (+)':'vào (−), ra G₀: kim lệch sang trái (−)'}.`}
+ if(ex2s!==s){ex2s=s;$('ex2').innerHTML=s}
+ drawG2()}
+function drawG2(){const f=fit($('g2'));if(!f)return;const[x,W,H]=f,l=44,r=10,tm=T2.t-8,h2=(H-14)/2,X=t=>l+(t-tm)/8*(W-l-r);x.clearRect(0,0,W,H);x.font='11px Segoe UI,Arial';
+ const pm=Math.max(12,...T2.hist.map(p=>Math.abs(p.phi))),box=(y0,y1,lab,col)=>{x.strokeStyle='#1f2f46';x.strokeRect(l,y0,W-l-r,y1-y0);x.fillStyle=col;x.textAlign='left';x.fillText(lab,l+6,y0+13)};
+ box(4,4+h2-6,'Φ (µWb)','#7ee8f6');box(10+h2,H-6,'Kim điện kế (+ phải / − trái)','#ffd166');
+ x.textAlign='right';x.fillStyle='#8fa3be';x.fillText(fmt(pm,0),l-4,14);x.fillText('0',l-4,4+h2-6+3);x.fillText('+',l-4,22+h2);x.fillText('−',l-4,H-10);
+ const cy=10+h2+(H-16-h2)/2;x.strokeStyle='#4a5f80';x.beginPath();x.moveTo(l,cy);x.lineTo(W-r,cy);x.stroke();
+ x.lineWidth=2;x.strokeStyle='#00c5df';x.beginPath();T2.hist.forEach((p,i)=>{const px=X(p.t),py=4+h2-6-(p.phi/pm)*(h2-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+ x.strokeStyle='#ffd166';x.beginPath();T2.hist.forEach((p,i)=>{const px=X(p.t),py=cy-p.a*((H-16-h2)/2-4);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+ x.lineWidth=1;x.fillStyle='#8fa3be';x.textAlign='center';x.fillText('thời gian (8 s gần nhất)',(l+W-r)/2,H-0)}
+function btns(){$('bIn').classList.toggle('on',T2.mode==='in');$('bOut').classList.toggle('on',T2.mode==='out')}
+$('bIn').onclick=()=>{T2.mode='in';btns()};$('bOut').onclick=()=>{T2.mode='out';btns()};$('bStop').onclick=()=>{T2.mode=null;btns()};
+$('bFlip2').onclick=flip2;
+$('sV').oninput=e=>{T2.v=+e.target.value;$('oV').textContent=T2.v+' cm/s'};$('sV').value=T2.v;$('oV').textContent=T2.v+' cm/s';
+$('bRst2').onclick=()=>{Object.assign(T2,{x:-18,flip:false,mode:null,e:0,eRaw:0,ang:0,hist:[],t:0});T2.phi=coilFlux(T2.x,false);Object.assign(sc2.cam,{yaw:.3,pitch:.28,dist:56});btns()};
+
+/* ================= ĐIỀU KHIỂN CHUNG ================= */
+let ex2s='';let active='t1',last=performance.now();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{active=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x===b);$(x.dataset.t).classList.toggle('hidden',x!==b)});last=performance.now()});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+function frame(ts){const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;try{if(active==='t1')render1();else{tick2(dt);render2()}}catch(e){console.error(e)}requestAnimationFrame(frame)}
+sync1();tab1();requestAnimationFrame(frame);
+window.PL={T1,T2,flux1,coilFlux,tick2,render1,render2,sync1,sc1,sc2,alphaDeg,polePhi,A_COIL,XMAX,XMIN,E0,THR};
+})();
+</script></body></html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 5: Nhiệt nóng chảy riêng (Thực hành)</title><style>
+:root{--bg:#080e19;--panel:#111a2b;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--blue:#3187ff;--green:#28d49a;--yellow:#f3ca42;--red:#ff5964;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:9px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.danger{background:#7a2530;border-color:#a3374a}
+.chk{display:flex;gap:8px;align-items:center;color:#aebdd2;font-size:13px;margin:6px 0}
+.sec{padding:14px 19px;border-bottom:1px solid var(--line)}.sec h3{font-size:15px;margin:0 0 8px}.sec li,.sec p{color:#aebdd2;font-size:13px;line-height:1.55}.sec ul,.sec ol{padding-left:19px;margin:6px 0}
+.steps li.done{color:var(--green)}.steps li.done::marker{content:"✔ "}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:10px}.warn{background:#3a1a22;border-color:#7a2530;color:#ffc9cf}.good{background:#0f3328;border-color:#1b6b50;color:#c4f5e2}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:9px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:2px;font-size:15px}
+.hidden{display:none!important}.qa{border:1px solid #26354b;border-radius:10px;padding:10px 12px;margin:10px 0;background:#0d1728}.qa .ans{margin-top:8px;color:#c4f5e2;font-size:13px}
+footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO · V2 (2.5D)</small><h1>VẬT LÍ 12 · BÀI 5: NHIỆT NÓNG CHẢY RIÊNG</h1><p>Chương I – Vật lí nhiệt · Thực hành đo nhiệt nóng chảy riêng của nước đá</p></div><button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>Kéo các viên đá lên cân rồi thả vào nhiệt lượng kế · giữ chuột/ngón tay trên cốc nước để rót · kéo nhiệt kế vào bình · kéo đầu phích cắm vào ổ của oát kế · bấm công tắc nguồn · bấm tay cầm que khuấy để khuấy liên tục · núm nguồn kéo lên/xuống để chỉnh công suất · kéo vào vùng trống để xoay góc nhìn. Ở tab 02, kéo các đầu mút để vẽ hai đường thẳng.</div>
+<nav class="tabs"><button class="tab active" data-t="exp">01 · Thực hành thí nghiệm</button><button class="tab" data-t="gr">02 · Đồ thị &amp; kết quả</button><button class="tab" data-t="qa">03 · Thiết kế phương án</button></nav>
+
+<section id="exp"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Đo nhiệt nóng chảy riêng của nước đá</h2><span class="tag">KÉO – THẢ DỤNG CỤ</span></div>
+<div class="stage"><canvas id="c1" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>Thời gian τ (oát kế)</span><strong id="sT" class="cyan"></strong></div><div class="stat"><span>Nhiệt độ t (nhiệt kế)</span><strong id="sC"></strong></div><div class="stat"><span>Công suất 𝒫 (oát kế)</span><strong id="sP"></strong></div></div>
+<div class="explain"><b>Hiện tượng</b><span id="phen"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Điều khiển &amp; số liệu</h2><span class="tag">BẢNG 5.2</span></div>
+<div class="sec"><h3>Các bước tiến hành (SGK)</h3><ol class="steps" id="steps"><li>Cân đá, cho đá vào bình nhiệt lượng kế</li><li>Đổ ít nước lạnh sao cho điện trở chìm hẳn</li><li>Cắm nhiệt kế vào bình</li><li>Nối oát kế với nhiệt lượng kế và nguồn</li><li>Bật nguồn, khuấy liên tục</li><li>Mỗi 2 phút ghi τ, t, 𝒫</li><li>Tắt nguồn, chuyển sang tab 02</li></ol><div class="note" id="msg">Bắt đầu bằng việc kéo các viên đá lên cân.</div></div>
+<div class="controls">
+<div class="control"><label for="pw">Núm chỉnh nguồn (công suất đặt) <output id="pwo"></output></label><input id="pw" type="range" min="8" max="20" step="0.25" value="14.25"></div>
+<div class="control"><label for="spd">Tốc độ mô phỏng</label><select id="spd"><option value="1">×1 (thời gian thực)</option><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option><option value="120">×120</option></select></div>
+<div class="control"><label for="vy">Xoay góc nhìn <output id="vyo"></output></label><input id="vy" type="range" min="-0.7" max="0.7" step="0.05" value="0.4"></div>
+<div class="control"><label for="vk">Độ nghiêng nhìn từ trên xuống <output id="vko"></output></label><input id="vk" type="range" min="0.15" max="0.5" step="0.01" value="0.27"></div>
+<label class="chk"><input type="checkbox" id="auto" checked>Tự dừng ở mỗi mốc 2 phút để ghi số liệu</label>
+<label class="chk"><input type="checkbox" id="ideal">Cách nhiệt lí tưởng (bỏ qua trao đổi nhiệt với môi trường)</label>
+<label class="chk"><input type="checkbox" id="lab" checked>Hiện số chú thích dụng cụ</label>
+<div class="btnrow"><button class="btn" id="bPow">⏻ Bật nguồn</button><button class="btn secondary" id="bPause">⏸ Tạm dừng</button><button class="btn" id="bRec">＋ Ghi số liệu</button><button class="btn secondary" id="bStir">🌀 Khuấy: tắt</button></div>
+<div class="btnrow"><button class="btn secondary" id="bQuick">⚡ Bố trí nhanh</button><button class="btn danger" id="bRst">↺ Làm lại</button><button class="btn secondary" id="bDel">Xóa dòng cuối</button></div>
+<p id="mline" style="color:#aebdd2;font-size:13px;margin:8px 0 4px"></p>
+<table><thead><tr><th>Thời gian τ (s)</th><th>Nhiệt độ t (°C)</th><th>Công suất 𝒫 (W)</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="note">Giả thiết: hỗn hợp nước – đá ban đầu ở 0 °C, đã cân bằng nhiệt; toàn bộ điện năng của điện trở biến thành nhiệt truyền cho hỗn hợp; khuấy đều thì nhiệt độ đồng nhất. Nhiệt kế chia 0,1 °C, cân chia 0,1 g.</div></div></aside></div></section>
+
+<section id="gr" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Đồ thị nhiệt độ t theo thời gian τ (Hình 5.1)</h2><span class="tag">KÉO ĐẦU MÚT ĐỂ VẼ ĐƯỜNG THẲNG</span></div>
+<div class="stage"><canvas id="c2" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>τ_M</span><strong id="gM" class="cyan"></strong></div><div class="stat"><span>𝒫 trung bình</span><strong id="gP"></strong></div><div class="stat"><span>λ đo được</span><strong id="gL"></strong></div></div>
+<div class="explain"><b>Yêu cầu (SGK)</b>Vẽ đồ thị t theo τ; vẽ hai đường thẳng đi gần nhất các điểm (đường nằm ngang và đường dốc lên); điểm M là giao điểm của chúng, đọc τ_M; tính λ = 𝒫̄·τ_M / m.</div></div>
+<aside class="panel"><div class="panelhead"><h2>Kết quả thí nghiệm</h2><span class="tag">TÍNH TOÁN</span></div><div class="controls">
+<div class="btnrow"><button class="btn" id="gFit">Gợi ý hai đường thẳng</button><button class="btn secondary" id="gClr">Xóa đường</button></div>
+<label class="chk"><input type="checkbox" id="gTrue">Hiện đường thực của mô phỏng (đối chiếu)</label>
+<div class="readouts" id="ro"></div><div class="note" id="gNote"></div>
+<div class="btnrow"><button class="btn" id="gSave">Lưu kết quả lần đo</button><button class="btn secondary" id="gRuns">Xóa các lần đo</button></div>
+<table><thead><tr><th>Lần</th><th>m (kg)</th><th>𝒫̄ (W)</th><th>τ_M (s)</th><th>λ (10⁵ J/kg)</th></tr></thead><tbody id="rt"></tbody></table><div class="note" id="sum"></div></div></aside></div></section>
+
+<section id="qa" class="hidden"><div class="grid"><div class="panel"><div class="panelhead"><h2>Thiết kế phương án thí nghiệm</h2><span class="tag">TRẢ LỜI CÂU HỎI</span></div><div class="controls" id="qbox"></div></div>
+<aside class="panel"><div class="sec"><h3>Em đã học</h3><ul><li>Nhiệt nóng chảy riêng của một chất là nhiệt lượng cần để làm cho 1 kg chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy.</li><li>Đơn vị: J/kg. Công thức: Q = λm.</li><li>Cách xác định nhiệt nóng chảy riêng của nước đá.</li></ul></div>
+<div class="sec"><h3>Lưu ý về số liệu</h3><p>Bảng 5.2 trong SGK ghi m = 0,25 kg, nhưng với 𝒫 ≈ 14,25 W và đá tan hết sau ≈ 600 s thì Q ≈ 8,5·10³ J, ứng với m ≈ 0,025 kg (với 0,25 kg phải đun ≈ 5900 s). Mô phỏng dùng khối lượng đá thực tế cỡ 25 g.</p></div></aside></div></section>
+</main><footer>PhysicsLab · Bài 5 – Nhiệt nóng chảy riêng (Kết nối tri thức)</footer>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fm=(x,d)=>(+x).toFixed(d).replace('.',',');
+// PHYS-START  (SI: kg, J, W, s, °C)
+const Phys={
+ LAMBDA:3.34e5,   // J/kg – nhiệt nóng chảy riêng của nước đá (Bảng 5.1)
+ CW:4180,         // J/(kg·K) – xử lí nội bộ để tính độ tăng nhiệt độ sau khi đá tan
+ CK:30,           // J/K – nhiệt dung của bình, que khuấy, điện trở (nội bộ)
+ T_AMB:28,        // °C – nhiệt độ phòng
+ K_LOSS:0.012,    // W/K – nhiệt truyền từ môi trường vào bình (chế độ thực tế)
+ LAG_STIR:2, LAG_NO:60, // s – độ trễ của nhiệt kế khi có/không khuấy
+ power(tau,Pset){return Pset*(1+0.0035*Math.sin(tau/37+0.7)+0.0025*Math.sin(tau/9.3+2.1)+0.0015*Math.sin(tau/3.1))}
+};
+function Sim(){this.reset(0,0,14.25,false)}
+Sim.prototype.reset=function(mIce,mW,Pset,ideal){this.mIce0=mIce;this.mIce=mIce;this.mW=mW;this.T=mIce>0?0:Phys.T_AMB;this.tau=0;this.on=false;this.Pset=Pset;this.ideal=ideal;this.stir=false;this.Tr=Phys.T_AMB;this.inserted=false};
+Sim.prototype.P=function(){return this.on?Phys.power(this.tau,this.Pset):0};
+Sim.prototype.step=function(dt){
+ const P=this.P(),loss=this.ideal?0:Phys.K_LOSS*(Phys.T_AMB-this.T);
+ let Q=(P+loss)*dt; if(this.on)this.tau+=dt;
+ if(this.mIce>1e-12){ // đang nóng chảy: nhiệt độ giữ 0 °C, Q = λ·Δm
+  const need=this.mIce*Phys.LAMBDA;
+  if(Q<need){this.mIce-=Q/Phys.LAMBDA;this.mW+=Q/Phys.LAMBDA;Q=0}
+  else{Q-=need;this.mW+=this.mIce;this.mIce=0}
+ }
+ if(this.mIce<=1e-12&&Q>0)this.T+=Q/(this.mW*Phys.CW+Phys.CK);
+ const inWater=this.inserted&&(this.mW>0||this.mIce>0),tgt=inWater?this.T:Phys.T_AMB,lag=inWater?(this.stir?Phys.LAG_STIR:Phys.LAG_NO):20;
+ this.Tr+=(tgt-this.Tr)*(1-Math.exp(-dt/lag));
+};
+// Hai đường thẳng của đồ thị: nằm ngang (t≈0) và đường dốc lên (hồi quy bình phương tối thiểu)
+function fitLines(rows,xmax){
+ const rise=rows.filter(r=>r.t>=0.1),flat=rows.filter(r=>r.t<0.1);
+ if(rise.length<2)return null;
+ const n=rise.length,sx=rise.reduce((s,r)=>s+r.tau,0),sy=rise.reduce((s,r)=>s+r.t,0),sxx=rise.reduce((s,r)=>s+r.tau*r.tau,0),sxy=rise.reduce((s,r)=>s+r.tau*r.t,0);
+ const b=(n*sxy-sx*sy)/(n*sxx-sx*sx),a=(sy-b*sx)/n,y0=flat.length?flat.reduce((s,r)=>s+r.t,0)/flat.length:0,x0=(y0-a)/b;
+ const xa=Math.max(0,x0-100),xb=Math.min(xmax,rise[rise.length-1].tau+60);
+ return[{a:{x:0,y:y0},b:{x:xmax*0.85,y:y0}},{a:{x:xa,y:a+b*xa},b:{x:xb,y:a+b*xb}}];
+}
+function intersect(L1,L2){
+ const d1x=L1.b.x-L1.a.x,d1y=L1.b.y-L1.a.y,d2x=L2.b.x-L2.a.x,d2y=L2.b.y-L2.a.y,det=d1x*d2y-d1y*d2x;
+ if(Math.abs(det)<1e-9)return null;
+ const s=((L2.a.x-L1.a.x)*d2y-(L2.a.y-L1.a.y)*d2x)/det;return{x:L1.a.x+s*d1x,y:L1.a.y+s*d1y};
+}
+// PHYS-END
+// ===== TRẠNG THÁI THÍ NGHIỆM =====
+const sim=new Sim(),MASS=[4.8,5.1,5.0,4.9,5.2,5.0,4.7,5.3]; // khối lượng từng viên đá (g)
+let cubes,water,beakerRem,thermIn,plugA,plugB,paused,rows,lines,runs=[],V={sx:.4,k:.27},stirPh=0,pour=false,drag=null,stopMark=false,Pset=14.25,msgTxt='';
+const c1=$('c1'),x1=c1.getContext('2d');
+const FA={x:905,y:222},FB={x:655,y:445},SA={x:838,y:458},SB={x:722,y:458};
+const CX=560,CR=75,TOP=290,BOT=470;
+function initState(){cubes=MASS.map((m,i)=>({i,m,loc:'tray',w:false}));water=0;beakerRem=0.2;thermIn=false;plugA={x:950,y:360,c:false};plugB={x:700,y:525,c:false};
+ sim.reset(0,0,Pset,$('ideal').checked);rows=[];lines=null;paused=false;stopMark=false;pour=false;drag=null;sim.Tr=Phys.T_AMB}
+const started=()=>sim.tau>0;
+const iceKg=()=>cubes.filter(q=>q.loc==='cal').reduce((s,q)=>s+q.m,0)/1000;
+const levelPx=()=>cl(6+1.15*sim.mW*1000,0,160);
+const submerged=()=>levelPx()>=46;
+function syncSim(){if(!sim.on&&sim.tau===0){sim.mIce0=sim.mIce=iceKg();sim.mW=water;sim.T=sim.mIce>0?0:Phys.T_AMB}sim.inserted=thermIn;sim.Pset=Pset}
+// ===== TIỆN ÍCH VẼ =====
+function ell(c,x,y,rx,ry,f,s,lw){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw||1;c.stroke()}}
+function poly(c,p,f,s){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=1;c.stroke()}}
+function hg(c,x0,x1,st){const g=c.createLinearGradient(x0,0,x1,0);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));return g}
+// hộp 2.5D: mặt trước (x,y,w,h), độ sâu d; hướng nhìn theo V
+function box(c,x,y,w,h,d,cf,ct,cs){const ox=V.sx*d,oy=-V.k*d*1.4;
+ poly(c,[[x,y],[x+w,y],[x+w+ox,y+oy],[x+ox,y+oy]],ct,'#0006');
+ if(ox>=0)poly(c,[[x+w,y],[x+w+ox,y+oy],[x+w+ox,y+h+oy],[x+w,y+h]],cs,'#0006');else poly(c,[[x,y],[x+ox,y+oy],[x+ox,y+h+oy],[x,y+h]],cs,'#0006');
+ c.fillStyle=cf;c.fillRect(x,y,w,h);c.strokeStyle='#0007';c.strokeRect(x,y,w,h)}
+function cube(c,x,y,s,a){const k=V.k,h=s*.85,dx=s*.55,dy=s*k;c.globalAlpha=a==null?1:a;
+ poly(c,[[x,y],[x-dx,y-dy],[x-dx,y-dy-h],[x,y-h]],'rgba(150,205,240,.85)','#fffa');
+ poly(c,[[x,y],[x+dx,y-dy],[x+dx,y-dy-h],[x,y-h]],'rgba(105,168,215,.85)','#fffa');
+ poly(c,[[x,y-h],[x-dx,y-dy-h],[x,y-2*dy-h],[x+dx,y-dy-h]],'rgba(238,249,255,.95)','#fffa');
+ c.fillStyle='#fff9';c.fillRect(x-dx+3,y-dy-h+4,3,h*.5);c.globalAlpha=1}
+const slotPos=i=>({x:105+(i%4)*44+(i>>2?12:0),y:i>>2?532:518});
+const scalePos=n=>({x:158-39+(n%4)*26,y:n>>2?392:402});
+const calPos=n=>{const L=levelPx(),y=L>25?460-L+8:458;return{x:512+(n%4)*24+(n>>2)*11,y:y-(n>>2)*9+(sim.stir?3*Math.sin(stirPh*2+n):0)}};
+function cubeXY(q){if(q.loc==='drag')return{x:drag.x,y:drag.y+12};const l=cubes.filter(z=>z.loc===q.loc),n=l.indexOf(q);return q.loc==='tray'?slotPos(q.i):q.loc==='scale'?scalePos(n):calPos(n)}
+const cubeSize=q=>{if(q.loc==='tray')return 24;if(q.loc==='cal'&&sim.mIce0>0)return 22*Math.cbrt(sim.mIce/sim.mIce0);return 22};
+// ===== VẼ CÁC DỤNG CỤ =====
+function drawBG(c){const g=c.createLinearGradient(0,0,0,255);g.addColorStop(0,'#16253f');g.addColorStop(1,'#0e182b');c.fillStyle=g;c.fillRect(0,0,1000,560);
+ const t=c.createLinearGradient(0,255,0,560);t.addColorStop(0,'#1f2d44');t.addColorStop(1,'#2b3c58');c.fillStyle=t;c.fillRect(0,255,1000,305);
+ c.strokeStyle='#ffffff10';c.lineWidth=1;const vx=500-V.sx*400;for(let i=-9;i<=9;i++){c.beginPath();c.moveTo(vx+i*60,255);c.lineTo(500+i*170,560);c.stroke()}
+ for(let j=1;j<8;j++){const y=255+Math.pow(j/8,1.7)*305;c.beginPath();c.moveTo(0,y);c.lineTo(1000,y);c.stroke()}
+ c.fillStyle='#0004';c.fillRect(0,252,1000,4)}
+function tag(c,n,x,y){if(!$('lab').checked)return;ell(c,x,y,9,9,'#073b53','#00c5df',1.5);c.fillStyle='#eaffff';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText(n,x,y+4)}
+function drawSupply(c){ell(c,830,244,115,12,'rgba(0,0,0,.3)');box(c,740,128,180,104,30,hg(c,740,920,['#2c3a52','#3a4a66','#2c3a52']),'#4a5c7b','#202b3e');
+ c.fillStyle='#9fb3cf';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('NGUỒN ĐIỆN',830,146);
+ ell(c,765,155,5,5,sim.on?'#2cf0a0':'#35503f');
+ const a=(-125+(Pset-8)/12*250)*Math.PI/180-Math.PI/2;ell(c,790,190,24,24,hg(c,766,814,['#161c28','#59667e','#161c28']),'#0008');
+ c.strokeStyle='#f3ca42';c.lineWidth=3;c.beginPath();c.moveTo(790,190);c.lineTo(790+Math.cos(a)*20,190+Math.sin(a)*20);c.stroke();c.fillStyle='#91a2bc';c.font='10px sans-serif';c.fillText('núm chỉnh',790,226);
+ c.fillStyle='#10161f';c.fillRect(848,160,54,40);c.fillStyle=sim.on?'#18c27a':'#c83b49';c.fillRect(sim.on?875:851,163,24,34);c.fillStyle='#fff';c.font='bold 10px sans-serif';c.fillText(sim.on?'ON':'OFF',sim.on?887:863,184);
+ ell(c,FA.x,FA.y,6,6,'#111','#ff5964',2);tag(c,6,752,118)}
+function drawWatt(c){ell(c,780,478,105,10,'rgba(0,0,0,.3)');box(c,690,370,180,100,16,hg(c,690,870,['#27354c','#34445f','#27354c']),'#41547a','#1e293b');
+ c.fillStyle='#07140f';c.fillRect(705,382,150,58);c.strokeStyle='#5dffb066';c.strokeRect(705,382,150,58);c.fillStyle='#5dffb0';c.textAlign='left';c.font='bold 22px monospace';
+ c.fillText('P='+fm(sim.P(),2)+' W',714,408);c.font='bold 16px monospace';c.fillText('τ='+Math.round(sim.tau)+' s',714,431);
+ c.fillStyle='#9fb3cf';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('OÁT KẾ',780,455);c.fillText('TẢI',722,468);c.fillText('NGUỒN',838,468);
+ ell(c,SB.x,SB.y,6,6,'#111','#f3ca42',2);ell(c,SA.x,SA.y,6,6,'#111','#ff5964',2);tag(c,5,700,360)}
+function drawCables(c){[[FA,plugA,'#ff5964',55,80,100,70],[FB,plugB,'#f3ca42',10,60,-10,60]].forEach(([F,E,col,a,b,d,e])=>{
+ const p=()=>{c.beginPath();c.moveTo(F.x,F.y);c.bezierCurveTo(F.x+a,F.y+b,E.x+d,E.y+e,E.x,E.y)};c.lineCap='round';p();c.strokeStyle='#000a';c.lineWidth=7;c.stroke();p();c.strokeStyle=col;c.lineWidth=4;c.stroke();
+ ell(c,E.x,E.y,9,9,'#222',col,3)})}
+function drawBalance(c){ell(c,150,470,100,12,'rgba(0,0,0,.3)');box(c,70,425,140,40,18,hg(c,70,210,['#2a3650','#3d4d6b','#2a3650']),'#4a5c7b','#1f2a3e');
+ c.fillStyle='#07140f';c.fillRect(84,434,112,22);c.fillStyle='#5dffb0';c.font='bold 16px monospace';c.textAlign='right';c.fillText(fm(cubes.filter(q=>q.loc==='scale').reduce((s,q)=>s+q.m,0),1)+' g',190,451);
+ ell(c,158,418,56,56*V.k*.6,'#566680','#0008');ell(c,158,413,54,54*V.k*.6,'#8ea0bb','#0008');tag(c,7,78,396)}
+function drawTray(c){box(c,60,524,200,18,22,hg(c,60,260,['#2a3a55','#3a4d70','#2a3a55']),'#1d2a40','#18233a');tag(c,8,70,500)}
+function drawBeaker(c){const R=34,H=90,k=V.k,fr=beakerRem/0.2;c.save();
+ if(pour){c.translate(455,330);c.rotate(.75)}else c.translate(330,490);
+ ell(c,0,0,R,R*k,'rgba(90,160,230,.35)');
+ if(fr>0.005){const wh=H*.8*fr;c.fillStyle='rgba(80,160,235,.5)';c.fillRect(-R+3,-wh,2*R-6,wh);ell(c,0,-wh,R-3,(R-3)*k,'rgba(150,205,255,.6)')}
+ c.fillStyle=hg(c,-R,R,['#ffffff22','#ffffff0a','#ffffff2a']);c.fillRect(-R,-H,2*R,H);c.strokeStyle='#cfe6f5aa';c.lineWidth=2;c.strokeRect(-R,-H,2*R,H);ell(c,0,-H,R,R*k,null,'#cfe6f5aa',2);
+ c.restore();if(!pour){c.fillStyle='#91a2bc';c.font='11px sans-serif';c.textAlign='center';c.fillText('Cốc nước lạnh',330,512)}}
+function drawTherm(c,x,top,bot,val){const w=10;c.fillStyle='#ffffff30';c.fillRect(x-w/2,top,w,bot-top-6);c.strokeStyle='#e5f1ffcc';c.lineWidth=1.5;c.strokeRect(x-w/2,top,w,bot-top-6);
+ ell(c,x,bot-6,8,8,'#d83a46','#fff9');const f=cl((val+10)/70,0.02,1),h=(bot-top-14)*f;c.fillStyle='#e8404c';c.fillRect(x-2,bot-6-h,4,h);
+ c.fillStyle='#071a22';c.fillRect(x-30,top-26,60,22);c.strokeStyle='#00c5df';c.strokeRect(x-30,top-26,60,22);c.fillStyle='#00e0f5';c.font='bold 13px monospace';c.textAlign='center';c.fillText(fm(val,1)+'°C',x,top-10)}
+function thermGeom(){if(drag&&drag.t==='therm')return{x:drag.x,top:drag.y-95,bot:drag.y+95};return thermIn?{x:600,top:250,bot:440}:{x:420,top:280,bot:470}}
+function drawCal(c){const k=V.k,ry=CR*k,L=levelPx(),sy=460-L,on=sim.on;
+ ell(c,CX,BOT+6,CR+22,ry+7,'rgba(0,0,0,.35)');
+ ell(c,CX,TOP,CR,ry,'#0b1422');
+ // nước
+ if(L>0){c.beginPath();c.moveTo(CX-CR+6,sy);c.lineTo(CX-CR+6,460);c.ellipse(CX,460,CR-6,ry*.9,0,Math.PI,0,true);c.lineTo(CX+CR-6,sy);c.closePath();c.fillStyle='rgba(70,150,230,.42)';c.fill();ell(c,CX,sy,CR-6,(CR-6)*k,'rgba(140,205,255,.45)','#bfe6ff88')}
+ // điện trở (dây xoắn)
+ c.strokeStyle=on?'#ff9a3c':'#b0835a';c.lineWidth=4;if(on){c.shadowColor='#ff7a1a';c.shadowBlur=14}c.beginPath();for(let i=0;i<=60;i++){const x=CX-46+i*92/60,y=435+(i%2?-12:12)*(1);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.shadowBlur=0;
+ // nước đá
+ const l=cubes.filter(q=>q.loc==='cal');if(sim.mIce>1e-9||!started())l.forEach((q,n)=>{const p=calPos(n);cube(c,p.x,p.y,cubeSize(q),.95)});
+ // que khuấy
+ const sxs=CX-35+(sim.stir?9*Math.sin(stirPh):0);c.strokeStyle='#c3cfe0';c.lineWidth=4;c.beginPath();c.moveTo(sxs,262);c.lineTo(sxs,440);c.stroke();ell(c,sxs,442,15,5,null,'#c3cfe0',3);ell(c,sxs,258,10,5,sim.stir?'#f3ca42':'#8ea0bb','#fff8',2);
+ if(sim.stir&&L>0){c.strokeStyle='#ffffff40';c.lineWidth=1;for(let i=0;i<3;i++){c.beginPath();c.ellipse(CX,sy,22+i*14,(22+i*14)*k,0,stirPh+i,stirPh+i+2.2);c.stroke()}}
+ // thành bình (kính, hai lớp)
+ c.beginPath();c.moveTo(CX-CR,TOP);c.lineTo(CX-CR,BOT);c.ellipse(CX,BOT,CR,ry,0,Math.PI,0,true);c.lineTo(CX+CR,TOP);c.closePath();c.fillStyle=hg(c,CX-CR,CX+CR,['rgba(210,230,250,.25)','rgba(210,230,250,.04)','rgba(210,230,250,.12)','rgba(210,230,250,.3)']);c.fill();c.strokeStyle='#cfe6f5bb';c.lineWidth=2;c.stroke();
+ ell(c,CX,TOP,CR,ry,null,'#e6f3ffcc',3);ell(c,CX,TOP,CR-8,ry-2.5,null,'#9bb5cf88',1.5);
+ // hộp đầu nối
+ c.fillStyle='#2e3a52';c.fillRect(638,428,26,40);c.strokeStyle='#0008';c.strokeRect(638,428,26,40);ell(c,FB.x,FB.y,6,6,'#111','#f3ca42',2);
+ tag(c,1,478,330);tag(c,3,502,442);tag(c,4,CX-58,250);tag(c,8,508,sy>300?sy-24:300);
+ // nhiệt kế (trong bình)
+ if(thermIn&&!(drag&&drag.t==='therm')){const g=thermGeom();drawTherm(c,g.x,g.top,g.bot,sim.Tr);tag(c,2,g.x+26,g.top+30)}
+ c.fillStyle='#91a2bc';c.font='11px sans-serif';c.textAlign='center';c.fillText('Nhiệt lượng kế',CX,508)}
+function draw(){const c=x1;c.clearRect(0,0,1000,560);drawBG(c);drawSupply(c);drawBalance(c);
+ if(!thermIn||(drag&&drag.t==='therm')){}
+ if(!thermIn&&!(drag&&drag.t==='therm')){const g=thermGeom();ell(c,420,474,18,6,'rgba(0,0,0,.35)');drawTherm(c,g.x,g.top,g.bot,sim.Tr);tag(c,2,g.x+26,g.top+30)}
+ drawCal(c);drawWatt(c);if(!pour)drawBeaker(c);drawTray(c);
+ cubes.forEach(q=>{if(q.loc==='tray'||q.loc==='scale'){const p=cubeXY(q);cube(c,p.x,p.y,cubeSize(q))}});
+ drawCables(c);if(pour){drawBeaker(c);const L=levelPx();c.strokeStyle='rgba(120,190,255,.8)';c.lineWidth=4;c.beginPath();c.moveTo(541,289);c.lineTo(541,460-L);c.stroke()}
+ if(drag&&drag.t==='therm'){const g=thermGeom();drawTherm(c,g.x,g.top,g.bot,sim.Tr)}
+ if(drag&&drag.t==='cube'){const q=cubes[drag.i],p=cubeXY(q);cube(c,p.x,p.y,24)}
+ if($('lab').checked){c.fillStyle='#91a2bc';c.font='12px sans-serif';c.textAlign='left';c.fillText('① Nhiệt lượng kế  ② Nhiệt kế  ③ Điện trở nhiệt  ④ Que khuấy  ⑤ Oát kế  ⑥ Nguồn điện  ⑦ Cân  ⑧ Nước đá',14,552)}}
+// ===== THÔNG BÁO & ĐIỀU KIỆN =====
+let trace=[];
+function setMsg(t,cls){msgTxt=t;const m=$('msg');m.textContent=t;m.className='note '+(cls||'')}
+const mKnown=()=>{const l=cubes.filter(q=>q.loc==='cal');return l.length&&l.every(q=>q.w)?iceKg():null};
+function ready(){if(!cubes.some(q=>q.loc==='cal'))return'Chưa cho nước đá vào bình nhiệt lượng kế.';
+ if(!submerged())return'Điện trở chưa chìm hoàn toàn trong hỗn hợp – hãy đổ thêm nước lạnh. Bật nguồn lúc này sẽ làm hỏng điện trở!';
+ if(!thermIn)return'Chưa cắm nhiệt kế vào bình.';if(!(plugA.c&&plugB.c))return'Chưa nối đủ mạch: nối oát kế với nhiệt lượng kế (ổ TẢI) và với nguồn điện (ổ NGUỒN).';return null}
+function togglePower(){if(sim.on){sim.on=false;setMsg('Đã tắt nguồn. Chuyển sang tab 02 để vẽ đồ thị và tính λ.','good');return}
+ const e=ready();if(e){setMsg(e,'warn');return}syncSim();sim.on=true;paused=false;
+ setMsg(mKnown()===null?'Đã bật nguồn. Lưu ý: chưa cân hết các viên đá nên chưa biết m – hãy Làm lại và cân đá trước.':(sim.Tr>0.15?'Đã bật nguồn nhưng nhiệt kế chưa về 0 °C (chưa cân bằng) – số đo đầu có thể lệch. ':'Đã bật nguồn. Hãy khuấy liên tục và ghi số liệu mỗi 2 phút.'),'')}
+function record(){if(!sim.on){setMsg('Hãy bật nguồn rồi mới ghi số liệu (oát kế chỉ có số đo khi đang hoạt động).','warn');return}
+ const tau=Math.round(sim.tau);if(rows.some(r=>r.tau===tau)){setMsg('Đã ghi số liệu tại τ = '+tau+' s rồi.','warn');return}
+ rows.push({tau,t:+sim.Tr.toFixed(1),P:+sim.P().toFixed(2)});rows.sort((a,b)=>a.tau-b.tau);renderRows();setMsg('Đã ghi: τ = '+tau+' s, t = '+fm(sim.Tr,1)+' °C.'+(sim.stir?'':' (Bạn chưa khuấy nên nhiệt kế phản ứng chậm!)'),sim.stir?'good':'warn')}
+function renderRows(){$('tb').innerHTML=rows.map(r=>`<tr><td>${r.tau}</td><td>${fm(r.t,1)}</td><td>${fm(r.P,2)}</td></tr>`).join('')}
+function quick(){fullReset();cubes.slice(0,5).forEach(q=>{q.loc='cal';q.w=true});water=.06;beakerRem=.14;thermIn=true;plugA={x:SA.x,y:SA.y,c:true};plugB={x:SB.x,y:SB.y,c:true};syncSim();sim.Tr=0;setMsg('Đã bố trí sẵn dụng cụ (5 viên đá ≈ 25 g, 60 g nước). Bấm công tắc nguồn để bắt đầu.')}
+function fullReset(){initState();trace=[];renderRows();$('bStir').textContent='🌀 Khuấy: tắt';setMsg('Bắt đầu bằng việc kéo các viên đá lên cân.')}
+// ===== VÒNG LẶP MÔ PHỎNG =====
+function advance(sd){const n=Math.max(1,Math.ceil(sd/0.1)),dt=sd/n;
+ for(let i=0;i<n;i++){
+  if(sim.on&&$('auto').checked){const mk=(Math.floor(sim.tau/120+1e-9)+1)*120;if(sim.tau+dt>=mk-1e-9){const d=mk-sim.tau;if(d>1e-9)sim.step(d);sim.tau=mk;paused=true;stopMark=true;setMsg('Đến mốc τ = '+mk+' s: hãy bấm “Ghi số liệu”, rồi “Tiếp tục”.','good');break}}
+  sim.step(dt);if(sim.on&&(!trace.length||sim.tau-trace[trace.length-1].tau>=4))trace.push({tau:sim.tau,t:sim.T})}}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(pour&&!started()){const a=Math.min(.02*dt,beakerRem,.12-water);if(a>0){water+=a;beakerRem-=a}else pour=false}
+ syncSim();if(!paused)advance(dt*(+$('spd').value));stirPh+=dt*(sim.stir?12:0);
+ if(!$('exp').classList.contains('hidden')){draw();ui()}else if(!$('gr').classList.contains('hidden'))renderGr(true);
+ requestAnimationFrame(loop)}
+function ui(){$('sT').textContent=Math.round(sim.tau)+' s';$('sC').textContent=fm(sim.Tr,1)+' °C';$('sP').textContent=fm(sim.P(),2)+' W';
+ $('bPow').textContent=sim.on?'⏻ Tắt nguồn':'⏻ Bật nguồn';$('bPause').textContent=paused?'▶ Tiếp tục':'⏸ Tạm dừng';$('bStir').textContent='🌀 Khuấy: '+(sim.stir?'bật':'tắt');
+ $('ideal').disabled=started();const m=mKnown();$('mline').textContent=m===null?'Khối lượng nước đá m: chưa xác định (cần cân trước khi cho vào bình).':'Khối lượng nước đá m = '+fm(m,4)+' kg';
+ const d=[cubes.some(q=>q.loc==='cal')&&mKnown()!==null,water>0&&submerged(),thermIn,plugA.c&&plugB.c,started(),rows.length>=3,started()&&!sim.on&&rows.length>0];
+ [...$('steps').children].forEach((li,i)=>li.classList.toggle('done',!!d[i]));
+ let p;if(!started()&&!sim.on)p='Chuẩn bị: nước đá và nước lạnh ở 0 °C. Nhiệt kế cần chờ vài giây để chỉ đúng 0 °C.';
+ else if(sim.mIce>1e-9)p='Nước đá đang nóng chảy: dù vẫn được đun, nhiệt độ hỗn hợp giữ nguyên 0 °C. Nhiệt lượng do điện trở toả ra dùng để làm đá nóng chảy (các viên đá nhỏ dần).';
+ else if(sim.on)p='Đá đã tan hết. Nhiệt lượng bây giờ làm tăng nhiệt độ của nước nên t tăng gần như đều theo τ.';else p='Đã tắt nguồn. Sang tab 02 để vẽ đồ thị và tính nhiệt nóng chảy riêng.';
+ if($('phen').textContent!==p)$('phen').textContent=p}
+// ===== TƯƠNG TÁC CHUỘT / CẢM ỨNG =====
+const pt=(e,cv)=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+const inR=(p,x0,y0,x1,y1)=>p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1;
+function hitCube(p){for(let i=cubes.length-1;i>=0;i--){const q=cubes[i],o=cubeXY(q),s=cubeSize(q);if(inR(p,o.x-s*.6,o.y-s*1.4,o.x+s*.6,o.y+4))return q}return null}
+function hit(p){if(!sim.on){if(Math.hypot(p.x-plugA.x,p.y-plugA.y)<16)return{t:'plug',w:plugA,S:SA};if(Math.hypot(p.x-plugB.x,p.y-plugB.y)<16)return{t:'plug',w:plugB,S:SB}}
+ if(inR(p,848,160,902,200))return{t:'sw'};if(Math.hypot(p.x-790,p.y-190)<26)return{t:'knob'};
+ if(inR(p,CX-60,238,CX-10,300))return{t:'stir'};
+ if(!started()){const g=thermGeom();if(inR(p,g.x-14,g.top-28,g.x+14,g.bot+6))return{t:'therm'};const q=hitCube(p);if(q)return{t:'cube',q};if(inR(p,295,395,365,495))return{t:'beaker'}}return null}
+c1.addEventListener('pointerdown',e=>{const p=pt(e,c1),h=hit(p);c1.setPointerCapture(e.pointerId);
+ if(!h){drag={t:'view',x:p.x,y:p.y};return}
+ if(h.t==='sw'){togglePower();return}if(h.t==='stir'){sim.stir=!sim.stir;return}
+ if(h.t==='knob'){drag={t:'knob',y0:p.y,v0:Pset};return}
+ if(h.t==='plug'){h.w.c=false;drag={t:'plug',w:h.w,S:h.S,x:p.x,y:p.y};h.w.x=p.x;h.w.y=p.y;return}
+ if(h.t==='beaker'){pour=true;if(water>=.12)setMsg('Bình đã đầy nước, không rót thêm.','warn');return}
+ if(h.t==='therm'){thermIn=false;drag={t:'therm',x:p.x,y:p.y};return}
+ if(h.t==='cube'){h.q.loc='drag';drag={t:'cube',i:h.q.i,x:p.x,y:p.y}}});
+c1.addEventListener('pointermove',e=>{const p=pt(e,c1);
+ if(!drag){const h=hit(p);c1.style.cursor=h?(h.t==='sw'||h.t==='stir'||h.t==='beaker'?'pointer':'grab'):'move';return}
+ if(drag.t==='view'){V.sx=cl(V.sx+(p.x-drag.x)*.004,-.7,.7);V.k=cl(V.k+(p.y-drag.y)*.002,.15,.5);drag.x=p.x;drag.y=p.y;$('vy').value=V.sx;$('vk').value=V.k;viewOut();return}
+ if(drag.t==='knob'){Pset=cl(Math.round((drag.v0+(drag.y0-p.y)/10)*4)/4,8,20);$('pw').value=Pset;$('pwo').textContent=fm(Pset,2)+' W';return}
+ drag.x=p.x;drag.y=p.y;if(drag.t==='plug'){drag.w.x=p.x;drag.w.y=p.y}});
+function endDrag(){if(!drag)return;const d=drag;drag=null;pour=false;
+ if(d.t==='plug'){if(Math.hypot(d.w.x-d.S.x,d.w.y-d.S.y)<24){d.w.x=d.S.x;d.w.y=d.S.y;d.w.c=true;setMsg(plugA.c&&plugB.c?'Mạch điện đã nối đủ.':'Đã cắm một đầu dây.')}}
+ if(d.t==='therm'){if(inR(d,490,230,635,450)){thermIn=true;setMsg('Đã cắm nhiệt kế vào bình. Chờ nhiệt kế chỉ 0 °C rồi mới bật nguồn.')}}
+ if(d.t==='cube'){const q=cubes[d.i];if(inR(d,80,340,235,440)){q.loc='scale';q.w=true}else if(inR(d,485,230,640,470)){q.loc='cal'}else q.loc='tray'}}
+c1.addEventListener('pointerup',endDrag);c1.addEventListener('pointercancel',endDrag);
+// ===== BẢNG ĐIỀU KHIỂN =====
+function viewOut(){$('vyo').textContent=fm(V.sx,2);$('vko').textContent=fm(V.k,2)}
+$('pw').oninput=e=>{Pset=+e.target.value;$('pwo').textContent=fm(Pset,2)+' W'};
+$('vy').oninput=e=>{V.sx=+e.target.value;viewOut()};$('vk').oninput=e=>{V.k=+e.target.value;viewOut()};
+$('bPow').onclick=togglePower;$('bRec').onclick=record;$('bPause').onclick=()=>{paused=!paused};
+$('bStir').onclick=()=>{sim.stir=!sim.stir};$('bQuick').onclick=quick;$('bRst').onclick=fullReset;
+$('bDel').onclick=()=>{rows.pop();renderRows()};$('ideal').onchange=()=>{sim.ideal=$('ideal').checked};
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x==b));['exp','gr','qa'].forEach(i=>$(i).classList.toggle('hidden',i!=b.dataset.t));if(b.dataset.t=='gr')renderGr()});
+// ===== TAB 02: ĐỒ THỊ & KẾT QUẢ =====
+const c2=$('c2'),x2=c2.getContext('2d'),GM={l:62,r:24,t:24,b:50};let gdrag=null,gx={xm:1000,ym:2};
+const gX=x=>GM.l+x/gx.xm*(1000-GM.l-GM.r),gY=y=>560-GM.b-y/gx.ym*(560-GM.t-GM.b),iX=px=>(px-GM.l)/(1000-GM.l-GM.r)*gx.xm,iY=py=>(560-GM.b-py)/(560-GM.t-GM.b)*gx.ym;
+const nice=(max,n)=>{const s=[.1,.2,.5,1,2,5,10,20,50,100,200,500];return s.find(v=>max/v<=n)||500};
+function scaleG(){const mt=Math.max(0,...rows.map(r=>r.tau)),my=Math.max(0,...rows.map(r=>r.t));gx.xm=Math.max(1000,Math.ceil(mt*1.08/200)*200);gx.ym=Math.max(2,Math.ceil(my*1.15))}
+function results(){const m=mKnown(),Pb=rows.length?rows.reduce((s,r)=>s+r.P,0)/rows.length:null,M=lines?intersect(lines[0],lines[1]):null,tM=M&&M.x>0?M.x:null;
+ const lam=m&&Pb&&tM?Pb*tM/m:null;return{m,Pb,M,tM,lam,Q:Pb&&tM?Pb*tM:null}}
+function renderGr(light){scaleG();const c=x2,W=1000,H=560;c.clearRect(0,0,W,H);c.fillStyle='#0b1424';c.fillRect(0,0,W,H);
+ const dx=nice(gx.xm,10),dy=nice(gx.ym,8);c.font='14px sans-serif';c.fillStyle='#91a2bc';c.strokeStyle='#22314a';c.lineWidth=1;
+ for(let x=0;x<=gx.xm+1e-9;x+=dx){c.beginPath();c.moveTo(gX(x),gY(0));c.lineTo(gX(x),gY(gx.ym));c.stroke();c.textAlign='center';c.fillText(x,gX(x),H-GM.b+18)}
+ for(let y=0;y<=gx.ym+1e-9;y+=dy){c.beginPath();c.moveTo(gX(0),gY(y));c.lineTo(gX(gx.xm),gY(y));c.stroke();c.textAlign='right';c.fillText(fm(y,dy<1?1:0),GM.l-8,gY(y)+4)}
+ c.strokeStyle='#8fb4d6';c.lineWidth=2;c.beginPath();c.moveTo(gX(0),gY(gx.ym));c.lineTo(gX(0),gY(0));c.lineTo(gX(gx.xm),gY(0));c.stroke();
+ c.fillStyle='#cfe3f7';c.textAlign='center';c.fillText('τ (s)',(GM.l+W-GM.r)/2,H-8);c.save();c.translate(16,H/2);c.rotate(-Math.PI/2);c.fillText('t (°C)',0,0);c.restore();
+ if($('gTrue').checked&&trace.length){c.strokeStyle='#28d49a66';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();trace.forEach((q,i)=>i?c.lineTo(gX(q.tau),gY(q.t)):c.moveTo(gX(q.tau),gY(q.t)));c.stroke();c.setLineDash([])}
+ const cols=['#00c5df','#f3ca42'];
+ if(lines)lines.forEach((L,i)=>{const dxl=L.b.x-L.a.x,dyl=L.b.y-L.a.y;c.save();c.beginPath();c.rect(GM.l,GM.t,W-GM.l-GM.r,H-GM.t-GM.b);c.clip();c.strokeStyle=cols[i];c.lineWidth=2.5;c.beginPath();c.moveTo(gX(L.a.x-dxl*20),gY(L.a.y-dyl*20));c.lineTo(gX(L.b.x+dxl*20),gY(L.b.y+dyl*20));c.stroke();c.restore();
+  [L.a,L.b].forEach(q=>{c.fillStyle='#0b1424';c.strokeStyle=cols[i];c.lineWidth=3;c.beginPath();c.arc(gX(q.x),gY(q.y),8,0,7);c.fill();c.stroke()})});
+ rows.forEach(r=>{c.fillStyle='#ff5964';c.beginPath();c.arc(gX(r.tau),gY(r.t),5.5,0,7);c.fill()});
+ const R=results();
+ if(R.M&&R.M.x>=0&&R.M.x<=gx.xm&&R.M.y>=0&&R.M.y<=gx.ym){c.setLineDash([6,5]);c.strokeStyle='#fff9';c.lineWidth=1;c.beginPath();c.moveTo(gX(R.M.x),gY(R.M.y));c.lineTo(gX(R.M.x),gY(0));c.stroke();c.setLineDash([]);
+  c.fillStyle='#fff';c.beginPath();c.arc(gX(R.M.x),gY(R.M.y),6,0,7);c.fill();c.font='bold 16px sans-serif';c.textAlign='left';c.fillText('M (τ_M = '+fm(R.M.x,0)+' s)',gX(R.M.x)+10,gY(R.M.y)-10)}
+ if(!rows.length){c.fillStyle='#91a2bc';c.font='16px sans-serif';c.textAlign='center';c.fillText('Chưa có số liệu – hãy ghi các lần đo ở tab 01.',W/2,H/2)}
+ $('gM').textContent=R.tM?fm(R.tM,0)+' s':'—';$('gP').textContent=R.Pb?fm(R.Pb,2)+' W':'—';$('gL').textContent=R.lam?fm(R.lam/1e5,3)+'·10⁵ J/kg':'—';
+ if(light)return;resultsPanel(R)}
+function resultsPanel(R){const T=Phys.LAMBDA,D=R.lam?Math.abs(R.lam-T):null;
+ const f=(l,v)=>`<div class="readout"><small>${l}</small><strong>${v}</strong></div>`;
+ $('ro').innerHTML=f('Khối lượng đá m',R.m?fm(R.m,4)+' kg':'chưa xác định')+f('𝒫̄ (trung bình)',R.Pb?fm(R.Pb,2)+' W':'—')+f('τ_M',R.tM?fm(R.tM,1)+' s':'—')+f('Q = 𝒫̄·τ_M',R.Q?fm(R.Q,0)+' J':'—')+f('λ = 𝒫̄·τ_M / m',R.lam?fm(R.lam/1e5,3)+'·10⁵ J/kg':'—')+f('λ (Bảng 5.1)','3,34·10⁵ J/kg')+f('Sai số tuyệt đối Δλ',D!==null?fm(D/1e5,3)+'·10⁵ J/kg':'—')+f('Sai số tỉ đối',D!==null?fm(D/T*100,1)+' %':'—');
+ let n=R.lam?(sim.ideal?'Sai khác nhỏ do việc kẻ hai đường thẳng, đọc τ_M từ số liệu rời rạc và độ trễ của nhiệt kế.':'Giá trị đo thường nhỏ hơn giá trị bảng vì môi trường truyền thêm nhiệt vào bình (đá tan nhanh hơn, τ_M nhỏ hơn); ngoài ra còn sai số khi đọc oát kế, nhiệt kế, cân và khi vẽ đường thẳng. Thử bật “Cách nhiệt lí tưởng” ở tab 01 để so sánh.'):'Cần: đủ số liệu, hai đường thẳng (bấm “Gợi ý” hoặc tự kéo), và đã cân đá (biết m).';
+ if(rows.length&&rows.filter(r=>r.t>=.1).length<2)n='Cần ít nhất 2 điểm có nhiệt độ tăng (sau khi đá tan hết) để vẽ đường dốc lên.';$('gNote').textContent=n;
+ $('rt').innerHTML=runs.map((r,i)=>`<tr><td>${i+1}</td><td>${fm(r.m,4)}</td><td>${fm(r.P,2)}</td><td>${fm(r.tM,0)}</td><td>${fm(r.lam/1e5,3)}</td></tr>`).join('');
+ if(runs.length){const mean=runs.reduce((s,r)=>s+r.lam,0)/runs.length,dm=runs.reduce((s,r)=>s+Math.abs(r.lam-mean),0)/runs.length;
+  $('sum').innerHTML='λ trung bình = <b>'+fm(mean/1e5,3)+'·10⁵ J/kg</b>'+(runs.length>1?'; Δλ trung bình = '+fm(dm/1e5,3)+'·10⁵ J/kg ('+fm(dm/mean*100,1)+' %)':' (cần ≥ 2 lần đo để tính sai số trung bình)')+'. So với Bảng 5.1: lệch '+fm(Math.abs(mean-T)/T*100,1)+' %.'}else $('sum').textContent='Lưu kết quả mỗi lần đo (Làm lại ở tab 01 để đo lần khác, đổi khối lượng đá) để tính giá trị trung bình và sai số.'}
+c2.addEventListener('pointerdown',e=>{if(!lines)return;const p=pt(e,c2);c2.setPointerCapture(e.pointerId);
+ lines.forEach((L,i)=>['a','b'].forEach(k=>{if(Math.hypot(gX(L[k].x)-p.x,gY(L[k].y)-p.y)<16)gdrag={i,k}}))});
+c2.addEventListener('pointermove',e=>{const p=pt(e,c2);if(!gdrag){c2.style.cursor=lines&&lines.some(L=>['a','b'].some(k=>Math.hypot(gX(L[k].x)-p.x,gY(L[k].y)-p.y)<16))?'grab':'default';return}
+ lines[gdrag.i][gdrag.k]={x:cl(iX(p.x),0,gx.xm),y:cl(iY(p.y),0,gx.ym)};renderGr()});
+c2.addEventListener('pointerup',()=>gdrag=null);c2.addEventListener('pointercancel',()=>gdrag=null);
+$('gFit').onclick=()=>{scaleG();const f=fitLines(rows,gx.xm);if(!f)$('gNote').textContent='Cần ít nhất 2 điểm có nhiệt độ tăng (t ≥ 0,1 °C) để vẽ đường dốc lên.';else{lines=f;renderGr()}};
+$('gClr').onclick=()=>{lines=null;renderGr()};$('gTrue').onchange=()=>renderGr();
+$('gSave').onclick=()=>{const R=results();if(!R.lam){$('gNote').textContent='Chưa đủ dữ liệu để tính λ (cần m, số liệu và hai đường thẳng).';return}runs.push({m:R.m,P:R.Pb,tM:R.tM,lam:R.lam});renderGr()};
+$('gRuns').onclick=()=>{runs=[];renderGr()};
+// ===== TAB 03: THIẾT KẾ PHƯƠNG ÁN =====
+const QA=[['Từ công thức Q = λm (5.3), cần đo những đại lượng nào để xác định nhiệt nóng chảy riêng của nước đá?','Cần đo khối lượng m của nước đá và nhiệt lượng Q làm lượng đá đó nóng chảy hoàn toàn: λ = Q/m.'],
+['Nhiệt lượng làm các viên nước đá nóng chảy được lấy từ đâu?','Từ nhiệt lượng do dòng điện chạy qua điện trở trong nhiệt lượng kế toả ra.'],
+['Nhiệt lượng nước đá thu được xác định bằng cách nào?','Dùng oát kế đo công suất 𝒫 của dòng điện và thời gian τ_M đến lúc đá tan hết: Q = 𝒫̄·τ_M. Lúc đá vừa tan hết, nhiệt độ bắt đầu tăng – xác định bằng điểm M trên đồ thị t theo τ.'],
+['Mô tả các bước tiến hành thí nghiệm.','Cho đá (đã biết khối lượng m) và ít nước lạnh vào bình sao cho điện trở chìm hẳn; cắm nhiệt kế; nối oát kế với bình và nguồn; bật nguồn, khuấy liên tục; cứ 2 phút đọc τ, t, 𝒫 và ghi bảng; tắt nguồn.']];
+$('qbox').innerHTML=QA.map((q,i)=>`<div class="qa"><b>${i+1}. ${q[0]}</b><div><button class="btn secondary" data-q="${i}" style="margin-top:8px">Xem gợi ý</button></div><div class="ans hidden" id="qa${i}">${q[1]}</div></div>`).join('');
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>$('qa'+b.dataset.q).classList.toggle('hidden'));
+// ===== KHỞI TẠO =====
+$('pwo').textContent=fm(Pset,2)+' W';viewOut();fullReset();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhysicsLab – Bài 11: Phương trình trạng thái của khí lí tưởng</title>
+<style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--yellow:#ffd24d;--red:#ff6b5e;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px;align-items:start}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas.sim{display:block;width:100%;aspect-ratio:1000/620;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.viewbar .hint{color:var(--muted);font-size:11.5px;margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:500}.cyan{color:var(--cyan)}.yellow{color:var(--yellow)}.green{color:var(--green)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan)}
+.controls{padding:16px 19px 8px}.control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:5px}.control output{color:#f2f7ff;font-weight:800;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 12px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.sm{padding:6px 10px;font-size:12px;font-weight:700}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.warn{background:linear-gradient(100deg,#c98a00,#9a6500);border-color:#d79a10}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.seg button{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:9px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer}.seg button.on{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.secttl{font-size:11px;letter-spacing:.8px;color:var(--cyan);font-weight:800;text-transform:uppercase;margin:6px 0 9px}
+.right-section{padding:16px 18px;border-top:1px solid var(--line)}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul,.right-section ol{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:8px}
+.gwrap canvas{display:block;width:100%;aspect-ratio:380/250;border:1px solid #24324a;border-radius:10px}
+.tbox{max-height:210px;overflow:auto;border:1px solid #26354b;border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52;position:sticky;top:0}.ok{color:var(--green);font-weight:700}
+.formula{font-family:Cambria,Georgia,serif;font-size:15px;color:#fff;background:#0d1c2c;border:1px solid #15364c;border-radius:8px;padding:7px 11px;margin:6px 0;display:block}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.panelhead h2{font-size:15px}.viewbar .hint{display:none}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO</small><h1>VẬT LÍ 12 · BÀI 11: PHƯƠNG TRÌNH TRẠNG THÁI CỦA KHÍ LÍ TƯỞNG</h1><p>Chương II – Khí lí tưởng · Kết nối tri thức · Đồ họa V2 (2.5D)</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b><br>
+• <b>Kéo núm pít-tông</b> (hoặc thân pít-tông) lên / xuống để nén hoặc dãn khí – thể tích V thay đổi trực tiếp.<br>
+• <b>Kéo núm trượt dưới bếp nhiệt</b> sang phải để nung nóng, sang trái để làm lạnh – nhiệt độ T thay đổi trực tiếp.<br>
+• <b>Chọn quá trình</b> (ba thông số cùng đổi, đẳng nhiệt, đẳng áp, đẳng tích): đại lượng được giữ không đổi sẽ bị khóa.<br>
+• <b>Kéo vào vùng trống</b> của hình để xoay góc nhìn; cuộn chuột hoặc chụm hai ngón để phóng to / thu nhỏ. Thanh trượt chỉ là công cụ phụ để đặt giá trị chính xác.<br>
+• Bấm <b>Ghi số liệu</b> để đưa trạng thái hiện tại vào bảng và đồ thị.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Ba thông số p – V – T</button><button class="tab" data-t="t2">02 · Chuyển trạng thái (Hình 11.1)</button><button class="tab" data-t="t3">03 · Phương trình Clapeyron</button></nav>
+<section id="t1"></section><section id="t2" class="hidden"></section><section id="t3" class="hidden"></section>
+</main><footer>PhysicsLab · Bài 11 – Phương trình trạng thái của khí lí tưởng (Kết nối tri thức, Vật lí 12)</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>(Number.isFinite(x)?x:0).toFixed(d).replace('.',',');
+
+/*PHYS-BEGIN*/
+/* ===================== MÔ HÌNH VẬT LÍ (lõi tính toán) =====================
+   Khí lí tưởng, khối lượng khí xác định (n không đổi, trừ tab 3 khi "thêm/bớt khí").
+   Phương trình trạng thái:  pV/T = nR = hằng số   (11.1)
+   Phương trình Clapeyron:   pV = nRT               (11.2),  R = 8,31 J/(mol·K)
+   Đơn vị SI: p (Pa), V (m³), T (K), n (mol).
+   Mỗi trạng thái chỉ có 2 thông số độc lập: khi người dùng đổi một thông số,
+   thông số "phụ thuộc" được TÍNH LẠI từ (11.2); thông số bị khóa (đẳng quá trình) không đổi. */
+const R_GAS=8.31;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+class GasSim{
+  constructor(c){
+    this.c=c;
+    this.bounds={p:[c.pmin,c.pmax],V:[c.Vmin,c.Vmax],T:[c.Tmin,c.Tmax],n:c.nRange||[c.n,c.n]};
+    this.mode='free';                     // free | T (đẳng nhiệt) | p (đẳng áp) | V (đẳng tích)
+    this.setState(c.n,c.p0,c.T0);
+  }
+  setState(n,p,T){this.n=n;this.p=p;this.T=T;this.V=n*R_GAS*T/p;}
+  calc(k){                                // tính một đại lượng từ ba đại lượng còn lại theo pV = nRT
+    const {n,p,V,T}=this;
+    if(k==='p')return n*R_GAS*T/V;
+    if(k==='V')return n*R_GAS*T/p;
+    if(k==='T')return p*V/(n*R_GAS);
+    return p*V/(R_GAS*T);                 // n
+  }
+  dep(k){                                 // đại lượng phụ thuộc khi người dùng đổi k (null = bị khóa)
+    const t={free:{V:'p',T:'p',p:'V',n:'p'},T:{V:'p',p:'V',n:'p'},p:{V:'T',T:'V',n:'V'},V:{T:'p',p:'T',n:'p'}};
+    return t[this.mode][k]||null;
+  }
+  isLocked(k){return !this.dep(k);}
+  set(k,val){
+    const d=this.dep(k); if(!d)return false;
+    const b=this.bounds;
+    this[k]=clamp(val,b[k][0],b[k][1]);
+    const z=this.calc(d);
+    if(z<b[d][0]||z>b[d][1]){             // chạm giới hạn dụng cụ: giữ đại lượng phụ thuộc ở biên rồi tính lại
+      this[d]=clamp(z,b[d][0],b[d][1]);
+      this[k]=clamp(this.calc(k),b[k][0],b[k][1]);
+    }else this[d]=z;
+    return true;
+  }
+}
+/*PHYS-END*/
+
+/* ===================== CAMERA 2.5D (phép chiếu phối cảnh) ===================== */
+class Cam{
+  constructor(){this.reset();}
+  reset(){this.yaw=-0.35;this.pitch=0.30;this.zoom=1;}
+  proj(x,y,z){
+    y-=1.7;
+    const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);
+    const X=x*cy+z*sy,Z=-x*sy+z*cy;
+    const cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
+    const Y=y*cp+Z*sp,D=Z*cp-y*sp+13;
+    const s=92*13*this.zoom/D;
+    return {x:500+X*s,y:300-Y*s,z:D,s};
+  }
+}
+function area(pts){let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p.x*q.y-q.x*p.y;}return a;}
+function POLY(c,pts,sg){
+  const n=pts.length,rev=(area(pts)>0)!==(sg>0);
+  if(!rev){c.moveTo(pts[0].x,pts[0].y);for(let i=1;i<n;i++)c.lineTo(pts[i].x,pts[i].y);}
+  else{c.moveTo(pts[n-1].x,pts[n-1].y);for(let i=n-2;i>=0;i--)c.lineTo(pts[i].x,pts[i].y);}
+  c.closePath();
+}
+function ring(cam,r,y,N=72){const o=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2;o.push(cam.proj(r*Math.cos(a),y,r*Math.sin(a)));}return o;}
+function cylGeom(cam,r,y0,y1){
+  const top=ring(cam,r,y1),bot=ring(cam,r,y0);
+  const ext=a=>{let l=0,r2=0;a.forEach((p,i)=>{if(p.x<a[l].x)l=i;if(p.x>a[r2].x)r2=i;});return [l,r2];};
+  const [tl,tr]=ext(top),[bl,br]=ext(bot);
+  return {top,bot,tl,tr,bl,br,sg:Math.sign(area(top))||1,quad:[top[tl],top[tr],bot[br],bot[bl]],
+    xl:Math.min(top[tl].x,bot[bl].x),xr:Math.max(top[tr].x,bot[br].x)};
+}
+function drawCyl(c,cam,r,y0,y1,st){
+  const g=cylGeom(cam,r,y0,y1),gr=c.createLinearGradient(g.xl,0,g.xr,0);
+  st.side.forEach((col,i)=>gr.addColorStop(i/(st.side.length-1),col));
+  c.fillStyle=gr;c.beginPath();POLY(c,g.bot,g.sg);POLY(c,g.quad,g.sg);c.fill();
+  if(st.top){c.beginPath();POLY(c,g.top,g.sg);c.fillStyle=st.top;c.fill();c.strokeStyle=st.edge||'rgba(255,255,255,.22)';c.lineWidth=1;c.stroke();}
+  return g;
+}
+function line3(c,cam,a,b,w,col){
+  const p=cam.proj(a[0],a[1],a[2]),q=cam.proj(b[0],b[1],b[2]);
+  c.strokeStyle=col;c.lineWidth=w*(p.s+q.s)/2;c.lineCap='round';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();
+}
+function arcStroke(c,pts,zc,front){           // vẽ nửa gần / nửa xa camera của một đường tròn
+  c.beginPath();let on=false;const n=pts.length;
+  for(let i=0;i<=n;i++){const p=pts[i%n],ok=front?p.z<zc:p.z>=zc;
+    if(ok){if(!on){c.moveTo(p.x,p.y);on=true;}else c.lineTo(p.x,p.y);}else on=false;}
+  c.stroke();
+}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function tempColor(T){                        // màu minh họa theo nhiệt độ: lạnh (xanh) → nóng (cam đỏ)
+  const cold=[70,160,255],mid=[80,205,225],hot=[255,130,60];
+  return T<300?mix(cold,mid,clamp((T-250)/50,0,1)):mix(mid,hot,clamp((T-300)/300,0,1));
+}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+/* ===================== PHÂN TỬ (minh họa chuyển động nhiệt) ===================== */
+class Particles{
+  constructor(){this.a=[];}
+  mk(h,R){const r=0.06,rr=(R-r)*Math.sqrt(Math.random()),th=Math.random()*6.2832,u=Math.random()*2-1,ph=Math.random()*6.2832,s=Math.sqrt(1-u*u);
+    return {x:rr*Math.cos(th),y:r+Math.random()*Math.max(0.01,h-2*r),z:rr*Math.sin(th),dx:s*Math.cos(ph),dy:u,dz:s*Math.sin(ph),k:0.65+Math.random()*0.7};}
+  setCount(N,h,R){while(this.a.length<N)this.a.push(this.mk(h,R));this.a.length=N;}
+  step(dt,h,T,R){
+    const v0=1.5*Math.sqrt(T/300),r=0.06,rm=R-r;
+    for(const q of this.a){const v=v0*q.k;
+      q.x+=q.dx*v*dt;q.y+=q.dy*v*dt;q.z+=q.dz*v*dt;
+      const d2=q.x*q.x+q.z*q.z;
+      if(d2>rm*rm){const d=Math.sqrt(d2),nx=q.x/d,nz=q.z/d,dot=q.dx*nx+q.dz*nz;if(dot>0){q.dx-=2*dot*nx;q.dz-=2*dot*nz;}q.x=nx*rm;q.z=nz*rm;}
+      if(q.y<r){q.y=r;q.dy=Math.abs(q.dy);}
+      if(q.y>h-r){q.y=Math.max(r,h-r);q.dy=-Math.abs(q.dy);}
+    }
+  }
+}
+
+/* ===================== ĐỒ THỊ ===================== */
+class Graph{
+  constructor(cv){this.cv=cv;this.d=Math.min(2,window.devicePixelRatio||1);cv.width=380*this.d;cv.height=250*this.d;this.c=cv.getContext('2d');}
+  draw(s){
+    const c=this.c,d=this.d,W=380,H=250,L=50,B=38,T=26,Rm=14,pw=W-L-Rm,ph=H-T-B;
+    c.setTransform(d,0,0,d,0,0);c.fillStyle='#0b1424';c.fillRect(0,0,W,H);
+    const X=x=>L+(x-s.xmin)/(s.xmax-s.xmin)*pw,Y=y=>T+ph-(y-s.ymin)/(s.ymax-s.ymin)*ph;
+    c.font='10.5px Inter,Segoe UI,Arial,sans-serif';c.lineWidth=1;
+    const nx=Math.round((s.xmax-s.xmin)/s.xt),ny=Math.round((s.ymax-s.ymin)/s.yt);
+    for(let i=0;i<=nx;i++){const x=s.xmin+i*s.xt;c.strokeStyle='#1c2a40';c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),T+ph);c.stroke();c.fillStyle='#91a2bc';c.textAlign='center';c.fillText(fmt(x,s.xd||0),X(x),T+ph+13);}
+    for(let i=0;i<=ny;i++){const y=s.ymin+i*s.yt;c.strokeStyle='#1c2a40';c.beginPath();c.moveTo(L,Y(y));c.lineTo(L+pw,Y(y));c.stroke();c.fillStyle='#91a2bc';c.textAlign='right';c.fillText(fmt(y,s.yd||0),L-5,Y(y)+3.5);}
+    c.strokeStyle='#5c7391';c.lineWidth=1.4;c.beginPath();c.moveTo(L,T);c.lineTo(L,T+ph);c.lineTo(L+pw,T+ph);c.stroke();
+    c.fillStyle='#c9d6ea';c.font='bold 11px Inter,Segoe UI,Arial,sans-serif';c.textAlign='center';c.fillText(s.xlab,L+pw/2,H-6);
+    c.save();c.translate(12,T+ph/2);c.rotate(-Math.PI/2);c.fillText(s.ylab,0,0);c.restore();
+    c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+    (s.curves||[]).forEach(k=>{c.strokeStyle=k.color;c.lineWidth=k.w||2;c.setLineDash(k.dash||[]);c.beginPath();k.pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.setLineDash([]);});
+    (s.hlines||[]).forEach(k=>{c.strokeStyle=k.color;c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(L,Y(k.y));c.lineTo(L+pw,Y(k.y));c.stroke();c.setLineDash([]);});
+    if(s.trail&&s.trail.length>1){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.3;c.beginPath();s.trail.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();}
+    c.restore();
+    (s.pts||[]).forEach(p=>{const x=X(p.x),y=Y(p.y);c.beginPath();c.arc(x,y,p.r||5,0,6.2832);if(p.hollow){c.strokeStyle=p.color;c.lineWidth=1.8;c.stroke();}else{c.fillStyle=p.color;c.fill();c.strokeStyle='#0b1424';c.lineWidth=1;c.stroke();}
+      if(p.text){c.fillStyle=p.tcolor||p.color;c.font='bold 10.5px Inter,Segoe UI,Arial,sans-serif';c.textAlign='left';c.fillText(p.text,x+7,y-6);}});
+    if(s.cur){const x=X(s.cur.x),y=Y(s.cur.y);c.beginPath();c.arc(x,y,6.5,0,6.2832);c.fillStyle='#fff';c.fill();c.lineWidth=2.4;c.strokeStyle='#00c5df';c.stroke();}
+    let ly=12;c.font='10.5px Inter,Segoe UI,Arial,sans-serif';c.textAlign='left';
+    (s.legend||[]).forEach((l,i)=>{c.fillStyle=l.color;c.fillRect(L+4,ly-7,14,3);c.fillStyle='#c9d6ea';c.fillText(l.text,L+22,ly-2);ly+=12;});
+  }
+}
+
+/* ===================== GIAO DIỆN: dựng HTML từng tab ===================== */
+const sld=(P,k,label,note='')=>`<div class="control"><label for="${P}_s_${k}"><span>${label}</span><output id="${P}_o_${k}">—</output></label><input id="${P}_s_${k}" type="range"></div>`;
+const stat=(P,k,l,cls='')=>`<div class="stat"><span>${l}</span><strong class="${cls}" id="${P}_st_${k}">—</strong><small id="${P}_sm_${k}">&nbsp;</small></div>`;
+const MODES=`<div class="seg" id="%P_modes"><button data-m="free" class="on">Ba thông số cùng đổi</button><button data-m="T">Đẳng nhiệt</button><button data-m="p">Đẳng áp</button><button data-m="V">Đẳng tích</button></div>`;
+function labHTML(P,o){
+  return `<div class="grid">
+<div class="panel"><div class="panelhead"><h2>${o.title}</h2><span class="tag">KÉO PÍT-TÔNG · KÉO NÚM NHIỆT ĐỘ · XOAY GÓC NHÌN</span></div>
+<div class="stage"><canvas class="sim" id="${P}_cv" width="1000" height="620"></canvas>
+<div class="viewbar"><button class="btn secondary sm" id="${P}_v0">⟲ Góc nhìn mặc định</button><button class="btn secondary sm" id="${P}_zi">＋ Phóng to</button><button class="btn secondary sm" id="${P}_zo">－ Thu nhỏ</button><button class="btn secondary sm" id="${P}_pa">⏸ Dừng phân tử</button><span class="hint">Kéo vùng trống để xoay · cuộn chuột / chụm 2 ngón để zoom</span></div></div>
+<div class="stats">${o.stats}</div>
+<div class="explain" id="${P}_ex"></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">ĐIỀU KHIỂN</span></div>
+<div class="controls">${o.controls}</div>
+<div class="right-section"><h3>${o.gtitle}</h3>${o.gsel||''}<div class="gwrap"><canvas id="${P}_gr"></canvas></div></div>
+<div class="right-section"><h3>Bảng số liệu</h3><div class="tbox"><table><thead><tr>${o.thead}</tr></thead><tbody id="${P}_tb"></tbody></table></div></div>
+<div class="right-section">${o.guide}</div></aside></div>`;
+}
+const liveSliders=(P,withN)=>`${withN?sld(P,'n','Lượng khí n'):''}${sld(P,'p','Áp suất p')}${sld(P,'V','Thể tích V')}${sld(P,'T','Nhiệt độ T')}`;
+const recBtns=P=>`<div class="btnrow"><button class="btn" id="${P}_rec">＋ Ghi số liệu</button><button class="btn secondary" id="${P}_clr">Xóa bảng</button><button class="btn secondary" id="${P}_rst">↺ Đặt lại</button></div>`;
+const ASSUME=`<div class="note"><b>Giả thiết của mô hình:</b> khí lí tưởng, lượng khí xác định không rò rỉ; quá trình đủ chậm nên nhiệt độ khí luôn bằng nhiệt độ do bếp đặt. Các giá trị p, V, T được tính từ phương trình pV = nRT; các phân tử vẽ trong bình chỉ để minh họa chuyển động nhiệt (không dùng để tính p). Áp kế có giới hạn đo, pít-tông dừng lại khi p chạm giới hạn đó.</div>`;
+
+/* ===================== LỚP LAB CHUNG ===================== */
+class Lab{
+  constructor(P,cfg){
+    this.P=P;this.cfg=cfg;this.sim=new GasSim(cfg);this.cam=new Cam();this.parts=new Particles();
+    this.cv=$(P+'_cv');this.ctx=this.cv.getContext('2d');this.dpr=Math.min(2,window.devicePixelRatio||1);
+    this.cv.width=1000*this.dpr;this.cv.height=620*this.dpr;
+    this.trail=[];this.rows=[];this.gkind='pV';this.paused=false;this.pts=new Map();this.drag=null;this.hit={};this.toast=null;this.hov=null;this.pinch=null;this.gDirty=true;
+    this.graph=new Graph($(P+'_gr'));
+    this.bind();this.reset();
+  }
+  q(id){return $(this.P+'_'+id);}
+  fac(k){return k==='p'?1e5:k==='V'?this.cfg.vk:1;}
+  busy(){return false;}
+  count(){return this.cfg.particles;}
+  /* ---- liên kết sự kiện ---- */
+  bind(){
+    const P=this.P;
+    ['p','V','T','n'].forEach(k=>{const el=this.q('s_'+k);if(!el)return;const b=this.sim.bounds[k],f=this.fac(k);
+      el.min=b[0]/f;el.max=b[1]/f;el.step=(k==='p'?0.01:k==='V'?this.cfg.vstep:k==='n'?0.1:1);
+      el.oninput=()=>{if(this.busy())return;this.sim.set(k,parseFloat(el.value)*f);this.changed();};});
+    const md=this.q('modes');if(md)md.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(this.busy())return;this.sim.mode=b.dataset.m;this.changed();});
+    const gs=this.q('gsel');if(gs)gs.querySelectorAll('button').forEach(b=>b.onclick=()=>{this.gkind=b.dataset.g;gs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));this.gDirty=true;});
+    this.q('rec').onclick=()=>{if(this.busy())return;this.record();};
+    this.q('clr').onclick=()=>{this.rows=[];this.renderTable();this.gDirty=true;};
+    this.q('rst').onclick=()=>{if(this.busy())return;this.reset();};
+    this.q('v0').onclick=()=>this.cam.reset();
+    this.q('zi').onclick=()=>this.cam.zoom=clamp(this.cam.zoom*1.15,0.7,1.6);
+    this.q('zo').onclick=()=>this.cam.zoom=clamp(this.cam.zoom/1.15,0.7,1.6);
+    this.q('pa').onclick=()=>{this.paused=!this.paused;this.q('pa').textContent=this.paused?'▶ Chạy phân tử':'⏸ Dừng phân tử';};
+    const cv=this.cv;
+    cv.addEventListener('pointerdown',e=>this.pdown(e));
+    cv.addEventListener('pointermove',e=>this.pmove(e));
+    const up=e=>this.pup(e);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',e=>{if(!this.drag)this.hov=null;});
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.cam.zoom=clamp(this.cam.zoom*Math.exp(-e.deltaY*0.0012),0.7,1.6);},{passive:false});
+  }
+  reset(){
+    const c=this.cfg;this.sim.mode='free';this.sim.setState(c.n,c.p0,c.T0);this.trail=[];this.onReset();this.changed();
+  }
+  onReset(){}
+  /* ---- thay đổi trạng thái ---- */
+  changed(){
+    const s=this.sim,l=this.trail[this.trail.length-1];
+    if(!l||Math.abs(l.p-s.p)>1e-6*s.p||Math.abs(l.V-s.V)>1e-6*s.V||Math.abs(l.T-s.T)>1e-4){this.trail.push({p:s.p,V:s.V,T:s.T,n:s.n});if(this.trail.length>500)this.trail.shift();}
+    this.parts.setCount(this.count(),s.V/this.cfg.Vscale*3,1.1);
+    this.sync();this.gDirty=true;
+  }
+  sync(){
+    const s=this.sim,c=this.cfg,vk=c.vk;
+    const set=(k,txt,lock)=>{const el=this.q('s_'+k),o=this.q('o_'+k);if(!el)return;el.value=s[k]/this.fac(k);el.disabled=!!lock;o.textContent=txt+(lock?'  (khóa)':'');};
+    set('p',fmt(s.p/1e5,2)+' ×10⁵ Pa',s.isLocked('p'));
+    set('V',fmt(s.V/vk,c.vd)+' '+c.vunit,s.isLocked('V'));
+    set('T',fmt(s.T,0)+' K',s.isLocked('T'));
+    if(this.q('s_n'))set('n',fmt(s.n,1)+' mol',false);
+    const md=this.q('modes');if(md)md.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===s.mode));
+    this.q('st_p').textContent=fmt(s.p/1e5,2)+' ×10⁵ Pa';this.q('sm_p').textContent=fmt(s.p,0)+' Pa';
+    this.q('st_V').textContent=fmt(s.V/vk,c.vd)+' '+c.vunit;this.q('sm_V').textContent=fmt(s.V,c.vd>1?5:6)+' m³';
+    this.q('st_T').textContent=fmt(s.T,1)+' K';this.q('sm_T').textContent='t = '+fmt(s.T-273,1)+' °C';
+    this.q('st_c').textContent=fmt(s.p*s.V/s.T,c.cd)+' J/K';this.q('sm_c').textContent='pV/T';
+    if(this.q('st_n')){this.q('st_n').textContent=fmt(s.n,2)+' mol';this.q('sm_n').textContent='lượng chất';}
+    this.q('ex').innerHTML=this.explainText();
+  }
+  explainText(){
+    const s=this.sim,c=this.cfg,u=c.vunit,k=fmt(s.p*s.V/s.T,c.cd);
+    if(s.mode==='T')return `<b>Quá trình đẳng nhiệt</b> (T = ${fmt(s.T,0)} K không đổi): kéo pít-tông làm V đổi thì p đổi ngược chiều, tích p·V = ${fmt(s.p*s.V,2)} J không đổi. Khi đó pV/T = ${k} J/K.`;
+    if(s.mode==='p')return `<b>Quá trình đẳng áp</b> (p = ${fmt(s.p/1e5,2)}×10⁵ Pa không đổi): V và T tăng, giảm cùng chiều, thương V/T = ${fmt(s.V/c.vk/s.T,3)} ${u}/K không đổi. Khi đó pV/T = ${k} J/K.`;
+    if(s.mode==='V')return `<b>Quá trình đẳng tích</b> (V = ${fmt(s.V/c.vk,c.vd)} ${u} không đổi): p và T tăng, giảm cùng chiều, thương p/T = ${fmt(s.p/s.T,1)} Pa/K không đổi. Khi đó pV/T = ${k} J/K.`;
+    return `<b>Ba thông số p, V, T cùng thay đổi</b> khi kéo pít-tông và núm nhiệt độ, nhưng với một lượng khí xác định thì thương số pV/T luôn bằng hằng số: pV/T = ${k} J/K.`;
+  }
+  /* ---- bảng số liệu ---- */
+  record(label){
+    const s=this.sim;if(this.rows.length>=20)this.rows.shift();
+    this.rows.push({p:s.p,V:s.V,T:s.T,n:s.n,label:label||''});this.renderTable();this.gDirty=true;
+  }
+  tableHead(){return '';}
+  rowCells(r,i){const c=this.cfg;return [i+1,fmt(r.p/1e5,2),fmt(r.V/c.vk,c.vd),fmt(r.T,1),`<span class="ok">${fmt(r.p*r.V/r.T,c.cd)}</span>`];}
+  renderTable(){this.q('tb').innerHTML=this.rows.map((r,i)=>'<tr>'+this.rowCells(r,i).map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="9" style="color:#73839d">Chưa có số liệu – bấm “Ghi số liệu”.</td></tr>';}
+  /* ---- đồ thị ---- */
+  graphSpec(){
+    const s=this.sim,c=this.cfg,vk=c.vk,u=c.vunit,k=this.gkind,nR=s.n*R_GAS,pm=c.pmax/1e5,Vm=c.Vscale/vk,Tm=c.Tmax;
+    const f=k==='pV'?q=>[q.V/vk,q.p/1e5]:k==='VT'?q=>[q.T,q.V/vk]:q=>[q.T,q.p/1e5];
+    let sp,cu=[];
+    if(k==='pV'){for(let i=0;i<=200;i++){const V=c.Vmin+(c.Vmax-c.Vmin)*i/200,p=nR*s.T/V;if(p<=c.pmax)cu.push([V/vk,p/1e5]);}
+      sp={xlab:`V (${u})`,ylab:'p (×10⁵ Pa)',xmin:0,xmax:Vm,xt:Vm/4,ymin:0,ymax:pm,yt:pm/5,legend:[{color:'#00c5df',text:`đường đẳng nhiệt T = ${fmt(s.T,0)} K`}]};}
+    else if(k==='VT'){for(let i=0;i<=120;i++){const T=Tm*i/120,V=nR*T/s.p;if(V<=c.Vscale)cu.push([T,V/vk]);}
+      sp={xlab:'T (K)',ylab:`V (${u})`,xmin:0,xmax:Tm,xt:100,ymin:0,ymax:Vm,yt:Vm/4,legend:[{color:'#00c5df',text:`đường đẳng áp p = ${fmt(s.p/1e5,2)}×10⁵ Pa`}]};}
+    else{for(let i=0;i<=120;i++){const T=Tm*i/120,p=nR*T/s.V;if(p<=c.pmax)cu.push([T,p/1e5]);}
+      sp={xlab:'T (K)',ylab:'p (×10⁵ Pa)',xmin:0,xmax:Tm,xt:100,ymin:0,ymax:pm,yt:pm/5,legend:[{color:'#00c5df',text:`đường đẳng tích V = ${fmt(s.V/vk,0)} ${u}`}]};}
+    sp.curves=[{pts:cu,color:'#00c5df',w:2}];
+    sp.trail=this.trail.map(f);
+    sp.pts=this.rows.map((r,i)=>{const a=f(r);return {x:a[0],y:a[1],color:'#ffd24d',text:String(i+1)};});
+    const a=f(s);sp.cur={x:a[0],y:a[1]};
+    return sp;
+  }
+  drawGraph(){this.graph.draw(this.graphSpec());}
+  /* ---- tương tác bằng chuột / cảm ứng ---- */
+  pos(e){const r=this.cv.getBoundingClientRect();return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*620/r.height};}
+  flash(msg){this.toast={msg,t:performance.now()};}
+  hitTest(p){
+    const h=this.hit;if(!h.knob)return null;
+    const dk=Math.hypot(p.x-h.knob.x,p.y-h.knob.y);
+    let dr=1e9;{const a=h.rod,dx=a.x2-a.x1,dy=a.y2-a.y1,t=clamp(((p.x-a.x1)*dx+(p.y-a.y1)*dy)/(dx*dx+dy*dy||1),0,1);dr=Math.hypot(p.x-(a.x1+t*dx),p.y-(a.y1+t*dy));}
+    const b=h.pis,inP=p.x>=b.x0&&p.x<=b.x1&&p.y>=b.y0&&p.y<=b.y1;
+    if(dk<h.knob.r+8||dr<h.rod.w+5||inP)return 'pis';
+    const t=h.bar;if(p.x>=t.x0-12&&p.x<=t.x1+12&&Math.abs(p.y-t.y)<=20)return 'bar';
+    return null;
+  }
+  hFromY(ty){let lo=0,hi=3;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(this.cam.proj(0,m+1.5,0).y>ty)lo=m;else hi=m;}return (lo+hi)/2;}
+  pdown(e){
+    const p=this.pos(e);this.pts.set(e.pointerId,p);this.cv.setPointerCapture(e.pointerId);
+    if(this.pts.size===2){const [a,b]=[...this.pts.values()];this.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:this.cam.zoom};this.drag=null;return;}
+    const t=this.busy()?null:this.hitTest(p);
+    if(t==='pis'){if(this.sim.isLocked('V')){this.flash('Thể tích V đang được khóa (đẳng tích)');this.drag={t:'rot',x:p.x,y:p.y,yaw:this.cam.yaw,pitch:this.cam.pitch};return;}this.drag={t:'pis',dy:p.y-this.hit.knob.y};}
+    else if(t==='bar'){if(this.sim.isLocked('T')){this.flash('Nhiệt độ T đang được khóa (đẳng nhiệt)');this.drag={t:'rot',x:p.x,y:p.y,yaw:this.cam.yaw,pitch:this.cam.pitch};return;}this.drag={t:'bar'};this.moveBar(p);}
+    else this.drag={t:'rot',x:p.x,y:p.y,yaw:this.cam.yaw,pitch:this.cam.pitch};
+  }
+  moveBar(p){const b=this.hit.bar,c=this.cfg;const T=Math.round(c.Tmin+clamp((p.x-b.x0)/(b.x1-b.x0),0,1)*(c.Tmax-c.Tmin));this.sim.set('T',T);this.changed();}
+  pmove(e){
+    const p=this.pos(e);
+    if(this.pts.has(e.pointerId))this.pts.set(e.pointerId,p);
+    if(this.pinch&&this.pts.size>=2){const [a,b]=[...this.pts.values()];this.cam.zoom=clamp(this.pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/this.pinch.d0,0.7,1.6);return;}
+    const d=this.drag;
+    if(!d){this.hov=this.hitTest(p);this.cv.style.cursor=this.hov==='pis'?'ns-resize':this.hov==='bar'?'ew-resize':'grab';return;}
+    if(d.t==='pis'){const h=this.hFromY(p.y-d.dy);this.sim.set('V',h/3*this.cfg.Vscale);this.changed();}
+    else if(d.t==='bar')this.moveBar(p);
+    else{this.cam.yaw=clamp(d.yaw+(p.x-d.x)*0.008,-1.0,0.9);this.cam.pitch=clamp(d.pitch-(p.y-d.y)*0.005,0.08,0.75);}
+  }
+  pup(e){this.pts.delete(e.pointerId);if(this.pts.size<2)this.pinch=null;if(this.pts.size===0)this.drag=null;}
+  /* ---- vòng lặp ---- */
+  frame(now,dt){
+    const s=this.sim,h=s.V/this.cfg.Vscale*3;
+    this.tick&&this.tick(now);
+    if(!this.paused)this.parts.step(dt,h,s.T,1.1);
+    this.render(now,h);
+    if(this.gDirty){this.drawGraph();this.gDirty=false;}
+  }
+  /* ---- vẽ cảnh 2.5D ---- */
+  render(now,h){
+    const c=this.ctx,cam=this.cam,s=this.sim,cf=this.cfg,R=1.1,HM=3.0;
+    c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,1000,620);
+    /* mặt bàn + bóng */
+    const tb=ring(cam,4.6,-0.72,60),tc=cam.proj(0,-0.72,0);
+    let g=c.createRadialGradient(tc.x,tc.y,20,tc.x,tc.y,420);g.addColorStop(0,'#16253d');g.addColorStop(1,'#0b1424');
+    c.fillStyle=g;c.beginPath();POLY(c,tb,1);c.fill();c.strokeStyle='#22344f';c.lineWidth=1;c.stroke();
+    c.fillStyle='rgba(0,0,0,.35)';c.beginPath();POLY(c,ring(cam,2.0,-0.72,48),1);c.fill();
+    /* bếp nhiệt (nóng: đỏ cam, lạnh: xanh) */
+    const heat=s.T>=300?clamp((s.T-300)/300,0,1):-clamp((300-s.T)/50,0,1),fl=0.85+0.15*Math.sin(now/170);
+    const hc=heat>=0?[255,110+Math.round(60*(1-heat)),50]:[80,170,255],ha=Math.abs(heat)*fl;
+    const hg=drawCyl(c,cam,1.7,-0.72,-0.2,{side:['#141c2b','#3a4963','#141c2b'],top:'#1d283b'});
+    if(ha>0.03){const g2=c.createRadialGradient(tc.x,cam.proj(0,-0.2,0).y,10,tc.x,cam.proj(0,-0.2,0).y,170);g2.addColorStop(0,`rgba(${hc},${.45*ha})`);g2.addColorStop(1,`rgba(${hc},0)`);c.fillStyle=g2;c.fillRect(150,150,700,420);}
+    [1.42,1.56].forEach(rho=>{c.save();c.strokeStyle=ha>0.03?`rgba(${hc},${.35+.65*ha})`:'rgba(120,140,170,.45)';c.lineWidth=3.2*cam.proj(0,-0.2,0).s/92;if(ha>0.05){c.shadowColor=`rgb(${hc})`;c.shadowBlur=14*ha;}
+      c.beginPath();POLY(c,ring(cam,rho,-0.2,72),hg.sg);c.stroke();c.restore();});
+    /* đế bình */
+    drawCyl(c,cam,1.28,-0.2,0.0,{side:['#2a3548','#8fa0ba','#2a3548'],top:'#b4c2d8'});
+    /* thân bình: kính (nửa sau) */
+    const gg=cylGeom(cam,R,0,HM);
+    c.beginPath();POLY(c,gg.top,gg.sg);POLY(c,gg.bot,gg.sg);POLY(c,gg.quad,gg.sg);c.fillStyle='rgba(150,205,255,.07)';c.fill();
+    const zc=cam.proj(0,HM,0).z;
+    c.strokeStyle='rgba(190,225,255,.35)';c.lineWidth=1.6;arcStroke(c,gg.top,zc,false);
+    /* khí trong bình */
+    if(h>0.02){const gh=cylGeom(cam,R-0.02,0,h),col=tempColor(s.T),gr=c.createLinearGradient(gh.xl,0,gh.xr,0);
+      gr.addColorStop(0,`rgba(${col},.30)`);gr.addColorStop(.5,`rgba(${col},.14)`);gr.addColorStop(1,`rgba(${col},.30)`);
+      c.fillStyle=gr;c.beginPath();POLY(c,gh.top,gh.sg);POLY(c,gh.bot,gh.sg);POLY(c,gh.quad,gh.sg);c.fill();}
+    /* phân tử (sắp theo độ sâu) */
+    const col=tempColor(s.T),ps=this.parts.a.map(q=>cam.proj(q.x,q.y,q.z)).sort((a,b)=>b.z-a.z);
+    for(const q of ps){const r=0.065*q.s,gr=c.createRadialGradient(q.x-r*.3,q.y-r*.3,r*.1,q.x,q.y,r);
+      gr.addColorStop(0,'#fff');gr.addColorStop(.35,`rgb(${col})`);gr.addColorStop(1,`rgba(${mix(col,[20,40,80],.55)},.95)`);
+      c.fillStyle=gr;c.beginPath();c.arc(q.x,q.y,r,0,6.2832);c.fill();}
+    /* pít-tông, thanh truyền, núm kéo */
+    const pg=drawCyl(c,cam,R-0.05,h,h+0.22,{side:['#56667f','#d3deef','#5d6e88'],top:'#a9b9d0'});
+    drawCyl(c,cam,R-0.02,h+0.04,h+0.10,{side:['#06090f','#2a3446','#06090f']});
+    c.beginPath();POLY(c,pg.top,pg.sg);c.fillStyle='#a9b9d0';c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();   // vẽ lại mặt trên pít-tông (không bị vòng gioăng che)
+    const rp=cam.proj(0,h+0.22,0),rq=cam.proj(0,h+1.22,0),kn=cam.proj(0,h+1.5,0);
+    line3(c,cam,[0,h+0.22,0],[0,h+1.22,0],0.13,'#7c8ea9');line3(c,cam,[0,h+0.22,0],[0,h+1.22,0],0.06,'#e4ecf8');
+    const lockV=s.isLocked('V'),act=this.drag&&this.drag.t==='pis',hv=this.hov==='pis';
+    const kr=0.30*kn.s;
+    if(!lockV&&(act||hv)){c.save();c.shadowColor='#00c5df';c.shadowBlur=22;c.fillStyle='#00c5df';c.beginPath();c.arc(kn.x,kn.y,kr+2,0,6.2832);c.fill();c.restore();}
+    g=c.createRadialGradient(kn.x-kr*.35,kn.y-kr*.4,kr*.1,kn.x,kn.y,kr);
+    if(lockV){g.addColorStop(0,'#c9d0dc');g.addColorStop(1,'#68758c');}else{g.addColorStop(0,'#7ff3ff');g.addColorStop(1,'#0091ad');}
+    c.fillStyle=g;c.beginPath();c.arc(kn.x,kn.y,kr,0,6.2832);c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#073447';const a=kr*0.42;
+    [[-1],[1]].forEach(([d])=>{c.beginPath();c.moveTo(kn.x,kn.y+d*kr*0.62);c.lineTo(kn.x-a*0.9,kn.y+d*kr*0.15);c.lineTo(kn.x+a*0.9,kn.y+d*kr*0.15);c.closePath();c.fill();});
+    if(lockV){c.fillStyle='#ffd24d';c.font='bold 11px Inter,Segoe UI,Arial,sans-serif';c.textAlign='left';c.fillText('V khóa',kn.x+kr+8,kn.y+4);}
+    this.hit.knob={x:kn.x,y:kn.y,r:kr};this.hit.rod={x1:rp.x,y1:rp.y,x2:rq.x,y2:rq.y,w:0.08*rp.s};
+    {const xs=pg.top.concat(pg.bot);this.hit.pis={x0:Math.min(...xs.map(p=>p.x)),x1:Math.max(...xs.map(p=>p.x)),y0:Math.min(...pg.top.map(p=>p.y)),y1:Math.max(...pg.bot.map(p=>p.y))};}
+    /* vành miệng bình (nửa gần), cạnh kính, vạch sáng */
+    c.strokeStyle='rgba(200,230,255,.75)';c.lineWidth=0.07*cam.proj(0,HM,0).s;arcStroke(c,ring(cam,R+0.03,HM),zc,true);
+    c.strokeStyle='rgba(190,225,255,.55)';c.lineWidth=1.5;
+    [[gg.top[gg.tl],gg.bot[gg.bl]],[gg.top[gg.tr],gg.bot[gg.br]]].forEach(([a,b])=>{c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();});
+    arcStroke(c,gg.bot,cam.proj(0,0,0).z,true);
+    [[-0.55,0.07,.20],[0.62,0.04,.10]].forEach(([u,w,al])=>{const a0=cam.yaw+Math.asin(u),a1=a0+w,P=(a,y)=>cam.proj(R*Math.sin(a),y,-R*Math.cos(a));
+      c.fillStyle=`rgba(255,255,255,${al})`;c.beginPath();[P(a0,0.05),P(a1,0.05),P(a1,HM-0.05),P(a0,HM-0.05)].forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();});
+    /* thang chia thể tích khắc trên bình */
+    const a0=-0.55;
+    if(Math.cos(a0-cam.yaw)>0.05){
+      c.font='10.5px Inter,Segoe UI,Arial,sans-serif';c.textAlign='right';
+      for(let v=cf.tickStep;v<=cf.Vscale/cf.vk+1e-6;v+=cf.tickStep){const lab=Math.abs(v/cf.labelStep-Math.round(v/cf.labelStep))<1e-6,y=v/(cf.Vscale/cf.vk)*HM;
+        const A=cam.proj(R*Math.sin(a0),y,-R*Math.cos(a0)),B=cam.proj(R*Math.sin(a0+(lab?0.20:0.11)),y,-R*Math.cos(a0+(lab?0.20:0.11)));
+        c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=lab?1.6:1;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();
+        if(lab){c.fillStyle='#dbe7f7';c.fillText(String(v),A.x-5,A.y+3.5);}}
+      const T0=cam.proj(R*Math.sin(a0),HM+0.18,-R*Math.cos(a0));c.fillStyle='#8fe8f5';c.font='bold 10.5px Inter,Segoe UI,Arial,sans-serif';c.fillText(cf.vunit,T0.x-5,T0.y);
+    }
+    /* ống dẫn tới áp kế và nhiệt kế */
+    const gx=2.9,gy=1.55,tx=-2.9;
+    line3(c,cam,[R,0.08,0],[gx,0.08,0],0.09,'#6b7c96');line3(c,cam,[gx,0.08,0],[gx,gy-0.8,0],0.09,'#6b7c96');
+    line3(c,cam,[-R,0.08,0],[tx,0.08,0],0.05,'#6b7c96');
+    const ga=cam.proj(gx,gy,0);this.drawGauge(c,ga.x,ga.y,0.82*ga.s,s.p/1e5);
+    const tb0=cam.proj(tx,0.2,0),tb1=cam.proj(tx,3.0,0);this.drawThermo(c,tb0.x,tb0.y,tb1.y,s.T);
+    /* thanh nhiệt độ gắn bếp */
+    const bp=cam.proj(0,-0.72,0);this.drawBar(c,bp.x,582,s);
+    /* nhãn trạng thái + thông báo */
+    const ml={free:'Ba thông số cùng thay đổi',T:'Đẳng nhiệt – T khóa',p:'Đẳng áp – p khóa',V:'Đẳng tích – V khóa'}[s.mode];
+    c.font='bold 12px Inter,Segoe UI,Arial,sans-serif';const tw=c.measureText(ml).width+22;
+    c.fillStyle='rgba(8,40,58,.85)';rrect(c,14,14,tw,28,14);c.fill();c.strokeStyle='#0a6580';c.stroke();c.fillStyle='#8fe8f5';c.textAlign='left';c.fillText(ml,25,32);
+    if(this.toast&&now-this.toast.t<1800){c.font='bold 13px Inter,Segoe UI,Arial,sans-serif';const w=c.measureText(this.toast.msg).width+28;c.fillStyle='rgba(120,70,0,.92)';rrect(c,500-w/2,56,w,30,10);c.fill();c.fillStyle='#ffe9a8';c.textAlign='center';c.fillText(this.toast.msg,500,76);}
+    if(this.extraDraw)this.extraDraw(c,now);
+  }
+  drawGauge(c,x,y,r,p){
+    const cf=this.cfg,gm=cf.gmax,a=v=>0.75*Math.PI+clamp(v/gm,0,1)*1.5*Math.PI;
+    c.fillStyle='#17202f';c.beginPath();c.arc(x,y,r*1.1,0,6.2832);c.fill();c.strokeStyle='#6b7c96';c.lineWidth=r*0.07;c.stroke();
+    const g=c.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#d3dcea');c.fillStyle=g;c.beginPath();c.arc(x,y,r*0.95,0,6.2832);c.fill();
+    c.fillStyle='rgba(255,90,70,.18)';c.beginPath();c.moveTo(x,y);c.arc(x,y,r*0.86,a(gm*0.9),a(gm));c.closePath();c.fill();
+    c.strokeStyle='#223048';c.fillStyle='#223048';c.textAlign='center';c.font=`bold ${Math.round(r*0.19)}px Inter,Segoe UI,Arial,sans-serif`;
+    const nT=Math.round(gm/cf.gstep);
+    for(let i=0;i<=nT*5;i++){const v=i*cf.gstep/5,an=a(v),maj=i%5===0,r1=r*0.86,r2=r*(maj?0.72:0.79);
+      c.lineWidth=maj?r*0.035:r*0.018;c.beginPath();c.moveTo(x+r1*Math.cos(an),y+r1*Math.sin(an));c.lineTo(x+r2*Math.cos(an),y+r2*Math.sin(an));c.stroke();
+      if(maj)c.fillText(String(Math.round(v)),x+r*0.55*Math.cos(an),y+r*0.55*Math.sin(an)+r*0.06);}
+    if(this.target&&this.target.p!=null){const an=a(this.target.p/1e5),rr=r*0.97;c.fillStyle='#ff4f43';c.beginPath();c.moveTo(x+rr*Math.cos(an),y+rr*Math.sin(an));c.lineTo(x+(rr-r*0.2)*Math.cos(an-0.07),y+(rr-r*0.2)*Math.sin(an-0.07));c.lineTo(x+(rr-r*0.2)*Math.cos(an+0.07),y+(rr-r*0.2)*Math.sin(an+0.07));c.closePath();c.fill();}
+    c.fillStyle='#223048';c.font=`bold ${Math.round(r*0.2)}px Inter,Segoe UI,Arial,sans-serif`;c.fillText('p',x,y+r*0.36);c.font=`${Math.round(r*0.145)}px Inter,Segoe UI,Arial,sans-serif`;c.fillText('×10⁵ Pa',x,y+r*0.54);
+    const an=a(p);c.strokeStyle='#e0352f';c.lineWidth=r*0.05;c.lineCap='round';c.beginPath();c.moveTo(x-r*0.16*Math.cos(an),y-r*0.16*Math.sin(an));c.lineTo(x+r*0.8*Math.cos(an),y+r*0.8*Math.sin(an));c.stroke();
+    c.fillStyle='#2b3850';c.beginPath();c.arc(x,y,r*0.07,0,6.2832);c.fill();
+    c.fillStyle='#9fb3cf';c.font='bold 11px Inter,Segoe UI,Arial,sans-serif';c.fillText('ÁP KẾ',x,y-r*1.25);
+  }
+  drawThermo(c,x,yb,yt,T){
+    const cf=this.cfg,w=14,top=yt,bot=yb-12,f=clamp((T-cf.Tmin)/(cf.Tmax-cf.Tmin),0,1);
+    c.fillStyle='rgba(220,235,255,.14)';rrect(c,x-w/2,top,w,bot-top,7);c.fill();c.strokeStyle='rgba(220,235,255,.75)';c.lineWidth=1.5;c.stroke();
+    const col=tempColor(T);c.fillStyle='#e4382e';
+    c.beginPath();c.arc(x,yb-6,12,0,6.2832);c.fill();c.strokeStyle='rgba(255,255,255,.6)';c.stroke();
+    const my=bot-f*(bot-top-10)-4;rrect(c,x-3.5,my,7,bot-my+4,3);c.fill();
+    c.font='10px Inter,Segoe UI,Arial,sans-serif';c.textAlign='left';c.fillStyle='#c9d6ea';c.strokeStyle='rgba(220,235,255,.8)';c.lineWidth=1;
+    for(let t=Math.ceil(cf.Tmin/50)*50;t<=cf.Tmax;t+=50){const ty=bot-(t-cf.Tmin)/(cf.Tmax-cf.Tmin)*(bot-top-10)-4;c.beginPath();c.moveTo(x+w/2,ty);c.lineTo(x+w/2+6,ty);c.stroke();c.fillText(String(t),x+w/2+9,ty+3.5);}
+    c.textAlign='center';c.fillStyle='#9fb3cf';c.font='bold 11px Inter,Segoe UI,Arial,sans-serif';c.fillText('NHIỆT KẾ (K)',x,top-10);
+  }
+  drawBar(c,sx,sy,s){
+    const cf=this.cfg,x0=sx-150,x1=sx+150,lock=s.isLocked('T'),f=(s.T-cf.Tmin)/(cf.Tmax-cf.Tmin),act=this.drag&&this.drag.t==='bar',hv=this.hov==='bar';
+    this.hit.bar={x0,x1,y:sy};
+    c.font='bold 11px Inter,Segoe UI,Arial,sans-serif';c.textAlign='center';c.fillStyle=lock?'#ffd24d':'#9fb3cf';
+    c.fillText(lock?'T KHÓA (đẳng nhiệt)':'BẾP NHIỆT · kéo núm để đổi T',sx,sy+32);
+    const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#3a8fff');g.addColorStop(.45,'#35c6c0');g.addColorStop(1,'#ff6a3d');
+    c.globalAlpha=lock?0.35:1;c.fillStyle=g;rrect(c,x0,sy-4,x1-x0,8,4);c.fill();c.globalAlpha=1;
+    c.fillStyle='#91a2bc';c.font='10px Inter,Segoe UI,Arial,sans-serif';c.textAlign='right';c.fillText('◀ làm lạnh',x0-8,sy+4);c.textAlign='left';c.fillText('nung nóng ▶',x1+8,sy+4);
+    const hx=x0+f*(x1-x0);
+    if(!lock&&(act||hv)){c.save();c.shadowColor='#00c5df';c.shadowBlur=18;c.fillStyle='#00c5df';c.beginPath();c.arc(hx,sy,15,0,6.2832);c.fill();c.restore();}
+    const gr=c.createRadialGradient(hx-4,sy-4,2,hx,sy,13);if(lock){gr.addColorStop(0,'#d3d9e4');gr.addColorStop(1,'#6a778d');}else{gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#7fcfe0');}
+    c.fillStyle=gr;c.beginPath();c.arc(hx,sy,12,0,6.2832);c.fill();c.strokeStyle='#0b1424';c.lineWidth=2;c.stroke();
+    c.fillStyle='#e8f1ff';c.font='bold 12px Inter,Segoe UI,Arial,sans-serif';c.textAlign='center';c.fillText(fmt(s.T,0)+' K',hx,sy-19);
+  }
+}
+
+/* ===================== TAB 1: BA THÔNG SỐ ===================== */
+const cfg1={n:1e5*250e-6/(R_GAS*300),p0:1e5,T0:300,Vmin:20e-6,Vmax:400e-6,Vscale:400e-6,Tmin:250,Tmax:600,pmin:0.1e5,pmax:10e5,
+  vk:1e-6,vunit:'cm³',vd:1,vstep:1,cd:4,gmax:10,gstep:2,tickStep:50,labelStep:100,particles:36};
+$('t1').innerHTML=labHTML('a',{
+  title:'Một lượng khí xác định trong xilanh có pít-tông',
+  stats:stat('a','p','Áp suất p','cyan')+stat('a','V','Thể tích V')+stat('a','T','Nhiệt độ tuyệt đối T')+stat('a','c','Thương số','yellow'),
+  controls:MODES.replace('%P','a')+liveSliders('a',false)+recBtns('a'),
+  gtitle:'Đồ thị biểu diễn trạng thái',
+  gsel:`<div class="seg" id="a_gsel"><button data-g="pV" class="on">p – V</button><button data-g="VT">V – T</button><button data-g="pT">p – T</button></div>`,
+  thead:'<th>TT</th><th>p (×10⁵ Pa)</th><th>V (cm³)</th><th>T (K)</th><th>pV/T (J/K)</th>',
+  guide:`<h3>Nhiệm vụ khám phá</h3><ol>
+<li><b>Ba thông số cùng đổi:</b> kéo pít-tông và núm nhiệt độ, ghi ít nhất 4 trạng thái khác nhau. Nhận xét cột pV/T.</li>
+<li><b>Đẳng nhiệt:</b> kéo pít-tông, ghi 3 số liệu; so sánh tích p·V. Xem đồ thị p – V.</li>
+<li><b>Đẳng áp:</b> kéo pít-tông (hoặc núm nhiệt độ); so sánh thương V/T. Xem đồ thị V – T.</li>
+<li><b>Đẳng tích:</b> đổi T, quan sát p. Từ pV/T = hằng số, rút ra hệ thức giữa p và T. Xem đồ thị p – T.</li></ol>
+<h3>Công thức</h3><span class="formula">pV/T = hằng số &nbsp;⇔&nbsp; p₁V₁/T₁ = p₂V₂/T₂ &nbsp;(11.1)</span>
+<span class="formula">Đẳng nhiệt: pV = hs · Đẳng áp: V/T = hs · Đẳng tích: p/T = hs</span>${ASSUME}`
+});
+const lab1=new Lab('a',cfg1);
+
+/* ===================== TAB 2: CHUYỂN TRẠNG THÁI (Hình 11.1) ===================== */
+const cfg2={n:1e5*100e-6/(R_GAS*300),p0:1e5,T0:300,Vmin:10e-6,Vmax:200e-6,Vscale:200e-6,Tmin:250,Tmax:600,pmin:0.1e5,pmax:10e5,
+  vk:1e-6,vunit:'cm³',vd:1,vstep:1,cd:4,gmax:10,gstep:2,tickStep:10,labelStep:50,particles:36};
+class Lab2 extends Lab{
+  constructor(P,cfg){
+    super(P,cfg);
+    this.pred=null;this.autoRun=null;
+    const defs={'1p':[0.5,3,0.1,1.0,v=>fmt(v,1)+' ×10⁵ Pa'],'1V':[40,150,1,100,v=>fmt(v,0)+' cm³'],'1T':[250,400,1,300,v=>fmt(v,0)+' K'],'2V':[10,150,1,20,v=>fmt(v,0)+' cm³'],'2T':[250,600,1,312,v=>fmt(v,0)+' K']};
+    this.defs=defs;this.sv={};
+    Object.entries(defs).forEach(([k,d])=>{const el=this.q('u_'+k);el.min=d[0];el.max=d[1];el.step=d[2];el.value=d[3];this.sv[k]=d[3];
+      const upd=()=>{this.sv[k]=parseFloat(el.value);this.q('uo_'+k).textContent=d[4](this.sv[k]);};upd();
+      el.oninput=()=>{if(this.autoRun)return;upd();this.pred=null;this.target=null;this.changed();};});
+    this.q('b1').onclick=()=>{if(!this.autoRun)this.setup1();};
+    this.q('b2').onclick=()=>{if(!this.autoRun)this.calcPred();};
+    this.q('auto').onclick=()=>this.startAuto();
+    this.setup1();
+  }
+  busy(){return !!this.autoRun;}
+  onReset(){this.setup1(true);}
+  setup1(silent){
+    const v=this.sv;if(!v)return;
+    const p1=v['1p']*1e5,V1=v['1V']*1e-6,T1=v['1T'],n=p1*V1/(R_GAS*T1);
+    this.cfg.n=n;this.cfg.p0=p1;this.cfg.T0=T1;this.sim.mode='free';this.sim.setState(n,p1,T1);
+    this.trail=[];this.rows=[];this.pred=null;this.target=null;this.autoRun=null;
+    if(!silent){this.record('(1)');}
+    this.renderTable();this.changed();
+  }
+  calcPred(){
+    const v=this.sv,p1=v['1p']*1e5,V1=v['1V']*1e-6,T1=v['1T'],V2=v['2V']*1e-6,T2=v['2T'];
+    const p2=p1*V1*T2/(V2*T1);             // (11.1): p1V1/T1 = p2V2/T2
+    const V1p=p1*V1/p2;                    // trạng thái trung gian (1'): T1, p2 (đẳng nhiệt)
+    let err='';
+    if(p2>this.cfg.pmax)err=`p₂ = ${fmt(p2/1e5,2)}×10⁵ Pa vượt giới hạn áp kế (10×10⁵ Pa). Hãy tăng V₂ hoặc giảm T₂.`;
+    else if(V1p<this.cfg.Vmin)err=`V₁′ = ${fmt(V1p/1e-6,1)} cm³ nhỏ hơn thể tích tối thiểu của bình (10 cm³). Hãy tăng V₂ hoặc giảm T₂.`;
+    this.pred=err?{err}:{p2,V1p,V2,T2,p1,V1,T1};
+    this.target=err?null:{p:p2};
+    this.changed();
+  }
+  startAuto(){
+    if(this.autoRun)return;
+    if(!this.pred||this.pred.err){this.flash('Hãy bấm “② Tính p₂ theo (11.1)” trước');return;}
+    this.setup1();this.calcPred();
+    this.autoRun={phase:0,t0:performance.now()};this.q('auto').disabled=true;
+  }
+  tick(now){
+    const a=this.autoRun;if(!a)return;
+    const pr=this.pred,s=this.sim,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,u=ease(clamp((now-a.t0)/2600,0,1));
+    if(a.phase===0){s.mode='T';s.set('V',pr.V1+(pr.V1p-pr.V1)*u);this.changed();
+      if(u>=1){this.record('(1′)');a.phase=1;a.t0=now;}}
+    else{s.mode='p';s.set('T',pr.T1+(pr.T2-pr.T1)*u);this.changed();
+      if(u>=1){this.record('(2)');this.autoRun=null;this.q('auto').disabled=false;this.changed();}}
+  }
+  count(){return 36;}
+  tableHead(){return '';}
+  rowCells(r){return [r.label||'—',fmt(r.p/1e5,3),fmt(r.V/1e-6,2),fmt(r.T,1),`<span class="ok">${fmt(r.p*r.V/r.T,4)}</span>`];}
+  record(label){
+    const s=this.sim,pr=this.pred,v=this.sv;let lb=label;
+    if(!lb){const T1=v['1T'];
+      if(Math.abs(s.V-v['1V']*1e-6)/s.V<0.005&&Math.abs(s.T-T1)<0.2)lb='(1)';
+      else if(pr&&!pr.err&&Math.abs(s.T-T1)<0.6&&Math.abs(s.p-pr.p2)/pr.p2<0.015)lb='(1′)';
+      else if(pr&&!pr.err&&Math.abs(s.V-pr.V2)/pr.V2<0.015&&Math.abs(s.T-pr.T2)<1.5)lb='(2)';
+      else lb='—';}
+    super.record(lb);
+  }
+  explainText(){
+    if(!this.sv)return '';
+    const v=this.sv,s=this.sim,pr=this.pred,K=x=>fmt(x/1e5,2)+'×10⁵ Pa';
+    const p1=v['1p']*1e5,V1=v['1V']*1e-6,T1=v['1T'],c1=p1*V1/T1;
+    let h=`<b>Trạng thái (1):</b> p₁ = ${K(p1)}, V₁ = ${fmt(V1/1e-6,0)} cm³, T₁ = ${fmt(T1,0)} K → p₁V₁/T₁ = ${fmt(c1,4)} J/K.<br>`;
+    if(!pr)return h+`<b>Mục tiêu (2):</b> V₂ = ${fmt(v['2V'],0)} cm³, T₂ = ${fmt(v['2T'],0)} K. Bấm “② Tính p₂ theo (11.1)” để dự đoán áp suất cuối.`;
+    if(pr.err)return h+`<span style="color:#ffb4a8">${pr.err}</span>`;
+    const ok1=(Math.abs(s.T-T1)<0.6&&Math.abs(s.p-pr.p2)/pr.p2<0.015)||this.rows.some(r=>r.label==='(1′)'),okV=Math.abs(s.V-pr.V2)/pr.V2<0.015,okT=Math.abs(s.T-pr.T2)<1.5;
+    h+=`<b>Dự đoán theo (11.1):</b> p₂ = p₁V₁T₂/(V₂T₁) = ${K(pr.p2)}; trạng thái trung gian (1′): p = p₂, T = T₁, V₁′ = ${fmt(pr.V1p/1e-6,2)} cm³.<br>`;
+    h+=`<b>Tiến trình:</b> ① đẳng nhiệt (T = T₁) tới p = p₂ ${ok1?'✔':'○'} → ② đẳng áp (p = p₂) tới T = T₂ ${okV&&okT?'✔':'○'}.<br>`;
+    if(okV&&okT)h+=`<b>Đã tới trạng thái (2):</b> p đo trên áp kế = ${K(s.p)}, p tính theo (11.1) = ${K(pr.p2)} – độ lệch ${fmt(Math.abs(s.p-pr.p2)/pr.p2*100,2)}%.`;
+    else h+=`Hiện tại: p = ${K(s.p)}, V = ${fmt(s.V/1e-6,1)} cm³, T = ${fmt(s.T,1)} K.`;
+    return h;
+  }
+  graphSpec(){
+    const s=this.sim,c=this.cfg,pr=this.pred,nR=s.n*R_GAS,v=this.sv,pts=[],cu=[],legend=[];
+    const iso=(T,col)=>{const a=[];for(let i=0;i<=200;i++){const V=c.Vmin+(c.Vmax-c.Vmin)*i/200,p=nR*T/V;if(p<=c.pmax)a.push([V/1e-6,p/1e5]);}return {pts:a,color:col,w:1.6,dash:[5,4]};};
+    cu.push(iso(v['1T'],'#4aa8ff'));legend.push({color:'#4aa8ff',text:`đẳng nhiệt T₁ = ${fmt(v['1T'],0)} K`});
+    const hl=[];
+    if(pr&&!pr.err){cu.push(iso(v['2T'],'#ff9a4d'));legend.push({color:'#ff9a4d',text:`đẳng nhiệt T₂ = ${fmt(v['2T'],0)} K`});
+      hl.push({y:pr.p2/1e5,color:'rgba(255,107,94,.8)'});
+      pts.push({x:pr.V1p/1e-6,y:pr.p2/1e5,color:'#ff6b5e',hollow:true,r:6,text:'(1′)'});pts.push({x:pr.V2/1e-6,y:pr.p2/1e5,color:'#ff6b5e',hollow:true,r:6,text:'(2)'});}
+    pts.push({x:v['1V'],y:p1v(v),color:'#4aa8ff',hollow:true,r:6,text:'(1)'});
+    this.rows.forEach(r=>pts.push({x:r.V/1e-6,y:r.p/1e5,color:'#ffd24d',text:r.label&&r.label!=='—'?r.label:''}));
+    return {xlab:'V (cm³)',ylab:'p (×10⁵ Pa)',xmin:0,xmax:200,xt:50,ymin:0,ymax:10,yt:2,curves:cu,hlines:hl,trail:this.trail.map(q=>[q.V/1e-6,q.p/1e5]),pts,cur:{x:s.V/1e-6,y:s.p/1e5},legend};
+  }
+}
+const p1v=v=>v['1p'];
+$('t2').innerHTML=labHTML('b',{
+  title:'Chuyển trạng thái qua trạng thái trung gian',
+  stats:stat('b','p','Áp suất p','cyan')+stat('b','V','Thể tích V')+stat('b','T','Nhiệt độ tuyệt đối T')+stat('b','c','Thương số pV/T','yellow'),
+  controls:`<div class="secttl">Thiết lập bài toán</div>
+${sld('b','u_1p','Trạng thái (1): p₁').replace(/_s_u_1p/g,'_u_1p').replace('_o_u_1p','_uo_1p')}${sld('b','u_1V','V₁').replace(/_s_u_1V/g,'_u_1V').replace('_o_u_1V','_uo_1V')}${sld('b','u_1T','T₁').replace(/_s_u_1T/g,'_u_1T').replace('_o_u_1T','_uo_1T')}
+${sld('b','u_2V','Mục tiêu (2): V₂').replace(/_s_u_2V/g,'_u_2V').replace('_o_u_2V','_uo_2V')}${sld('b','u_2T','T₂').replace(/_s_u_2T/g,'_u_2T').replace('_o_u_2T','_uo_2T')}
+<div class="btnrow"><button class="btn" id="b_b1">① Lập trạng thái (1)</button><button class="btn warn" id="b_b2">② Tính p₂ theo (11.1)</button><button class="btn secondary" id="b_auto">▶ Tự động chạy theo Hình 11.1</button></div>
+<div class="secttl">Tiến hành thí nghiệm</div>${MODES.replace('%P','b')}${liveSliders('b',false)}${recBtns('b')}`,
+  gtitle:'Đồ thị p – V của các quá trình',
+  thead:'<th>Trạng thái</th><th>p (×10⁵ Pa)</th><th>V (cm³)</th><th>T (K)</th><th>pV/T (J/K)</th>',
+  guide:`<h3>Nhiệm vụ khám phá</h3><ol>
+<li>Bấm <b>① Lập trạng thái (1)</b> (mặc định theo ví dụ SGK: 10⁵ Pa; 100 cm³; 300 K).</li>
+<li>Tính trước p₂ bằng công thức (11.1), rồi bấm <b>② Tính p₂</b> để so sánh. Dấu ▼ đỏ trên áp kế chỉ giá trị p₂.</li>
+<li>Chọn <b>Đẳng nhiệt</b>, kéo pít-tông tới khi kim áp kế chạm p₂ → ghi trạng thái (1′).</li>
+<li>Chọn <b>Đẳng áp</b>, kéo núm nhiệt độ tới T₂ → ghi trạng thái (2). So sánh thương pV/T ở ba trạng thái.</li>
+<li>Thử <b>đường đi khác</b> (ví dụ ba thông số cùng đổi) tới cùng V₂, T₂: áp suất cuối có đổi không?</li></ol>
+<h3>Công thức</h3><span class="formula">p₁V₁/T₁ = p₂V₂/T₂ ⇒ p₂ = p₁V₁T₂/(V₂T₁)</span>
+<span class="formula">(1)→(1′): đẳng nhiệt p₁V₁ = p₂V₁′ · (1′)→(2): đẳng áp V₁′/T₁ = V₂/T₂</span>
+<div class="note">Với (1′) = (p₂, V₁′, T₁) như Hình 11.1. Lượng khí n được suy ra từ trạng thái (1) và giữ không đổi trong cả thí nghiệm.</div>${ASSUME}`
+});
+const lab2=new Lab2('b',cfg2);
+
+/* ===================== TAB 3: CLAPEYRON ===================== */
+const cfg3={n:1,p0:1.013e5,T0:273,nRange:[0.5,3],Vmin:5e-3,Vmax:50e-3,Vscale:50e-3,Tmin:200,Tmax:600,pmin:0.1e5,pmax:25e5,
+  vk:1e-3,vunit:'dm³',vd:2,vstep:0.1,cd:3,gmax:25,gstep:5,tickStep:5,labelStep:10,particles:20};
+class Lab3 extends Lab{
+  count(){return Math.round(this.sim.n*20);}
+  tableHead(){return '';}
+  rowCells(r){const c=this.cfg;return [fmt(r.n,1),fmt(r.p/1e5,2),fmt(r.V/c.vk,2),fmt(r.T,0),fmt(r.p*r.V/r.T,2),`<span class="ok">${fmt(r.p*r.V/(r.n*r.T),2)}</span>`];}
+  explainText(){
+    const s=this.sim,k=s.p*s.V/s.T;
+    return `<b>Phương trình Clapeyron:</b> pV = nRT. Với n = ${fmt(s.n,1)} mol thì pV/T = ${fmt(k,2)} J/K; suy ra R = pV/(nT) = ${fmt(k/s.n,2)} J/(mol·K). Thêm khí (tăng n) làm pV/T tăng tỉ lệ thuận với n, còn R luôn bằng ${fmt(R_GAS,2)} J/(mol·K).`;
+  }
+  graphSpec(){
+    const s=this.sim,pts=this.rows.map(r=>({x:r.n,y:r.p*r.V/r.T,color:'#ffd24d'}));
+    return {xlab:'n (mol)',ylab:'pV/T (J/K)',xmin:0,xmax:3.5,xt:0.5,xd:1,ymin:0,ymax:30,yt:5,
+      curves:[{pts:[[0,0],[3.5,3.5*R_GAS]],color:'#00c5df',w:2}],trail:[],pts,cur:{x:s.n,y:s.p*s.V/s.T},legend:[{color:'#00c5df',text:'pV/T = nR (R = 8,31 J/mol·K)'}]};
+  }
+  setSTP(){this.sim.mode='free';this.sim.setState(1,1.013e5,273);this.changed();}
+  extra(){
+    this.q('stp').onclick=()=>this.setSTP();
+  }
+}
+$('t3').innerHTML=labHTML('c',{
+  title:'Khí lí tưởng với lượng chất n thay đổi được (Clapeyron)',
+  stats:stat('c','p','Áp suất p','cyan')+stat('c','V','Thể tích V')+stat('c','T','Nhiệt độ tuyệt đối T')+stat('c','n','Lượng khí n')+stat('c','c','Thương số pV/T','yellow'),
+  controls:`<div class="btnrow"><button class="btn warn" id="c_stp">Điều kiện tiêu chuẩn: 1 mol, 273 K, 1,013·10⁵ Pa</button></div>${MODES.replace('%P','c')}${liveSliders('c',true)}${recBtns('c')}`,
+  gtitle:'Đồ thị pV/T theo n',
+  thead:'<th>n (mol)</th><th>p (×10⁵ Pa)</th><th>V (dm³)</th><th>T (K)</th><th>pV/T (J/K)</th><th>pV/(nT)</th>',
+  guide:`<h3>Nhiệm vụ khám phá</h3><ol>
+<li>Bấm <b>Điều kiện tiêu chuẩn</b>: đọc V của 1 mol khí (≈ 22,4 dm³) và tính R = pV/(nT).</li>
+<li>Đổi lượng khí n (thanh trượt n) rồi kéo pít-tông / núm nhiệt độ; ghi ≥ 5 số liệu với n khác nhau.</li>
+<li>Nhận xét: pV/T thay đổi thế nào theo n? Cột pV/(nT) có giá trị nào không đổi?</li>
+<li>Chọn <b>Đẳng nhiệt, đẳng tích</b> rồi tăng n: áp suất p thay đổi ra sao?</li></ol>
+<h3>Công thức</h3><span class="formula">pV/T = nR &nbsp;⇒&nbsp; pV = nRT &nbsp;(11.2)</span>
+<span class="formula">R = pV/(nT) = 8,31 J/(mol·K)</span>${ASSUME}
+<div class="note">Mô hình lấy R = 8,31 J/(mol·K) theo SGK (suy ra từ 1 mol khí ở điều kiện tiêu chuẩn: V = 22,4·10⁻³ m³, p = 1,013·10⁵ Pa, T = 273 K). Khi tăng n, số phân tử vẽ trong bình tăng tương ứng (n = 0,5…3 mol ↔ 10…60 hạt minh họa).</div>`
+});
+const lab3=new Lab3('c',cfg3);lab3.extra();lab3.reset();lab3.setSTP();
+
+/* ===================== KHỞI TẠO, CHUYỂN TAB, VÒNG LẶP ===================== */
+const labs=[lab1,lab2,lab3];
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x==b);$(x.dataset.t).classList.toggle('hidden',x!=b)});labs.forEach(l=>l.gDirty=true);});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+labs.forEach(l=>l.renderTable());
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  labs.forEach((l,i)=>{if(!$('t'+(i+1)).classList.contains('hidden'))l.frame(now,dt);});
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

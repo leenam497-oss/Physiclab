@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 9: Định luật Boyle</title><style>
+:root{--bg:#080e19;--panel:#111a2b;--panel2:#0d1626;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--blue:#3187ff;--green:#28d49a;--yellow:#f3ca42;--red:#ff5964;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff;box-shadow:0 0 0 1px #00b9d633 inset}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;height:430px;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}.stat strong.cyan{color:var(--cyan)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:17px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:10px}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:white;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn:disabled{opacity:.5;cursor:not-allowed}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:3px;font-size:16px;font-variant-numeric:tabular-nums}
+.right-section{padding:16px 18px;border-bottom:1px solid var(--line)}.right-section:last-child{border-bottom:0}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}.graph{display:block;width:100%;height:210px;background:#0b1424;border:1px solid #26354b;border-radius:11px}.graph-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+.hidden{display:none!important}.graph-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.graph-title h3{margin:0}.mini{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.stage canvas{height:370px}}
+@media(max-width:560px){header{position:relative}.top-actions{width:100%}.top-actions .pill{flex:1}.stage canvas{height:300px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}}
+
+.stage canvas.g{height:auto;aspect-ratio:1000/560}input[type=number]{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:#fff;padding:9px}table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52}.ok{color:var(--green)}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO</small><h1>VẬT LÍ 12 · BÀI 9: ĐỊNH LUẬT BOYLE</h1><p>Quá trình đẳng nhiệt · Thí nghiệm xi lanh – pit-tông · Đường đẳng nhiệt</p></div>
+<div class="top-actions"><button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>Kéo (chuột/ngón tay) núm đỏ hoặc pit-tông trong xi lanh để nén/giãn khí; đọc V trên vạch chia và p trên áp kế; bấm “Ghi số liệu” sau mỗi lần đo (≥3 lần). Ở tab 2, kéo ngang trên đồ thị để di chuyển trạng thái.</div>
+<nav class="tabs"><button class="tab active" data-t="exp">01 · Thí nghiệm khí trong xi lanh</button><button class="tab" data-t="iso">02 · Đường đẳng nhiệt</button><button class="tab" data-t="ex">03 · Bài tập ví dụ</button></nav>
+
+<section id="exp"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Thí nghiệm về quá trình đẳng nhiệt (Hình 9.4)</h2><span class="tag">KÉO PIT-TÔNG</span></div>
+<div class="stage"><canvas id="c1" class="g" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>Thể tích V</span><strong id="sV" class="cyan"></strong></div><div class="stat"><span>Áp suất p</span><strong id="sP"></strong></div><div class="stat"><span>Tích pV</span><strong id="sPV"></strong></div></div>
+<div class="explain"><b>Hiện tượng</b>Nén pit-tông (V giảm) → các phân tử va chạm vào thành và pit-tông thường xuyên hơn → áp suất tăng, kim áp kế quay sang phải. Nhiệt độ khí giữ không đổi, nên tốc độ phân tử không đổi.</div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển &amp; số liệu</h2><span class="tag">BẢNG 9.1</span></div>
+<div class="controls"><div class="control"><label for="vs">Tinh chỉnh thể tích <output id="vo"></output></label><input id="vs" type="range" min="1" max="5" step="0.05"></div>
+<div class="btnrow"><button class="btn" id="rec">＋ Ghi số liệu</button><button class="btn secondary" id="clr">Xóa bảng</button><button class="btn secondary" id="rst">↺ Đặt lại</button></div>
+<table style="margin-top:13px"><thead><tr><th>Lần</th><th>V (cm³)</th><th>p (10⁵ Pa)</th><th>pV</th></tr></thead><tbody id="tb"></tbody></table><div class="note" id="concl">Ghi ít nhất 3 lần đo ở các thể tích khác nhau để rút ra kết luận.</div>
+<div class="graph-title" style="margin-top:14px"><h3>Đồ thị từ số liệu</h3><select id="gm" style="width:auto"><option value="pv">p theo V</option><option value="pi">p theo 1/V</option></select></div>
+<canvas id="g1" class="graph" width="600" height="300" style="height:auto;aspect-ratio:2/1"></canvas>
+<div class="graph-legend"><span><i class="dot" style="background:#f3ca42"></i>điểm đã ghi</span><span><i class="dot" style="background:#00c5df"></i>vết các trạng thái đã đi qua</span><span><i class="dot" style="background:#ff5964"></i>trạng thái hiện tại</span></div>
+<div class="right-section" style="padding:14px 0 0;border:0"><h3>Yêu cầu (SGK)</h3><ul><li>Xác định pV mỗi lần đo.</li><li>Vẽ p theo V: nhánh hypebol.</li><li>Nêu mối quan hệ p – V khi nhiệt độ không đổi.</li></ul>
+<div class="note">Giả thiết: khí lí tưởng, lượng khí và nhiệt độ (300 K) không đổi, không rò rỉ, bỏ qua thể tích ống nối và áp kế (SGK Bảng 9.1 lấy pV≈3,0·10⁵ Pa·cm³, p = 1,0·10⁵ Pa ở 3,0 cm³). Số hạt vi mô chỉ để minh hoạ, không theo tỉ lệ thực.</div></div></div></aside></div></section>
+
+<section id="iso" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Các đường đẳng nhiệt T₁ &lt; T₂</h2><span class="tag">KÉO NGANG ĐỂ ĐỔI V</span></div>
+<div class="stage"><canvas id="g2" class="g" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>V</span><strong id="iV" class="cyan"></strong></div><div class="stat"><span>p₁ (T₁)</span><strong id="iP1"></strong></div><div class="stat"><span>p₂ (T₂)</span><strong id="iP2"></strong></div></div>
+<div class="explain"><b>Nhận xét</b><span id="iEx"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Điều khiển</h2><span class="tag">THAO TÁC</span></div><div class="controls">
+<div class="control"><label for="t2">Nhiệt độ T₂ (T₁ = 300 K cố định) <output id="t2o"></output></label><input id="t2" type="range" min="320" max="600" step="10" value="450"></div>
+<div class="note">Với cùng lượng khí, pV = nRT nên đường ứng với nhiệt độ cao hơn nằm cao hơn. Cùng V: p₂/p₁ = T₂/T₁. Mỗi đường là một nhánh hypebol, tính từ mô hình p = nRT/V.</div>
+<div class="right-section" style="padding:14px 0 0;border:0"><h3>Câu hỏi</h3><p>1. Đồ thị p theo 1/V có dạng gì? (đường thẳng qua gốc – xem tab 1). 2. Hãy tìm ví dụ quá trình đẳng nhiệt trong đời sống.</p></div></div></aside></div></section>
+
+<section id="ex" class="hidden"><div class="grid"><div class="panel"><div class="panelhead"><h2>Bài tập ví dụ: áp dụng pV = hằng số</h2><span class="tag">TÍNH TOÁN</span></div><div class="controls">
+<div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="control"><label>p₁ (10⁵ Pa)</label><input id="e1" type="number" value="1" step="any"></div><div class="control"><label>V₁ (L)</label><input id="e2" type="number" value="10" step="any"></div><div class="control"><label>p₂ (10⁵ Pa)</label><input id="e3" type="number" value="1.25" step="any"></div></div>
+<div class="btnrow"><button class="btn" id="eb">Tính V₂</button></div><div class="explain" style="margin:14px 0 0" id="eo"></div></div></div>
+<aside class="panel"><div class="right-section"><h3>Các bước giải</h3><ul><li>Quá trình đẳng nhiệt, khối lượng khí không đổi.</li><li>Trạng thái 1: p₁, V₁; trạng thái 2: p₂, V₂ = ?</li><li>p₁V₁ = p₂V₂ ⇒ V₂ = p₁V₁/p₂</li></ul></div></aside></div></section>
+</main><footer>PhysicsLab · Bài 9 – Định luật Boyle (Kết nối tri thức)</footer>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+// PHYS-START  (đơn vị: V cm³, p 10⁵ Pa, T K). Boyle–Mariotte: pV = nRT = hằng số khi T, n không đổi
+const Phys={C0:3.0,T0:300,Vmin:1,Vmax:5,p(V,T){return this.C0*(T||this.T0)/this.T0/V},V(p,T){return this.C0*(T||this.T0)/this.T0/p}};
+// PHYS-END
+let V=3,trail=[],rows=[],T2=450;
+const c1=$('c1'),x1=c1.getContext('2d');
+const BX=300,BW=80,Y0=440,PX=50; // thang chia: 50 px / cm³, V=0 tại y=440
+const pbY=()=>Y0-PX*V;
+const P=[...Array(50)].map(()=>{const a=Math.random()*6.28;return{x:BX+8+Math.random()*(BW-16),y:Y0-Math.random()*100,vx:Math.cos(a)*110,vy:Math.sin(a)*110}});
+function setV(v,rec=true){v=Math.round(cl(v,1,5)*100)/100;V=v;$('vs').value=v;
+ if(rec&&(!trail.length||Math.abs(trail[trail.length-1].V-v)>.02)){trail.push({V:v,p:Phys.p(v)});if(trail.length>500)trail.shift()}
+ const p=Phys.p(V);$('sV').textContent=V.toFixed(2)+' cm³';$('sP').textContent=p.toFixed(2)+'·10⁵ Pa';$('sPV').textContent=(p*V).toFixed(2);$('vo').textContent=V.toFixed(2)+' cm³';gr1()}
+function rrect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function lg(c,x0,x1,st){const g=c.createLinearGradient(x0,0,x1,0);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));return g}
+function draw1(){const c=x1,p=Phys.p(V),pb=pbY();c.clearRect(0,0,1000,560);
+ const bg=c.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#13213a');bg.addColorStop(1,'#0a1220');c.fillStyle=bg;c.fillRect(0,0,1000,560);
+ // sàn + chân đế (phối cảnh)
+ c.fillStyle='#0003';c.beginPath();c.ellipse(340,520,230,26,0,0,7);c.fill();
+ c.fillStyle='#2b3547';c.beginPath();c.moveTo(150,500);c.lineTo(530,500);c.lineTo(500,470);c.lineTo(180,470);c.fill();
+ c.fillStyle='#1b2433';c.fillRect(150,500,380,14);c.fillStyle=lg(c,150,530,['#3a475c','#556582','#3a475c']);c.beginPath();c.moveTo(180,470);c.lineTo(500,470);c.lineTo(530,500);c.lineTo(150,500);c.fill();
+ // giá đỡ + kẹp
+ c.fillStyle=lg(c,150,162,['#6c7b94','#e3ebf7','#56647c']);c.fillRect(190,60,12,420);
+ c.fillStyle='#c93a44';rrect(c,190,150,150,16,5);c.fill();rrect(c,296,138,12,40,4);c.fill();c.fillStyle='#e56670';rrect(c,196,152,140,5,3);c.fill();
+ // ống nối
+ c.strokeStyle='#8ea0b8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(340,Y0+22);c.bezierCurveTo(340,520,640,520,690,330);c.stroke();c.strokeStyle='#cfd9e8';c.lineWidth=2;c.stroke();
+ // xi lanh: khí
+ const gg=c.createLinearGradient(0,pb,0,Y0);gg.addColorStop(0,'rgba(0,197,223,.12)');gg.addColorStop(1,'rgba(0,197,223,.30)');c.fillStyle=gg;c.fillRect(BX,pb,BW,Y0-pb);
+ for(const q of P){const s=Math.hypot(q.vx,q.vy);c.fillStyle='#ffd84d';c.beginPath();c.arc(q.x,q.y,3.2,0,7);c.fill()}
+ // mũi xi lanh + thân
+ c.fillStyle='#9fb0c7';c.fillRect(336,Y0,8,22);
+ c.fillStyle=lg(c,BX,BX+BW,['#ffffff30','#ffffff0a','#ffffff1e','#ffffff40']);rrect(c,BX,100,BW,Y0-100,4);c.fill();c.strokeStyle='#cfe6f5aa';c.lineWidth=2;c.stroke();
+ // vạch chia 0,5 cm³
+ c.fillStyle='#e9f3ff';c.font='12px sans-serif';c.textAlign='right';
+ for(let v=0;v<=5;v+=.5){const y=Y0-PX*v,m=Number.isInteger(v);c.strokeStyle='#e9f3ff';c.lineWidth=1;c.beginPath();c.moveTo(BX+BW,y);c.lineTo(BX+BW-(m?22:12),y);c.stroke();if(m)c.fillText(v,BX+BW-26,y+4)}
+ c.textAlign='left';c.fillStyle='#91a2bc';c.fillText('cm³',BX+BW+6,Y0-PX*5-10);
+ // pit-tông, cần, núm
+ c.fillStyle=lg(c,BX,BX+BW,['#1b1f29','#4b5568','#1b1f29']);rrect(c,BX+2,pb-16,BW-4,16,3);c.fill();
+ c.fillStyle=lg(c,BX+36,BX+44,['#8c9bb2','#f0f5fc','#6e7d95']);c.fillRect(BX+36,pb-110,8,95);
+ c.fillStyle=lg(c,BX+10,BX+70,['#a82833','#ff6b74','#a82833']);rrect(c,BX+8,pb-136,64,28,12);c.fill();
+ c.strokeStyle='#0008';c.strokeRect(BX+2,pb-16,BW-4,16);
+ // áp kế
+ const gx=720,gy=270,R=95;c.fillStyle=lg(c,gx-R,gx+R,['#9aa7ba','#f4f8ff','#7b889c']);c.beginPath();c.arc(gx,gy,R+9,0,7);c.fill();c.fillStyle='#10192a';c.beginPath();c.arc(gx,gy,R,0,7);c.fill();c.fillStyle='#fff1';c.beginPath();c.ellipse(gx-15,gy-45,60,30,-.4,0,7);c.fill();
+ const ang=v=>Math.PI*(.8+1.4*v/3);c.textAlign='center';c.font='13px sans-serif';
+ for(let v=0;v<=3.001;v+=.25){const a=ang(v),M=v%.5<.01,r1=R-(M?18:11);c.strokeStyle='#dbe7f7';c.lineWidth=M?2:1;c.beginPath();c.moveTo(gx+Math.cos(a)*(R-4),gy+Math.sin(a)*(R-4));c.lineTo(gx+Math.cos(a)*r1,gy+Math.sin(a)*r1);c.stroke();if(M){c.fillStyle='#dbe7f7';c.fillText(v,gx+Math.cos(a)*(R-33),gy+Math.sin(a)*(R-33)+4)}}
+ c.fillStyle='#8fb4d6';c.fillText('10⁵ Pa',gx,gy+52);c.fillText('p',gx,gy+72);
+ const a=ang(cl(p,0,3));c.strokeStyle='#ff5964';c.lineWidth=3;c.beginPath();c.moveTo(gx-Math.cos(a)*14,gy-Math.sin(a)*14);c.lineTo(gx+Math.cos(a)*(R-14),gy+Math.sin(a)*(R-14));c.stroke();c.fillStyle='#ccd';c.beginPath();c.arc(gx,gy,7,0,7);c.fill();
+ c.fillStyle='#91a2bc';c.textAlign='left';c.fillText('Xi lanh (1)  Pit-tông (2)  Áp kế (3)  Giá đỡ (4)',20,545)}
+function step(dt){const pb=pbY(),yT=pb+3,yB=Y0-3,xL=BX+4,xR=BX+BW-4;
+ for(const q of P){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<xL){q.x=xL;q.vx=Math.abs(q.vx)}if(q.x>xR){q.x=xR;q.vx=-Math.abs(q.vx)}if(q.y<yT){q.y=yT;q.vy=Math.abs(q.vy)}if(q.y>yB){q.y=yB;q.vy=-Math.abs(q.vy)}}}
+let last=performance.now();(function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!$('exp').classList.contains('hidden')){step(dt);draw1()}requestAnimationFrame(loop)})(last);
+// kéo thả pit-tông
+let drag=null;const pt=(e,cv)=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+c1.addEventListener('pointerdown',e=>{const q=pt(e,c1),pb=pbY();if(q.x>BX-10&&q.x<BX+BW+10&&q.y>pb-140&&q.y<pb+4){drag=pbY()-q.y;c1.setPointerCapture(e.pointerId)}});
+c1.addEventListener('pointermove',e=>{const q=pt(e,c1),pb=pbY();if(drag!==null)setV((Y0-(q.y+drag))/PX);else c1.style.cursor=(q.x>BX-10&&q.x<BX+BW+10&&q.y>pb-140&&q.y<pb+4)?'grab':'default'});
+c1.addEventListener('pointerup',()=>drag=null);c1.addEventListener('pointercancel',()=>drag=null);
+$('vs').oninput=e=>setV(+e.target.value);
+// bảng + đồ thị
+function graph(cv,o){const c=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:58,r:16,t:16,b:46},X=x=>m.l+x/o.xm*(W-m.l-m.r),Y=y=>H-m.b-y/o.ym*(H-m.t-m.b);c.clearRect(0,0,W,H);c.font=(W>700?15:12)+'px sans-serif';c.fillStyle='#91a2bc';c.strokeStyle='#22314a';c.lineWidth=1;
+ for(let x=0;x<=o.xm+1e-9;x+=o.dx){c.beginPath();c.moveTo(X(x),Y(0));c.lineTo(X(x),Y(o.ym));c.stroke();c.textAlign='center';c.fillText(+x.toFixed(2),X(x),H-m.b+17)}
+ for(let y=0;y<=o.ym+1e-9;y+=o.dy){c.beginPath();c.moveTo(X(0),Y(y));c.lineTo(X(o.xm),Y(y));c.stroke();c.textAlign='right';c.fillText(+y.toFixed(2),m.l-6,Y(y)+4)}
+ c.strokeStyle='#8fb4d6';c.lineWidth=2;c.beginPath();c.moveTo(X(0),Y(o.ym));c.lineTo(X(0),Y(0));c.lineTo(X(o.xm),Y(0));c.stroke();c.fillStyle='#cfe3f7';c.textAlign='center';c.fillText(o.xl,(m.l+W-m.r)/2,H-8);c.save();c.translate(14,H/2);c.rotate(-Math.PI/2);c.fillText(o.yl,0,0);c.restore();o.draw(c,X,Y);return{X,Y,m}}
+const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+function gr1(){const pv=$('gm').value=='pv',f=pv?(v=>v):(v=>1/v);graph($('g1'),{xm:pv?6:1.2,dx:pv?1:.2,ym:3.5,dy:.5,xl:pv?'V (cm³)':'1/V (cm⁻³)',yl:'p (10⁵ Pa)',draw(c,X,Y){
+ c.strokeStyle='#00c5df88';c.lineWidth=2;c.beginPath();[...trail].sort((a,b)=>a.V-b.V).forEach((q,i)=>i?c.lineTo(X(f(q.V)),Y(q.p)):c.moveTo(X(f(q.V)),Y(q.p)));c.stroke();
+ rows.forEach(q=>dot(c,X(f(q.V)),Y(q.p),5,'#f3ca42'));dot(c,X(f(V)),Y(Phys.p(V)),6,'#ff5964')}})}
+function tab(){$('tb').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.V.toFixed(2)}</td><td>${r.p.toFixed(2)}</td><td>${(r.p*r.V).toFixed(2)}</td></tr>`).join('');
+ if(rows.length>=3){const a=rows.map(r=>r.p*r.V),m=a.reduce((s,x)=>s+x)/a.length,d=Math.max(...a.map(x=>Math.abs(x-m)/m))*100;$('concl').innerHTML=`pV trung bình = <b>${m.toFixed(2)}</b> (·10⁵ Pa·cm³), lệch lớn nhất ${d.toFixed(2)}%. <b class="ok">Kết luận: khi nhiệt độ không đổi, p tỉ lệ nghịch với V (pV = hằng số).</b>`}else $('concl').textContent='Ghi ít nhất 3 lần đo ở các thể tích khác nhau để rút ra kết luận.';gr1()}
+$('rec').onclick=()=>{if(rows.length<10){rows.push({V,p:Phys.p(V)});tab()}};$('clr').onclick=()=>{rows=[];tab()};$('rst').onclick=()=>{rows=[];trail=[];setV(3);tab()};$('gm').onchange=gr1;
+// tab 2: đường đẳng nhiệt
+const g2=$('g2');let dr2=false,pm;
+function gr2(){const p1=Phys.p(V,300),p2=Phys.p(V,T2);$('t2o').textContent=T2+' K';$('iV').textContent=V.toFixed(2)+' cm³';$('iP1').textContent=p1.toFixed(2);$('iP2').textContent=p2.toFixed(2);
+ $('iEx').textContent=`Tại V = ${V.toFixed(2)} cm³: p₁V = ${(p1*V).toFixed(2)}, p₂V = ${(p2*V).toFixed(2)}; p₂/p₁ = ${(p2/p1).toFixed(3)} = T₂/T₁ = ${(T2/300).toFixed(3)}.`;
+ pm=graph(g2,{xm:6,dx:1,ym:6,dy:1,xl:'V (cm³)',yl:'p (10⁵ Pa)',draw(c,X,Y){[[300,'#00c5df','T₁ = 300 K'],[T2,'#ff5964','T₂ = '+T2+' K']].forEach(([T,col,nm])=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();for(let v=.5;v<=6;v+=.05){const y=Phys.p(v,T);if(y>6)continue;c.lineTo(X(v),Y(y))}c.stroke();c.fillStyle=col;c.textAlign='left';c.fillText(nm,X(4.3),Y(Phys.p(4.3,T))-10);const p=Phys.p(V,T);c.setLineDash([6,5]);c.lineWidth=1;c.beginPath();c.moveTo(X(V),Y(0));c.lineTo(X(V),Y(Math.min(p,6)));c.stroke();c.setLineDash([]);if(p<=6)dot(c,X(V),Y(p),7,col)})}})}
+const mv=e=>{const q=pt(e,g2);V=cl(Math.round((q.x-pm.m.l)/(g2.width-pm.m.l-pm.m.r)*600)/100,1,5);gr2()};
+g2.addEventListener('pointerdown',e=>{dr2=true;g2.setPointerCapture(e.pointerId);mv(e)});g2.addEventListener('pointermove',e=>dr2&&mv(e));g2.addEventListener('pointerup',()=>dr2=false);
+$('t2').oninput=e=>{T2=+e.target.value;gr2()};
+// tab 3
+$('eb').onclick=()=>{const a=+$('e1').value,b=+$('e2').value,c=+$('e3').value;if(!(a>0&&b>0&&c>0)){$('eo').textContent='Nhập các giá trị dương.';return}const v2=a*b/c;$('eo').innerHTML=`V₂ = p₁V₁/p₂ = (${a}·${b})/${c} = <b>${+v2.toFixed(4)} L</b>.<br>Kiểm tra: p₁V₁ = ${+(a*b).toFixed(4)}, p₂V₂ = ${+(c*v2).toFixed(4)}. ${c>a?'p tăng ⇒ V giảm':'p giảm ⇒ V tăng'}, phù hợp định luật Boyle.`};$('eb').click();
+// tab chung
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x==b));['exp','iso','ex'].forEach(i=>$(i).classList.toggle('hidden',i!=b.dataset.t));if(b.dataset.t=='iso')gr2()});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+setV(3);tab();
+</script></body></html>
