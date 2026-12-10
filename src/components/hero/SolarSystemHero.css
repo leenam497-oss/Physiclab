@@ -1,0 +1,230 @@
+/* ============================================================
+   Hệ Mặt Trời 2.5D cho Hero – chỉ dùng transform/opacity (chạy trên GPU), không canvas/WebGL.
+   Biến chính:  --s = chiều rộng sân khấu,  --tilt = độ nghiêng mặt phẳng quỹ đạo.
+   Mọi kích thước bên trong tính theo --s nên tự co giãn theo màn hình.
+   ============================================================ */
+.sls-stage {
+    --s: clamp(440px, 50vw, 780px);
+    --tilt: 58deg;
+    position: relative;
+    width: var(--s);
+    height: calc(var(--s) * 0.7);
+    perspective: calc(var(--s) * 2.4);
+    flex: none;
+}
+@media (max-width: 1023px) { .sls-stage { --s: min(94vw, 460px); height: calc(var(--s) * 0.76); } }
+@media (max-width: 767px) { .sls-hide-sm { display: none !important; } }
+
+.sls-plane {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: var(--s);
+    margin-top: calc(var(--s) / -2);
+    transform: rotateX(var(--tilt));
+    transform-style: preserve-3d;
+}
+.sls-orbit,
+.sls-arm,
+.sls-slot,
+.sls-belt { transform-style: preserve-3d; }
+
+/* ---------- Quỹ đạo ---------- */
+.sls-orbit {
+    position: absolute;
+    left: calc((0.5 - var(--r)) * 100%);
+    top: calc((0.5 - var(--r)) * 100%);
+    width: calc(var(--r) * 200%);
+    height: calc(var(--r) * 200%);
+}
+.sls-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Hành tinh ---------- */
+.sls-arm {
+    position: absolute;
+    inset: 0;
+    --a0: calc(var(--ph) * 360deg);
+    transform: rotateZ(var(--a0));
+    animation: sls-orbit var(--dur) linear infinite;
+    animation-delay: calc(var(--dur) * var(--ph) * -1);
+}
+.sls-slot { position: absolute; left: 50%; top: 0; width: 0; height: 0; }
+.sls-bb {
+    position: absolute;
+    width: calc(var(--s) * var(--size));
+    height: calc(var(--s) * var(--size));
+    left: calc(var(--s) * var(--size) * -0.5);
+    top: calc(var(--s) * var(--size) * -0.5);
+    transform: rotateZ(calc(var(--a0) * -1)) rotateX(calc(var(--tilt) * -1));
+    animation: sls-counter var(--dur) linear infinite;
+    animation-delay: calc(var(--dur) * var(--ph) * -1);
+}
+@keyframes sls-orbit { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+@keyframes sls-counter {
+    from { transform: rotateZ(0deg) rotateX(calc(var(--tilt) * -1)); }
+    to { transform: rotateZ(-360deg) rotateX(calc(var(--tilt) * -1)); }
+}
+
+/* Khối cầu: ảnh bề mặt trượt ngang (tự quay) + lớp đổ bóng tạo độ cong */
+.sls-sphere { position: absolute; inset: 0; display: block; border-radius: 50%; overflow: hidden; z-index: 1; }
+.sls-tex {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 400%; /* ảnh bản đồ 2:1 hiển thị đúng tỉ lệ: nửa hành tinh = một nửa bản đồ */
+    height: 100%;
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+}
+.sls-tex.is-ready { opacity: 1; }
+.sls-tex--spin { animation: sls-scroll var(--spin) linear infinite; }
+@keyframes sls-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.sls-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 31% 27%, rgba(255, 255, 255, 0.38) 0, rgba(255, 255, 255, 0) 30%),
+        radial-gradient(circle at 36% 32%, rgba(0, 0, 0, 0) 36%, rgba(3, 7, 32, 0.55) 76%, rgba(3, 7, 32, 0.9) 100%);
+}
+
+/* Vành đai Sao Thổ: nửa sau (đầy đủ) nằm dưới hành tinh, nửa trước (phần dưới) nằm đè lên */
+.sls-saturn-ring {
+    position: absolute;
+    left: -62%;
+    top: 21%;
+    width: 224%;
+    height: 58%;
+    border-radius: 50%;
+    transform: rotate(-17deg);
+    background: radial-gradient(ellipse closest-side, transparent 56%, rgba(120, 95, 60, 0.55) 58%, rgba(228, 205, 155, 0.92) 63%, rgba(176, 148, 104, 0.75) 76%, rgba(240, 222, 178, 0.95) 81%, rgba(200, 175, 128, 0.5) 85%, transparent 87%);
+}
+.sls-saturn-ring--back { z-index: 0; }
+.sls-saturn-ring--front { z-index: 2; clip-path: inset(50% 0 0 0); }
+
+/* ---------- Mặt Trời ---------- */
+.sls-sun-slot { top: 50%; }
+.sls-sun {
+    position: absolute;
+    width: calc(var(--s) * 0.17);
+    height: calc(var(--s) * 0.17);
+    left: calc(var(--s) * -0.085);
+    top: calc(var(--s) * -0.085);
+    transform: rotateX(calc(var(--tilt) * -1));
+}
+.sls-sun-glow {
+    position: absolute;
+    inset: -42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 196, 70, 0.62) 0, rgba(255, 140, 30, 0.28) 38%, rgba(255, 110, 20, 0) 70%);
+    animation: sls-pulse 6s ease-in-out infinite alternate;
+}
+.sls-sun-glow--wide {
+    inset: -150%;
+    background: radial-gradient(circle, rgba(255, 150, 40, 0.2) 0, rgba(255, 120, 30, 0.08) 38%, rgba(255, 110, 20, 0) 68%);
+    animation: none; /* tĩnh: bớt một animation chạy đồng thời */
+}
+@keyframes sls-pulse { from { transform: scale(0.94); opacity: 0.78; } to { transform: scale(1.1); opacity: 1; } }
+.sls-sun-body {
+    background: radial-gradient(circle at 36% 32%, #fffbe3 0, #ffe27e 17%, #ffb62f 44%, #ff8a15 70%, #d8470e 100%);
+    box-shadow: 0 0 calc(var(--s) * 0.05) calc(var(--s) * 0.012) rgba(255, 170, 40, 0.7);
+}
+.sls-sun-surface {
+    position: absolute;
+    inset: -50%;
+    opacity: 0.55;
+    background: conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 240, 160, 0.55) 30deg, rgba(255, 255, 255, 0) 70deg, rgba(190, 50, 0, 0.45) 140deg, rgba(255, 255, 255, 0) 200deg, rgba(255, 230, 140, 0.45) 250deg, rgba(160, 40, 0, 0.35) 310deg, rgba(255, 255, 255, 0) 360deg);
+    animation: sls-orbit 70s linear infinite;
+}
+.sls-shade--sun {
+    background: radial-gradient(circle at 36% 32%, rgba(0, 0, 0, 0) 45%, rgba(120, 30, 0, 0.35) 80%, rgba(90, 20, 0, 0.6) 100%);
+}
+
+/* ---------- Vành đai tiểu hành tinh ---------- */
+.sls-belt { position: absolute; inset: 0; }
+.sls-belt-spin { position: absolute; inset: 0; animation: sls-orbit 260s linear infinite; }
+.sls-rock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--s) * var(--rs));
+    height: calc(var(--s) * var(--rs));
+    margin: calc(var(--s) * var(--rs) * -0.5) 0 0 calc(var(--s) * var(--rs) * -0.5);
+    border-radius: 42% 58% 50% 50%;
+    transform: rotate(var(--a)) translateY(calc(var(--s) * (var(--r) + var(--dr)) * -1));
+    opacity: 0.85;
+}
+
+/* ---------- Nền không gian ---------- */
+.sls-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(to bottom right, #2563eb 0%, #16a34a 50%, #7e22ce 100%); /* màu gốc của Hero: xanh dương – xanh lá – tím */
+}
+.sls-nebula {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle 190px at 100% 0%, rgba(255, 255, 255, 0.16), transparent 100%),
+        radial-gradient(circle 200px at 0% 100%, rgba(134, 239, 172, 0.24), transparent 100%),
+        radial-gradient(ellipse 36% 46% at 33% 36%, rgba(251, 146, 60, 0.12), transparent 100%),
+        radial-gradient(ellipse 42% 50% at 76% 52%, rgba(10, 20, 80, 0.28), transparent 100%);
+}
+.sls-stars { position: absolute; inset: 0; }
+.sls-stars--a {
+    background-image:
+        radial-gradient(1px 1px at 12px 22px, #fff, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78px 90px, rgba(255, 255, 255, 0.9), transparent 100%),
+        radial-gradient(1px 1px at 140px 40px, #cfe6ff, transparent 100%),
+        radial-gradient(1px 1px at 190px 130px, #fff, transparent 100%),
+        radial-gradient(1.5px 1.5px at 40px 160px, #ffe9b0, transparent 100%);
+    background-size: 220px 190px;
+    animation: sls-twinkle 7s ease-in-out infinite alternate;
+}
+.sls-stars--b {
+    background-image:
+        radial-gradient(1px 1px at 60px 50px, #fff, transparent 100%),
+        radial-gradient(2px 2px at 210px 120px, rgba(255, 255, 255, 0.85), transparent 100%),
+        radial-gradient(1px 1px at 120px 210px, #d8e8ff, transparent 100%),
+        radial-gradient(1px 1px at 270px 30px, #fff, transparent 100%);
+    background-size: 310px 260px;
+    animation: sls-twinkle 11s ease-in-out -4s infinite alternate;
+}
+@keyframes sls-twinkle { from { opacity: 0.3; } to { opacity: 1; } }
+
+.sls-galaxy {
+    position: absolute;
+    left: 56%;
+    top: 5%;
+    width: clamp(120px, 15vw, 250px);
+    aspect-ratio: 2.3 / 1;
+    border-radius: 50%;
+    transform: rotate(-24deg);
+    opacity: 0.6;
+    filter: blur(1.2px);
+    background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95) 0, rgba(215, 185, 255, 0.7) 7%, rgba(150, 110, 255, 0.34) 30%, transparent 62%),
+        conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0), rgba(190, 160, 255, 0.5) 40deg, rgba(255, 255, 255, 0) 95deg, rgba(120, 170, 255, 0.45) 200deg, rgba(255, 255, 255, 0) 265deg);
+}
+@media (max-width: 767px) { .sls-galaxy { left: 62%; top: 2%; opacity: 0.55; } }
+
+.sls-horizon {
+    --hw: clamp(360px, 38vw, 700px);
+    position: absolute;
+    left: calc(var(--hw) * -0.28);
+    bottom: calc(var(--hw) * -0.74);
+    width: var(--hw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.55;
+    background:
+        radial-gradient(circle at 72% 14%, rgba(255, 255, 255, 0.18) 0, transparent 22%),
+        radial-gradient(circle at 66% 10%, rgba(120, 200, 255, 0.55) 0, rgba(30, 100, 190, 0.5) 40%, rgba(10, 40, 110, 0.55) 100%);
+    box-shadow: 0 -2px 0 rgba(200, 255, 235, 0.5), 0 -10px 44px 4px rgba(134, 239, 172, 0.35);
+}
+@media (max-width: 767px) { .sls-horizon { --hw: 150vw; left: -45vw; bottom: calc(var(--hw) * -0.82); } }

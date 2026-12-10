@@ -419,6 +419,10 @@ const About = () => {
                     </Reveal>
                 </div>
             </section>
+
+            <p className="bg-white px-4 pb-8 text-center text-xs text-gray-500">
+                Ảnh bề mặt hành tinh ở trang chủ: <a className="underline hover:text-primary-700" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> (CC BY 4.0), dựa trên dữ liệu của NASA.
+            </p>
         </div>
     )
 }

@@ -126,6 +126,10 @@ Mo-phong-hoa-hoc/
 
 Feel free to submit issues and enhancement requests!
 
+## Nguồn hình ảnh
+
+Ảnh bề mặt hành tinh ở Hero (public/textures/planets/*.webp): [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, dựa trên dữ liệu NASA; đã thu nhỏ và chuyển sang WebP.
+
 ## 📄 License
 
 This project is open source and available under the MIT License.

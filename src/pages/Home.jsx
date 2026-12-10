@@ -20,10 +20,11 @@ import {
   Rocket,
   Shield,
   Sparkles,
-  Zap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import SolarSystemHero from '../components/hero/SolarSystemHero';
+import SpaceBackdrop from '../components/hero/SpaceBackdrop';
 import CountUp from '../components/ui/CountUp';
 import Reveal from '../components/ui/Reveal';
 import StarField from '../components/ui/StarField';
@@ -51,71 +52,6 @@ const buildStats = () => {
  * - Quỹ đạo: 3 mặt phẳng nghiêng khác bán kính, xoay chậm quanh trục dọc, electron chạy theo từng vòng.
  * - Nhân: ánh sáng khối (điểm sáng, vùng tối ở mép, viền sáng) + bề mặt xoay chậm.
  */
-const ORBITS = [
-    { inset: '0%', tilt: 0, color: 'rgba(255,255,255,0.55)', dot: '#ffffff', glow: 'rgba(255,255,255,0.65)', dur: 11 },
-    { inset: '9%', tilt: 60, color: 'rgba(187,247,208,0.55)', dot: '#bbf7d0', glow: 'rgba(134,239,172,0.7)', dur: 15 },
-    { inset: '18%', tilt: 120, color: 'rgba(233,213,255,0.55)', dot: '#e9d5ff', glow: 'rgba(192,132,252,0.7)', dur: 19 },
-]
-
-const AtomOrbit = () => (
-    <div aria-hidden className="relative" style={{ width: 'clamp(300px, 27vw, 390px)', aspectRatio: '1', perspective: 1100 }}>
-        {/* Quầng sáng nền */}
-        <div className="absolute inset-[14%] rounded-full bg-primary-300/20 blur-3xl" />
-        <div className="absolute inset-[30%] rounded-full bg-secondary-400/20 blur-3xl" />
-
-        <div className="absolute inset-0" style={{ transformStyle: 'preserve-3d', transform: 'rotateX(16deg) rotateZ(-14deg)' }}>
-            <div className="absolute inset-0 animate-orbit-sway" style={{ transformStyle: 'preserve-3d' }}>
-                {ORBITS.map((o) => (
-                    <div
-                        key={o.tilt}
-                        className="absolute"
-                        style={{ inset: o.inset, transformStyle: 'preserve-3d', transform: `rotateZ(${o.tilt}deg) rotateX(62deg)` }}
-                    >
-                        <div
-                            className="absolute inset-0 rounded-full animate-spin"
-                            style={{
-                                animationDuration: `${o.dur}s`,
-                                border: `1.5px solid ${o.color}`,
-                                boxShadow: '0 0 22px rgba(255,255,255,0.14), inset 0 0 22px rgba(255,255,255,0.08)',
-                            }}
-                        >
-                            <span
-                                className="absolute -top-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full"
-                                style={{ background: o.dot, boxShadow: `0 0 12px 3px ${o.glow}` }}
-                            />
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-
-        {/* Nhân */}
-        <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden"
-            style={{
-                width: 'clamp(130px, 9.7vw, 160px)',
-                aspectRatio: '1',
-                background: 'radial-gradient(circle at 34% 30%, #ffffff 0, #d9fbe3 10%, #4ade80 38%, #16a34a 60%, #1d4ed8 100%)',
-                boxShadow: '0 0 60px 14px rgba(74,222,128,0.30), 0 0 130px 32px rgba(59,130,246,0.18)',
-            }}
-        >
-            {/* Bề mặt xoay chậm */}
-            <div
-                className="absolute -inset-1/2 animate-spin opacity-60"
-                style={{
-                    animationDuration: '70s',
-                    background: 'conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.22) 45deg, rgba(255,255,255,0) 95deg, rgba(29,78,216,0.28) 200deg, rgba(255,255,255,0) 270deg, rgba(255,255,255,0.12) 320deg, rgba(255,255,255,0) 360deg)',
-                }}
-            />
-            {/* Vùng tối ở mép (tạo độ cong khối cầu) */}
-            <div className="absolute inset-0 rounded-full"
-                style={{ background: 'radial-gradient(circle at 34% 30%, transparent 0, transparent 34%, rgba(8,14,25,0.38) 78%, rgba(8,14,25,0.62) 100%)' }} />
-            {/* Điểm phản chiếu */}
-            <div className="absolute rounded-full bg-white/75 blur-[2px]" style={{ left: '22%', top: '16%', width: '22%', height: '13%', transform: 'rotate(-28deg)' }} />
-        </div>
-    </div>
-)
-
 const Home = () => {
     const reduce = useReducedMotion()
     const lite = useLiteMode()
@@ -228,29 +164,10 @@ const Home = () => {
                 ref={heroRef}
                 onPointerMove={onHeroMove}
                 data-lite={lite}
-                className={`relative flex flex-col justify-center bg-gradient-to-br from-blue-600 via-primary-600 to-purple-700 min-h-[clamp(520px,41vw,580px)] pt-[clamp(2.5rem,4vw,4rem)] pb-[clamp(6.5rem,7vw,7.5rem)] px-4 overflow-hidden ${heroInView ? '' : 'hero-paused'}`}
+                className={`relative flex flex-col justify-center bg-gradient-to-br from-blue-600 via-primary-600 to-purple-700 min-h-[clamp(520px,43vw,640px)] pt-[clamp(2.5rem,4vw,4rem)] pb-[clamp(6.5rem,7vw,7.5rem)] px-4 overflow-hidden ${heroInView ? '' : 'hero-paused'}`}
             >
-                {/* Lớp nền: sàn lưới phối cảnh */}
-                <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 overflow-hidden pointer-events-none" style={{ perspective: 520 }}>
-                    <div
-                        className="absolute -inset-x-1/2 bottom-0 h-[220%] origin-bottom animate-grid-flow"
-                        style={{
-                            transform: 'rotateX(64deg)',
-                            backgroundImage:
-                                'linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)',
-                            backgroundSize: '64px 64px',
-                            maskImage: 'linear-gradient(to top, black 5%, transparent 70%)',
-                            WebkitMaskImage: 'linear-gradient(to top, black 5%, transparent 70%)',
-                        }}
-                    />
-                </div>
-
-                {/* Lớp nền: quầng sáng (parallax xa/gần) */}
-                <motion.div aria-hidden style={{ x: farX, y: farY }} className="absolute inset-0 pointer-events-none">
-                    <div className="absolute -top-40 -right-40 w-96 h-96 bg-white opacity-15 rounded-full blur-3xl animate-pulse"></div>
-                    <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-primary-300 opacity-20 rounded-full blur-3xl animate-pulse"></div>
-                    <div className="absolute top-1/3 left-1/3 w-72 h-72 bg-accent-400 opacity-20 rounded-full blur-3xl"></div>
-                </motion.div>
+                {/* Nền không gian: tinh vân, sao, thiên hà, Trái Đất ở góc dưới */}
+                <SpaceBackdrop />
 
                 {/* Hạt sáng và sao băng (tắt ở chế độ giảm hiệu ứng) */}
                 {!lite && (
@@ -259,24 +176,15 @@ const Home = () => {
                     </motion.div>
                 )}
 
-                {/* Nguyên tử 3D (chỉ màn hình rộng) */}
-                <motion.div aria-hidden style={{ x: nearX, y: nearY }} className="hidden min-[1360px]:block absolute right-[3%] top-1/2 -translate-y-1/2 opacity-95 pointer-events-none">
-                    <AtomOrbit />
-                </motion.div>
+                {/* Hệ Mặt Trời 2.5D: bên phải trên màn hình rộng, bên dưới nội dung trên màn hình nhỏ */}
+                <div aria-hidden className="relative z-0 order-last mt-8 flex justify-center pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:mt-0 lg:w-[54%] lg:items-center lg:justify-center">
+                    <motion.div style={{ x: nearX, y: nearY }}>
+                        <SolarSystemHero />
+                    </motion.div>
+                </div>
 
-                {/* Thẻ kính nổi (decor) */}
-                <motion.div aria-hidden style={{ x: nearX, y: nearY }} className="hidden lg:block absolute left-[7%] top-[27%] pointer-events-none">
-                    <div className="animate-drift-a bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-white/60">
-                        <Atom className="w-6 h-6" />
-                    </div>
-                </motion.div>
-                <motion.div aria-hidden style={{ x: nearX, y: nearY }} className="hidden lg:block absolute left-[13%] top-[58%] pointer-events-none">
-                    <div className="animate-drift-b bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-2.5 text-white/55">
-                        <Zap className="w-5 h-5" />
-                    </div>
-                </motion.div>
-
-                <div className="max-w-7xl mx-auto text-center relative z-10">
+                <div className="max-w-7xl w-full mx-auto text-center lg:text-left relative z-10">
+                    <div className="lg:max-w-[50%]">
                     <motion.div
                         initial={reduce ? false : { opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -304,7 +212,7 @@ const Home = () => {
                         initial={reduce ? false : { opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="text-[clamp(1rem,0.9rem+0.35vw,1.15rem)] text-blue-50 mb-[clamp(1.25rem,2vw,1.75rem)] max-w-[38rem] mx-auto leading-relaxed"
+                        className="text-[clamp(1rem,0.9rem+0.35vw,1.15rem)] text-blue-50 mb-[clamp(1.25rem,2vw,1.75rem)] max-w-[38rem] mx-auto lg:mx-0 leading-relaxed"
                     >
                         Trải nghiệm các hiện tượng vật lý kỳ thú trong môi trường mô phỏng 3D chân thực.
                         Học Vật lý qua khám phá một cách hiệu quả nhất!
@@ -314,7 +222,7 @@ const Home = () => {
                         initial={reduce ? false : { opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center"
+                        className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start items-center"
                     >
                         <Link
                             to="/explore"
@@ -330,6 +238,7 @@ const Home = () => {
                             Tìm Hiểu Thêm
                         </Link>
                     </motion.div>
+                    </div>
                 </div>
             </section>
 
