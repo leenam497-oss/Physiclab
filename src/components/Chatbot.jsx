@@ -14,7 +14,8 @@ import {
   X,
 } from 'lucide-react';
 
-import openRouterService from '../services/openrouter';
+import { getChatContext, trimHistory, useChatContextValue } from '../services/chatContext';
+import chatService from '../services/chatService';
 
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -23,6 +24,7 @@ const Chatbot = () => {
     const [inputMessage, setInputMessage] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
+    const chatContext = useChatContextValue();
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -41,7 +43,7 @@ const Chatbot = () => {
             setTimeout(() => {
                 const welcomeMessage = {
                     id: Date.now(),
-                    text: "Xin chào! Tôi là trợ lý AI của PhysicsLab. Tôi có thể giúp bạn tìm hiểu về các mô phỏng vật lý, giải thích các hiện tượng vũ trụ, hoặc trả lời câu hỏi về vật lý. Bạn cần hỗ trợ gì?",
+                    text: "Xin chào! Tôi là trợ lý AI của PhysicsLab. Tôi có thể giải thích kiến thức Vật lí liên quan đến bài thí nghiệm bạn đang mở và giúp bạn tìm bài trong thư viện. Bạn cần hỗ trợ gì?",
                     sender: 'bot',
                     timestamp: new Date(),
                     isWelcome: true
@@ -56,7 +58,7 @@ const Chatbot = () => {
     };
 
     const handleSendMessage = async () => {
-        if (!inputMessage.trim()) return;
+        if (!inputMessage.trim() || isTyping) return;
 
         const userMessage = {
             id: Date.now(),
@@ -71,16 +73,12 @@ const Chatbot = () => {
         setIsTyping(true);
 
         try {
-            // Get conversation history for context, excluding welcome messages
-            const conversationHistory = messages
-                .filter(msg => !msg.isWelcome) // Exclude welcome messages
-                .slice(-10); // Last 10 messages for context
-            conversationHistory.push(userMessage);
+            // Lịch sử gần nhất (≈6 lượt), bỏ tin chào/tin lỗi; chỉ 1 request cho mỗi câu hỏi
+            const conversationHistory = trimHistory([...messages, userMessage]);
 
-            // Call OpenRouter API
-            const botResponse = await openRouterService.sendMessage(
+            const botResponse = await chatService.sendMessage(
                 conversationHistory,
-                openRouterService.getSystemPrompt()
+                chatService.getSystemPrompt(getChatContext(), currentInput)
             );
 
             const botMessage = {
@@ -95,10 +93,10 @@ const Chatbot = () => {
             console.error('Chatbot error:', error);
 
             // Fallback to local response if API fails
-            const fallbackResponse = generateBotResponse(currentInput);
+            const fallbackResponse = generateBotResponse(currentInput, error);
             const errorMessage = {
                 id: Date.now() + 1,
-                text: "⚠️ Có lỗi kết nối với AI. Đang sử dụng chế độ offline.\n\n" + fallbackResponse,
+                text: "⚠️ " + fallbackResponse,
                 sender: 'bot',
                 timestamp: new Date(),
                 isError: true
@@ -124,42 +122,17 @@ const Chatbot = () => {
         });
     };
 
-    const generateBotResponse = (userInput) => {
-        const input = userInput.toLowerCase();
+    // Phản hồi khi API lỗi: nói rõ nguyên nhân, không bịa nội dung về PhysicsLab
+    const generateBotResponse = (userInput, error) => {
+        let reason = "Không kết nối được với trợ lý AI lúc này.";
+        if (error?.status === 429) reason = "Trợ lý AI (gói miễn phí) đang bị giới hạn lượt dùng. Bạn vui lòng đợi một lúc rồi thử lại.";
+        else if (error?.code === "TIMEOUT") reason = "Trợ lý AI phản hồi quá lâu. Bạn thử gửi lại câu hỏi nhé.";
+        else if (/API key not configured/i.test(error?.message || "")) reason = "Trợ lý AI chưa được cấu hình khóa truy cập.";
 
-        if (input.includes('lỗ đen') || input.includes('black hole')) {
-            return "Lỗ đen là những vùng trong không gian có lực hấp dẫn cực mạnh, thậm chí ánh sáng cũng không thể thoát ra. Trong PhysicsLab, bạn có thể khám phá mô phỏng 'Môi Trường Xung Quanh Lỗ Đen Không Quay' để hiểu rõ hơn về cấu trúc và tác động của chúng lên không-thời gian xung quanh.";
-        }
-
-        if (input.includes('mặt trời') || input.includes('sun')) {
-            return "Mặt Trời là ngôi sao gần Trái Đất nhất, có cấu trúc phức tạp với nhiều lớp khác nhau từ lõi đến vành nhật hoa. Bạn có thể khám phá mô phỏng 'Cấu Trúc Mặt Trời' để tìm hiểu về các lớp như lõi, vùng bức xạ, vùng đối lưu và khí quyển Mặt Trời.";
-        }
-
-        if (input.includes('agn') || input.includes('galactic') || input.includes('hạt nhân galactic')) {
-            return "AGN (Active Galactic Nucleus) là hạt nhân galactic hoạt động - những vùng trung tâm của thiên hà có hoạt động năng lượng cực cao. Chúng thường chứa lỗ đen siêu khối lượng và phát ra năng lượng khổng lồ. Hãy xem mô phỏng 'Cấu Trúc Hạt Nhân Galactic Hoạt Động' để hiểu rõ hơn.";
-        }
-
-        if (input.includes('vật lý') || input.includes('physics')) {
-            return "Vật lý là khoa học nghiên cứu về vật chất, năng lượng và sự tương tác giữa chúng. PhysicsLab cung cấp các mô phỏng 3D giúp bạn hiểu trực quan các khái niệm từ cơ học cổ điển đến thiên văn học hiện đại.";
-        }
-
-        if (input.includes('mô phỏng') || input.includes('simulation')) {
-            return "PhysicsLab hiện có 3 mô phỏng chính: Cấu trúc Mặt Trời, Hạt nhân Galactic hoạt động (AGN), và Môi trường xung quanh Lỗ đen. Mỗi mô phỏng đều tương tác 3D, cho phép bạn xoay, phóng to và khám phá từ nhiều góc độ khác nhau.";
-        }
-
-        if (input.includes('cách sử dụng') || input.includes('hướng dẫn')) {
-            return "Để sử dụng PhysicsLab: 1) Vào trang 'Mô Phỏng' từ menu, 2) Chọn một mô phỏng từ danh sách bên trái, 3) Sử dụng chuột để xoay, phóng to/nhỏ mô hình 3D, 4) Đọc thông tin mô tả để hiểu rõ hơn về hiện tượng.";
-        }
-
-        // Default responses
-        const defaultResponses = [
-            "Đó là một câu hỏi thú vị về vật lý! Bạn có thể khám phá các mô phỏng 3D của chúng tôi để tìm hiểu thêm.",
-            "Tôi khuyến khích bạn thử các mô phỏng tương tác để hiểu rõ hơn về chủ đề này.",
-            "PhysicsLab có nhiều tài nguyên để giúp bạn khám phá thế giới vật lý. Hãy thử trang 'Khám Phá' hoặc 'Mô Phỏng'!",
-            "Bạn có thể đặt câu hỏi cụ thể hơn về lỗ đen, mặt trời, hoặc các hiện tượng vật lý khác không?"
-        ];
-
-        return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        const help = /mô phỏng|thí nghiệm|bài/i.test(userInput)
+            ? "Trong lúc chờ, bạn có thể vào trang 'Khám Phá' để chọn bài thí nghiệm hoặc 'Khám Phá 3D' để xem các mô hình 3D."
+            : "Trong lúc chờ, bạn có thể vào trang 'Khám Phá' để thực hành các thí nghiệm.";
+        return reason + "\n\n" + help;
     };
 
     return (
@@ -168,7 +141,8 @@ const Chatbot = () => {
             {!isOpen && (
                 <button
                     onClick={toggleChat}
-                    className="fixed bottom-6 right-6 bg-gradient-to-r from-primary-600 to-blue-600 text-white p-4 rounded-full shadow-2xl hover:shadow-primary-600/30 transition-all duration-300 transform hover:scale-110 z-50 group"
+                    aria-label="Mở trợ lý AI PhysicsLab"
+                    className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 bg-brand text-white p-3.5 sm:p-4 rounded-full shadow-2xl hover:shadow-primary-600/30 transition-all duration-300 transform hover:scale-110 z-50 group"
                 >
                     <MessageCircle className="w-6 h-6" />
                     <div className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
@@ -178,10 +152,10 @@ const Chatbot = () => {
 
             {/* Chat Window */}
             {isOpen && (
-                <div className={`fixed bottom-6 right-6 w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 transition-all duration-300 ${isMinimized ? 'h-16' : 'h-[500px]'
+                <div className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] sm:w-96 max-h-[calc(100dvh-2rem)] bg-white rounded-2xl shadow-depth-lg border border-slate-200 z-50 transition-all duration-300 ${isMinimized ? 'h-16' : 'h-[500px]'
                     }`}>
                     {/* Chat Header */}
-                    <div className="bg-gradient-to-r from-primary-600 to-blue-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
+                    <div className="bg-brand text-white p-4 rounded-t-2xl flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
                                 <Bot className="w-5 h-5" />
@@ -236,7 +210,7 @@ const Chatbot = () => {
                                                 {message.isError && (
                                                     <div className="flex items-center gap-2 mb-2">
                                                         <AlertCircle className="w-4 h-4 text-red-600" />
-                                                        <span className="text-xs font-medium text-red-600">Chế độ offline</span>
+                                                        <span className="text-xs font-medium text-red-600">Không kết nối được AI</span>
                                                     </div>
                                                 )}
                                                 <p className="text-sm leading-relaxed whitespace-pre-line">{message.text}</p>
@@ -271,12 +245,17 @@ const Chatbot = () => {
 
                             {/* Input */}
                             <div className="p-4 border-t border-gray-200">
+                                {chatContext && (
+                                    <p className="mb-2 text-xs text-primary-700 bg-primary-50 rounded-lg px-2.5 py-1.5 truncate" title={chatContext.label}>
+                                        Đang xem: <strong>{chatContext.label}</strong>
+                                    </p>
+                                )}
                                 <div className="flex gap-2">
                                     <textarea
                                         value={inputMessage}
                                         onChange={(e) => setInputMessage(e.target.value)}
                                         onKeyPress={handleKeyPress}
-                                        placeholder="Hỏi về vật lý, vũ trụ, hoặc mô phỏng..."
+                                        placeholder={chatContext ? "Hỏi về bài đang mở…" : "Hỏi về Vật lí hoặc các bài thí nghiệm…"}
                                         className="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
                                         rows="1"
                                         style={{ minHeight: '40px', maxHeight: '100px' }}

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 13: Tổng hợp và phân tích lực. Cân bằng lực</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}.tag.ext{color:#ffd36b;background:#3a2d0b;border-color:#6b5316}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none}
+.viewrow{display:flex;gap:7px;align-items:center;margin-top:9px;flex-wrap:wrap;color:var(--muted);font-size:12px}.viewrow .btn{padding:5px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stats.c4{grid-template-columns:repeat(4,1fr)}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.gold{color:#ffd34d}.red{color:#ff7a7a}.grn{color:var(--green)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:15px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select,input[type=number]{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:10px}
+.btnrow,.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.on{background:linear-gradient(100deg,#00aeca,#087eae);border-color:#2bd4ef;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.sub{color:var(--muted);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;margin:4px 0 7px;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9d6e8;margin:6px 0;cursor:pointer}.chk input{accent-color:var(--cyan);width:16px;height:16px}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.right-section{padding:16px 18px;border-bottom:1px solid var(--line)}.right-section:last-child{border-bottom:0}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}.note.ok{border-color:#1b6a50;background:#0c2b25;color:#a6ecd2}.note.no{border-color:#6a2b2b;background:#2b1111;color:#ffc2c2}
+.formula{font-family:Cambria,'Times New Roman',serif;font-size:15px;color:#f2f7ff;background:#0d1728;border:1px solid #26354b;border-radius:9px;padding:7px 11px;margin:6px 0}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats,.stats.c4{grid-template-columns:1fr 1fr}.panelhead h2{font-size:15px}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO · ĐỒ HỌA 2.5D</small><h1>VẬT LÍ 10 · BÀI 13: TỔNG HỢP VÀ PHÂN TÍCH LỰC. CÂN BẰNG LỰC</h1><p>Kết nối tri thức với cuộc sống · Chương III – Động lực học</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>
+• <b style="display:inline;color:#ffd34d">Kéo thả mũi tên lực</b> (chấm tròn ở đầu mũi tên) để thay đổi độ lớn và hướng của lực. • <b style="display:inline;color:#ffd34d">Kéo vào vùng trống</b> của khung mô phỏng để xoay góc nhìn 2.5D; nút 🔍 để phóng to/thu nhỏ. • Các thanh trượt chỉ là công cụ phụ để đặt giá trị chính xác. • Hỗ trợ chuột và màn hình cảm ứng.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Hai lực cùng phương</button><button class="tab" data-t="t2">02 · Hai lực đồng quy – hình bình hành</button><button class="tab" data-t="t3">03 · Lực cân bằng &amp; không cân bằng</button><button class="tab" data-t="t4">04 · Phân tích lực</button><button class="tab" data-t="t5">05 · Mặt phẳng nghiêng</button></nav>
+
+<!-- ============ TAB 1 ============ -->
+<section id="t1"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Tổng hợp hai lực cùng phương</h2><span class="tag">SGK · HÌNH 13.2, 13.4, 13.6</span></div>
+<div class="stage"><canvas id="c1" width="1000" height="560"></canvas>
+<div class="viewrow">Kéo chấm tròn ở đầu mũi tên <b class="cyan">F₁</b>, <b style="color:#ff9a6b">F₂</b> để đổi lực · <button class="btn secondary" data-z="1.12" data-s="1">🔍−</button><button class="btn secondary" data-z="0.89" data-s="1">🔍+</button><button class="btn secondary" data-r="1">Đặt lại góc nhìn</button></div></div>
+<div class="stats"><div class="stat"><span>Lực F₁</span><strong class="cyan" id="v1a">—</strong></div><div class="stat"><span>Lực F₂</span><strong style="color:#ff9a6b" id="v1b">—</strong></div><div class="stat"><span>Hợp lực F</span><strong class="gold" id="v1c">—</strong></div></div>
+<div class="explain"><b id="ex1h">Quy tắc tổng hợp</b><span id="ex1">—</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="sub">Tình huống trong SGK</div>
+<div class="seg"><button class="btn secondary" data-p1="a">13.2a · cùng chiều</button><button class="btn secondary" data-p1="b">13.2b · ngược chiều</button><button class="btn secondary" data-p1="c">13.4 · cân bằng</button><button class="btn secondary" data-p1="d">13.6 · ô tô</button></div>
+<div class="control"><label for="s1f1">Lực F₁ (dấu + : sang phải) <output id="o1f1">—</output></label><input id="s1f1" type="range"></div>
+<div class="control"><label for="s1f2">Lực F₂ (dấu + : sang phải) <output id="o1f2">—</output></label><input id="s1f2" type="range"></div>
+<div class="btnrow"><button class="btn" id="b1run">▶ Thả vật</button><button class="btn secondary" id="b1reset">⟲ Đặt lại vị trí</button></div>
+<div class="readouts"><div class="readout"><small>Chiều của hợp lực</small><strong id="r1dir">—</strong></div><div class="readout"><small>Chuyển động của vật</small><strong id="r1mov" style="font-size:13px">—</strong></div></div>
+<div class="note"><b>Giả thiết:</b> vật được lí tưởng hoá, bỏ qua ma sát và lực cản (như Hình 13.2); chỉ xét các lực nằm ngang F₁, F₂. Vật chỉ được “thả” khi bạn bấm ▶.</div>
+</div>
+<div class="right-section"><h3>Nhiệm vụ khám phá (SGK trang 57)</h3><ul><li>Đặt F₁ và F₂ cùng chiều, rồi ngược chiều: hợp lực F tính thế nào?</li><li>Cho F₁ = F₂ ngược chiều: hợp lực bằng bao nhiêu? Bấm ▶ xem vật chuyển động ra sao.</li></ul><div class="formula">Cùng chiều: F = F₁ + F₂ &nbsp;|&nbsp; Ngược chiều: F = |F₁ − F₂|</div></div>
+</aside></div></section>
+
+<!-- ============ TAB 2 ============ -->
+<section id="t2" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Tổng hợp hai lực đồng quy – quy tắc hình bình hành</h2><span class="tag">SGK · HÌNH 13.3 + CÂU HỎI TR.57</span></div>
+<div class="stage"><canvas id="c2" width="1000" height="560"></canvas>
+<div class="viewrow">Kéo đầu mút <b class="cyan">F₁</b>, <b style="color:#ff9a6b">F₂</b> trên mặt phẳng · <button class="btn secondary" data-z="1.12" data-s="2">🔍−</button><button class="btn secondary" data-z="0.89" data-s="2">🔍+</button><button class="btn secondary" data-r="2">Đặt lại góc nhìn</button></div></div>
+<div class="stats c4"><div class="stat"><span>F₁</span><strong class="cyan" id="v2a">—</strong></div><div class="stat"><span>F₂</span><strong style="color:#ff9a6b" id="v2b">—</strong></div><div class="stat"><span>Góc α giữa F₁, F₂</span><strong id="v2c">—</strong></div><div class="stat"><span>Hợp lực F</span><strong class="gold" id="v2d">—</strong></div></div>
+<div class="explain"><b>Quy tắc hình bình hành</b><span id="ex2">—</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="sub">Bài toán trong SGK</div>
+<div class="seg"><button class="btn secondary" data-p2="free">Tự do (N)</button><button class="btn secondary" data-p2="q1">Câu 1: 6 N, 8 N, F = 10 N</button><button class="btn secondary" data-p2="q2">Câu 2: tàu kéo</button></div>
+<div class="control"><label for="s2f1">Độ lớn F₁ <output id="o2f1">—</output></label><input id="s2f1" type="range"></div>
+<div class="control"><label for="s2f2">Độ lớn F₂ <output id="o2f2">—</output></label><input id="s2f2" type="range"></div>
+<div class="control"><label for="s2a">Góc α giữa F₁ và F₂ <output id="o2a">—</output></label><input id="s2a" type="range" min="0" max="180" step="1"></div>
+<div class="sub">Góc nhanh</div>
+<div class="seg" id="q2angles"><button class="btn secondary" data-a="0">0°</button><button class="btn secondary" data-a="30">30°</button><button class="btn secondary" data-a="60">60°</button><button class="btn secondary" data-a="90">90°</button><button class="btn secondary" data-a="120">120°</button><button class="btn secondary" data-a="180">180°</button></div>
+<div id="tgtBox" class="note hidden"></div>
+<div class="btnrow" style="margin-top:10px"><button class="btn secondary hidden" id="b2ans">Xem đáp án góc α</button></div>
+<div class="readouts"><div class="readout"><small>F đo trên đường chéo</small><strong id="r2a">—</strong></div><div class="readout"><small>F theo công thức</small><strong id="r2b">—</strong></div><div class="readout"><small>Góc giữa F và F₁</small><strong id="r2c">—</strong></div><div class="readout"><small>Góc giữa F và F₂</small><strong id="r2d">—</strong></div></div>
+<div class="note"><b>Giả thiết:</b> hai lực đồng quy tại O trên một mặt phẳng; tỉ lệ vẽ: 1 đoạn dài = 1 N (hoặc 1 000 N ở bài tàu kéo). Hợp lực là đường chéo hình bình hành, tính bằng phép cộng vectơ.</div>
+</div>
+<div class="right-section"><h3>Các bước (SGK)</h3><ul><li>Vẽ hai vectơ F₁, F₂ đồng quy tại O.</li><li>Vẽ hình bình hành có hai cạnh liền kề là F₁, F₂ (nét đứt).</li><li>Đường chéo xuất phát từ O chính là hợp lực F.</li></ul><div class="formula">F = F₁ + F₂ (vectơ) &nbsp;⇒&nbsp; F² = F₁² + F₂² + 2F₁F₂cosα</div></div>
+</aside></div></section>
+
+<!-- ============ TAB 3 ============ -->
+<section id="t3" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Các lực cân bằng và không cân bằng</h2><span class="tag">SGK · HÌNH 13.5, 13.7</span></div>
+<div class="stage"><canvas id="c3" width="1000" height="560"></canvas>
+<div class="viewrow">Kéo <b class="gold">vật</b> để đặt vào vị trí bất kì · kéo đầu mũi tên <b style="color:#ff9a6b">lực đẩy của tay</b> để đẩy vật · <button class="btn secondary" data-z="1.12" data-s="3">🔍−</button><button class="btn secondary" data-z="0.89" data-s="3">🔍+</button><button class="btn secondary" data-r="3">Đặt lại góc nhìn</button></div></div>
+<div class="stats"><div class="stat"><span>Hợp lực</span><strong class="gold" id="v3a">—</strong></div><div class="stat"><span>Trạng thái lực</span><strong id="v3b">—</strong></div><div class="stat"><span>Vận tốc</span><strong id="v3c" style="font-size:14px">—</strong></div></div>
+<div class="explain"><b>Nhận xét</b><span id="ex3">—</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="sub">Tình huống trong SGK</div>
+<div class="seg"><button class="btn secondary" data-p3="s">13.5 · quyển sách</button><button class="btn secondary" data-p3="a">13.7a · bút chì yên</button><button class="btn secondary" data-p3="b">13.7b · đẩy bút chì</button><button class="btn secondary" data-p3="c">13.7c · bóng gần mép</button><button class="btn secondary" data-p3="d">13.7d · bóng rơi</button></div>
+<div class="sub">Vật đặt trên bàn</div>
+<div class="seg"><button class="btn secondary" data-o3="book">Quyển sách</button><button class="btn secondary" data-o3="pencil">Bút chì</button><button class="btn secondary" data-o3="ball">Quả bóng</button></div>
+<div class="btnrow"><button class="btn" id="b3run">⏸ Tạm dừng</button><button class="btn secondary" id="b3reset">⟲ Đặt lại</button><button class="btn secondary" id="b3zero">Bỏ lực tay</button></div>
+<div class="sub">Các lực đang tác dụng lên vật</div>
+<ul id="f3list" style="padding-left:18px;margin:4px 0;font-size:13px;color:#c9d6e8"></ul>
+<div id="n3" class="note">—</div>
+<div class="note"><b>Giả thiết:</b> bàn nhẵn (bỏ qua ma sát); vật được coi là chất điểm đặt ở tâm; vật mất điểm tựa khi tâm vật vượt qua mép bàn; chạm sàn thì dừng lại. Lực đẩy của tay chỉ tác dụng khi tay còn tiếp xúc vật.</div>
+</div>
+<div class="right-section"><h3>Câu hỏi của SGK</h3><ul><li>Những lực nào tác dụng lên quyển sách? Chúng có cân bằng không?</li><li>Tình huống nào có hợp lực khác 0? Vận tốc thay đổi thế nào?</li></ul><div class="formula">Cân bằng: F = F₁ + F₂ + F₃ + … = 0</div></div>
+</aside></div></section>
+
+<!-- ============ TAB 4 ============ -->
+<section id="t4" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Phân tích một lực thành hai lực thành phần vuông góc</h2><span class="tag">SGK · HÌNH 13.8</span></div>
+<div class="stage"><canvas id="c4" width="1000" height="560"></canvas>
+<div class="viewrow">Kéo đầu mút <b class="red">F</b> để đổi lực · kéo đầu trục <b class="cyan">Ox</b> để chọn hệ trục khác · <button class="btn secondary" data-z="1.12" data-s="4">🔍−</button><button class="btn secondary" data-z="0.89" data-s="4">🔍+</button><button class="btn secondary" data-r="4">Đặt lại góc nhìn</button></div></div>
+<div class="stats c4"><div class="stat"><span>Lực F</span><strong class="red" id="v4a">—</strong></div><div class="stat"><span>Góc θ từ Ox đến F</span><strong id="v4b">—</strong></div><div class="stat"><span>Thành phần Fx</span><strong class="cyan" id="v4c">—</strong></div><div class="stat"><span>Thành phần Fy</span><strong class="grn" id="v4d">—</strong></div></div>
+<div class="explain"><b>Quy tắc</b><span id="ex4">—</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="control"><label for="s4F">Độ lớn lực F <output id="o4F">—</output></label><input id="s4F" type="range" min="0.5" max="9.5" step="0.1"></div>
+<div class="control"><label for="s4b">Hướng của F (góc so với phương ngang) <output id="o4b">—</output></label><input id="s4b" type="range" min="-180" max="180" step="1"></div>
+<div class="control"><label for="s4p">Hệ trục: góc quay của Ox <output id="o4p">—</output></label><input id="s4p" type="range" min="-90" max="90" step="1"></div>
+<div class="btnrow"><button class="btn secondary" id="b4axes">⟲ Trục về nằm ngang – thẳng đứng</button></div>
+<div class="readouts"><div class="readout"><small>Fx² + Fy²</small><strong id="r4a">—</strong></div><div class="readout"><small>F² (kiểm tra)</small><strong id="r4b">—</strong></div></div>
+<div class="note"><b>Giả thiết:</b> hai trục Ox, Oy vuông góc nhau, cùng gốc O với điểm đặt của lực. Thành phần Fx, Fy là hình chiếu vuông góc của F lên hai trục; dấu “−” nghĩa là thành phần ngược chiều trục.</div>
+</div>
+<div class="right-section"><h3>Quy tắc và chú ý (SGK)</h3><ul><li>Phân tích lực là phép làm ngược lại với tổng hợp lực, áp dụng quy tắc hình bình hành (ở đây là hình chữ nhật).</li><li>Chỉ phân tích lực theo hai phương vuông góc khi biết lực có tác dụng theo hai phương đó.</li></ul><div class="formula">Fx = F·cosθ &nbsp;,&nbsp; Fy = F·sinθ</div><p style="margin:6px 0 0">θ là góc từ trục Ox đến F (dương khi quay ngược chiều kim đồng hồ, âm khi quay cùng chiều).</p></div>
+</aside></div></section>
+
+<!-- ============ TAB 5 ============ -->
+<section id="t5" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Phân tích trọng lực trên mặt phẳng nghiêng nhẵn</h2><span class="tag">SGK · HÌNH 13.9, 13.10</span></div>
+<div class="stage"><canvas id="c5" width="1000" height="560"></canvas>
+<div class="viewrow">Kéo <b class="cyan">đỉnh mặt phẳng nghiêng</b> để đổi góc α · sau khi cắt lò xo, kéo <b class="gold">vật</b> lên cao rồi thả · <button class="btn secondary" data-z="1.12" data-s="5">🔍−</button><button class="btn secondary" data-z="0.89" data-s="5">🔍+</button><button class="btn secondary" data-r="5">Đặt lại góc nhìn</button></div></div>
+<div class="stats c4"><div class="stat"><span>Góc nghiêng α</span><strong id="v5a">—</strong></div><div class="stat"><span>Trọng lực P</span><strong class="red" id="v5b">—</strong></div><div class="stat"><span>P₁ (dọc mặt nghiêng)</span><strong class="gold" id="v5c">—</strong></div><div class="stat"><span>P₂ (ép vào mặt nghiêng)</span><strong style="color:#c3a2ff" id="v5d">—</strong></div></div>
+<div class="explain"><b id="ex5h">Vật giữ yên bằng lò xo (Hình 13.10)</b><span id="ex5">—</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="control"><label for="s5a">Góc nghiêng α <output id="o5a">—</output></label><input id="s5a" type="range" min="10" max="60" step="1"></div>
+<div class="control"><label for="s5P">Trọng lực P của vật <output id="o5P">—</output></label><input id="s5P" type="range" min="2" max="20" step="0.5"></div>
+<div class="btnrow"><button class="btn" id="b5cut">✂ Cắt lò xo – thả vật (Hình 13.9)</button><button class="btn secondary" id="b5reset">⟲ Gắn lại lò xo (Hình 13.10)</button></div>
+<div class="sub">Hiển thị lực</div>
+<label class="chk"><input type="checkbox" id="k5P" checked> Trọng lực <b class="red">P</b></label>
+<label class="chk"><input type="checkbox" id="k5C" checked> Hai lực thành phần <b class="gold">P₁</b>, <b style="color:#c3a2ff">P₂</b> (thay thế P)</label>
+<label class="chk"><input type="checkbox" id="k5N" checked> Phản lực <b class="cyan">N</b> của mặt phẳng nghiêng</label>
+<label class="chk"><input type="checkbox" id="k5K" checked> Lực đàn hồi <b class="grn">F<sub>đh</sub></b> của lò xo</label>
+<div class="readouts"><div class="readout"><small>N (phản lực)</small><strong id="r5a">—</strong></div><div class="readout"><small>F<sub>đh</sub> (lò xo)</small><strong id="r5b">—</strong></div><div class="readout"><small>P₁² + P₂²</small><strong id="r5c">—</strong></div><div class="readout"><small>P² (kiểm tra)</small><strong id="r5d">—</strong></div></div>
+<div class="note"><b>Giả thiết:</b> mặt phẳng nghiêng nhẵn (bỏ qua ma sát); vật coi là chất điểm; lò xo nhẹ, giữ vật theo phương song song mặt nghiêng; khi trượt đến chân dốc, vật chạm chốt chặn và dừng lại.</div>
+</div>
+<div class="right-section"><h3>Phân tích (SGK)</h3><ul><li>P₁: kéo vật trượt xuống dọc mặt phẳng nghiêng.</li><li>P₂: ép vật vào mặt phẳng nghiêng (cân bằng với phản lực N).</li><li>Vật giữ yên: lò xo cân bằng với P₁.</li></ul><div class="formula">P₁ = P·sinα &nbsp;,&nbsp; P₂ = P·cosα</div></div>
+</aside></div></section>
+</main><footer>PhysicsLab · Bài 13 – Tổng hợp và phân tích lực. Cân bằng lực (Kết nối tri thức) · Vật lí 10 · Đồ họa 2.5D</footer>
+
+<script>
+/* ================================================================
+   PHYSICSLAB – BÀI 13 (Vật lí 10, KNTT) – ĐỒ HỌA 2.5D (Canvas thuần, không thư viện)
+   2.5D = camera phối cảnh thật (xoay được), ánh sáng theo mặt, bóng đổ, hình khối có chiều sâu.
+   ================================================================ */
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ len:a=>Math.hypot(a[0],a[1],a[2]),norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},
+ avg(arr){const s=[0,0,0];arr.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return V.mul(s,1/arr.length)}};
+/* định dạng số kiểu Việt Nam (dấu phẩy thập phân, bỏ số 0 thừa) */
+function fmt(x,d=1){if(Math.abs(x)<Math.pow(10,-d)/2)x=0;let[i,f]=Math.abs(x).toFixed(d).split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');let s=i;if(f){f=f.replace(/0+$/,'');if(f)s+=','+f}return(x<0?'−':'')+s}
+const setT=(id,s)=>{const e=$(id);if(e._t!==s){e._t=s;e.innerHTML=s}};
+const setV=(id,v)=>{const e=$(id);if(document.activeElement!==e&&Math.abs(+e.value-v)>1e-9)e.value=v};
+const LIGHT=V.norm([-.35,.85,.45]);
+const shade=(c,k)=>`rgb(${c.map(v=>clamp(v*k,0,255)|0).join(',')})`;
+const yawBasis=a=>[[Math.cos(a),0,-Math.sin(a)],[0,1,0],[Math.sin(a),0,Math.cos(a)]];
+
+/* ---------- Camera phối cảnh (quỹ đạo quanh điểm nhìn) ---------- */
+class Cam{
+ constructor(o){this.o=Object.assign({yaw:0,pitch:.4,dist:20,tx:0,ty:0,tz:0,focal:900},o);this.reset()}
+ reset(){Object.assign(this,this.o)}
+ setup(w,h){this.w=w;this.h=h;const cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
+  this.eye=[this.tx+this.dist*cp*Math.sin(this.yaw),this.ty+this.dist*sp,this.tz+this.dist*cp*Math.cos(this.yaw)];
+  this.f=V.norm(V.sub([this.tx,this.ty,this.tz],this.eye));this.r=V.norm([-this.f[2],0,this.f[0]]);this.u=V.cross(this.r,this.f)}
+ proj(p){const v=V.sub(p,this.eye),zc=V.dot(v,this.f),s=this.focal/zc;return[this.w/2+V.dot(v,this.r)*s,this.h/2-V.dot(v,this.u)*s,zc,s]}
+ ray(sx,sy){return V.norm(V.add(this.f,V.add(V.mul(this.r,(sx-this.w/2)/this.focal),V.mul(this.u,(this.h/2-sy)/this.focal))))}
+ hit(sx,sy,p0,n){const d=this.ray(sx,sy),den=V.dot(d,n);if(Math.abs(den)<1e-6)return null;const t=V.dot(V.sub(p0,this.eye),n)/den;return t<0?null:V.add(this.eye,V.mul(d,t))}
+}
+
+/* ---------- Khung cảnh 2.5D: vẽ khối, mũi tên, xử lí kéo thả ---------- */
+class Scene{
+ constructor(id,cfg){this.cv=$(id);this.ctx=this.cv.getContext('2d');this.cam=new Cam(cfg.cam);this.cfg=cfg;this.W=1000;this.H=560;this.handles=[];this.drag=null;this.orbit=null;
+  const dpr=Math.min(2,window.devicePixelRatio||1);this.cv.width=this.W*dpr;this.cv.height=this.H*dpr;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cv=this.cv;cv.addEventListener('pointerdown',e=>this.down(e));cv.addEventListener('pointermove',e=>this.move(e));
+  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>this.up()))}
+ pt(e){const r=this.cv.getBoundingClientRect();return[(e.clientX-r.left)*this.W/r.width,(e.clientY-r.top)*this.H/r.height]}
+ findHandle(sx,sy){let best=null,bd=24;for(const h of this.handles){const p=this.cam.proj(h.pos),d=Math.hypot(p[0]-sx,p[1]-sy);if(d<bd){bd=d;best=h}}
+  if(!best&&this.pick)best=this.pick(sx,sy);return best}
+ down(e){const[sx,sy]=this.pt(e);this.cam.setup(this.W,this.H);const h=this.findHandle(sx,sy);
+  if(h){this.drag=h;h.start&&h.start()}else this.orbit={sx,sy,yaw:this.cam.yaw,pitch:this.cam.pitch};
+  try{this.cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
+ move(e){const[sx,sy]=this.pt(e);
+  if(this.drag){const h=this.drag,w=this.cam.hit(sx,sy,h.plane.p,h.plane.n);if(w)h.move(w);this.cv.style.cursor='grabbing'}
+  else if(this.orbit){const R=this.cfg.yawR||[-1,1],Q=this.cfg.pitchR||[.05,1.35];
+   this.cam.yaw=clamp(this.orbit.yaw-(sx-this.orbit.sx)*.006,R[0],R[1]);this.cam.pitch=clamp(this.orbit.pitch+(sy-this.orbit.sy)*.004,Q[0],Q[1])}
+  else this.cv.style.cursor=this.findHandle(sx,sy)?'grab':'default'}
+ up(){if(this.drag&&this.drag.end)this.drag.end();this.drag=null;this.orbit=null}
+ P(p){return this.cam.proj(p)}
+ path(P,close=true){const c=this.ctx;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath()}
+ bg(a='#12233d',b='#0b1424'){const c=this.ctx,g=c.createLinearGradient(0,0,0,this.H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,this.W,this.H)}
+ poly3(pts,fill,stroke,lw=1){const c=this.ctx;this.path(pts.map(p=>this.P(p)));if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+ line3(a,b,col,w=1,dash=null){const c=this.ctx,A=this.P(a),B=this.P(b);c.save();c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();c.restore()}
+ curve3(pts,col,w=2,dash=null){const c=this.ctx;c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';if(dash)c.setLineDash(dash);this.path(pts.map(p=>this.P(p)),false);c.stroke();c.restore()}
+ txt(s,x,y,col='#fff',size=15,align='center'){const c=this.ctx;c.save();c.font=`700 ${size}px Inter,Segoe UI,Arial,sans-serif`;c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(6,12,22,.92)';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y);c.restore()}
+ txt3(s,p,col,size,dx=0,dy=0){const q=this.P(p);this.txt(s,q[0]+dx,q[1]+dy,col,size)}
+ /* khối lồi: ẩn mặt khuất, tô sáng theo pháp tuyến (ánh sáng định hướng) */
+ solid(v,faces,rgb,colFn){const c=this.ctx,cen=V.avg(v),eye=this.cam.eye;
+  for(let i=0;i<faces.length;i++){const pts=faces[i].map(j=>v[j]),fc=V.avg(pts);
+   let n=V.norm(V.cross(V.sub(pts[1],pts[0]),V.sub(pts[2],pts[0])));if(V.dot(n,V.sub(fc,cen))<0)n=V.mul(n,-1);
+   if(V.dot(n,V.sub(eye,fc))<=0)continue;const k=.42+.75*Math.max(0,V.dot(n,LIGHT)),col=(colFn&&colFn(i))||rgb;
+   this.path(pts.map(p=>this.P(p)));c.fillStyle=shade(col,k);c.fill();c.strokeStyle='rgba(0,0,0,.42)';c.lineWidth=1;c.stroke()}}
+ box(c,sz,rgb,o={}){const b=o.basis||yawBasis(o.yaw||0),[hx,hy,hz]=sz.map(v=>v/2);
+  const L=(x,y,z)=>V.add(c,V.add(V.mul(b[0],x),V.add(V.mul(b[1],y),V.mul(b[2],z))));
+  const v=[L(-hx,-hy,-hz),L(hx,-hy,-hz),L(hx,hy,-hz),L(-hx,hy,-hz),L(-hx,-hy,hz),L(hx,-hy,hz),L(hx,hy,hz),L(-hx,hy,hz)];
+  this.solid(v,[[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]],rgb,o.colFn)}
+ prismY(pts,y0,y1,c,ang,rgb){const b=yawBasis(ang),W=p=>[c[0]+b[0][0]*p[0]+b[2][0]*p[1],0,c[2]+b[0][2]*p[0]+b[2][2]*p[1]],n=pts.length,v=[];
+  pts.forEach(p=>{const w=W(p);v.push([w[0],y0,w[2]])});pts.forEach(p=>{const w=W(p);v.push([w[0],y1,w[2]])});
+  const f=[];for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,j,j+n,i+n])}f.push([...Array(n).keys()].map(i=>i+n));f.push([...Array(n).keys()]);this.solid(v,f,rgb)}
+ /* khối nêm (mặt phẳng nghiêng): tam giác (x,y) kéo dài theo z */
+ wedge(T,B,C,z0,z1,rgb){const v=[[T[0],T[1],z0],[B[0],B[1],z0],[C[0],C[1],z0],[T[0],T[1],z1],[B[0],B[1],z1],[C[0],C[1],z1]];
+  this.solid(v,[[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[0,2,5,3]],rgb,i=>i===4?[95,108,132]:null)}
+ disc(c,r,rgb,n=22){const pts=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;pts.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t),c[2]])}
+  this.poly3(pts,shade(rgb,.9),'rgba(0,0,0,.5)');const h=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;h.push([c[0]+r*.42*Math.cos(t),c[1]+r*.42*Math.sin(t),c[2]])}this.poly3(h,shade(rgb,1.3),'rgba(0,0,0,.4)')}
+ ball(c,r,rgb){const p=this.P(c),R=r*p[3],g=this.ctx.createRadialGradient(p[0]-R*.35,p[1]-R*.35,R*.1,p[0],p[1],R);g.addColorStop(0,shade(rgb,1.55));g.addColorStop(1,shade(rgb,.5));
+  const x=this.ctx;x.beginPath();x.arc(p[0],p[1],R,0,7);x.fillStyle=g;x.fill();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=1;x.stroke()}
+ shadowRect(c,hx,hz,y=.02,ang=0,a=.32){const b=yawBasis(ang),pts=[[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]].map(p=>[c[0]+b[0][0]*p[0]+b[2][0]*p[1],y,c[2]+b[0][2]*p[0]+b[2][2]*p[1]]);this.poly3(pts,`rgba(0,0,0,${a})`)}
+ shadowCircle(c,r,y=.02,a=.32){const pts=[];for(let i=0;i<24;i++){const t=i/24*6.2832;pts.push([c[0]+r*Math.cos(t),y,c[2]+r*Math.sin(t)])}this.poly3(pts,`rgba(0,0,0,${a})`)}
+ /* mũi tên lực 2.5D: thân + đầu mũi tên; o.handle = {plane,move,...} nếu kéo được */
+ arrow(p0,p1,col,o={}){const a=this.P(p0),b=this.P(p1),c=this.ctx,w=o.w||5,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let ux=0,uy=0;
+  if(L>2){ux=dx/L;uy=dy/L;const hs=Math.min(L*.7,10+w*1.5),bx=b[0]-ux*hs*.75,by=b[1]-uy*hs*.75;
+   c.save();c.lineCap='round';c.lineJoin='round';if(o.dash)c.setLineDash(o.dash);
+   c.strokeStyle='rgba(4,10,20,.78)';c.lineWidth=w+3;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(bx,by);c.stroke();
+   c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([]);
+   const hd=()=>{c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-ux*hs+uy*hs*.45,b[1]-uy*hs-ux*hs*.45);c.lineTo(b[0]-ux*hs-uy*hs*.45,b[1]-uy*hs+ux*hs*.45);c.closePath()};
+   hd();c.strokeStyle='rgba(4,10,20,.78)';c.lineWidth=3;c.stroke();hd();c.fillStyle=col;c.fill();c.restore()}
+  if(o.label){const off=o.off||[0,0];this.txt(o.label,b[0]+ux*(o.lbl||20)+off[0],b[1]+uy*(o.lbl||20)+off[1]-(L>2?0:14),o.lcol||col,o.size||15)}
+  if(o.handle){this.handles.push(Object.assign({pos:p1},o.handle));const x=this.ctx;x.save();x.beginPath();x.arc(b[0],b[1],9,0,7);x.fillStyle='rgba(255,255,255,.22)';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.beginPath();x.arc(b[0],b[1],3.5,0,7);x.fillStyle=col;x.fill();x.restore()}}
+}
+/* vòng lặp + tab */
+const scenes={};let cur='t1';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x==b);$(x.dataset.t).classList.toggle('hidden',x!=b)})});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const S=SC[b.dataset.s];S.cam.dist=clamp(S.cam.dist*parseFloat(b.dataset.z),8,60)});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>SC[b.dataset.r].cam.reset());
+const toggleOn=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',b.dataset[attr]===val));
+
+/* ====================================================================
+   TAB 1 – TỔNG HỢP HAI LỰC CÙNG PHƯƠNG
+   Mô hình: hợp lực F = F1 + F2 (cộng đại số trên một trục, dấu + hướng sang phải).
+   Chuyển động (chỉ để quan sát tác dụng của hợp lực): a = F/m, m là hằng số nội bộ (không hiển thị).
+   ==================================================================== */
+const S1=new Scene('c1',{cam:{yaw:.3,pitch:.36,dist:14.5,ty:1.4},yawR:[-.9,.9],pitchR:[.1,.9]});
+const A1={f1:5,f2:3,x:0,v:0,unit:1,skin:'cart',run:false};
+const CELL=.7,MAXC=9;                       // 1 ô = CELL đơn vị chiều dài vẽ; tối đa 9 ô
+const hw1=()=>A1.skin==='car'?1.9:1.4;
+const sgn=(x,d=1)=>x>0?1:x<0?-1:d;
+function setUnit1(u){A1.unit=u;['s1f1','s1f2'].forEach(id=>{const s=$(id);s.min=-MAXC*u;s.max=MAXC*u;s.step=u/2})}
+function resultant1(){return A1.f1+A1.f2}   // F = F1 + F2 (đại số)
+S1.update=function(dt){if(!A1.run)return;const a=.5*resultant1()/A1.unit;   // a = F/m, m nội bộ (đơn vị: ô)
+ A1.x+=A1.v*dt+.5*a*dt*dt;A1.v+=a*dt};
+S1.draw=function(){const cam=this.cam,c=this.ctx;cam.tx=A1.x;cam.setup(1000,560);this.handles=[];this.bg();
+ const x0=A1.x,hw=hw1(),car=A1.skin==='car';
+ /* mặt sàn có vạch chia chạy theo vật → thấy rõ chuyển động */
+ this.poly3([[x0-20,0,-5.5],[x0+20,0,-5.5],[x0+20,0,5.5],[x0-20,0,5.5]],'#15263f','#2a3f5e');
+ const k0=Math.floor((x0-20)/2);for(let k=k0;k<k0+21;k++){const x=k*2;if(k%2===0)this.poly3([[x,0,-5.5],[x+2,0,-5.5],[x+2,0,5.5],[x,0,5.5]],'rgba(255,255,255,.035)');this.line3([x,.01,-5.5],[x,.01,5.5],'rgba(140,175,220,.18)',1)}
+ for(let z=-4;z<=4;z+=2)this.line3([x0-20,.01,z],[x0+20,.01,z],'rgba(140,175,220,.12)',1);
+ for(let k=Math.floor((x0-20)/8);k<=Math.ceil((x0+20)/8);k++)this.box([k*8,.7,-4.9],[.3,1.4,.3],k%2?[220,80,70]:[230,200,70]);
+ this.shadowRect([x0,0,0],hw+.1,.95);
+ const y=car?1.35:1.15;
+ if(car){[-1.2,1.2].forEach(dx=>this.disc([x0+dx,.45,-.85],.45,[40,40,48]));
+  this.box([x0,.85,0],[3.8,.8,1.7],[205,62,60]);this.box([x0-.25,1.6,0],[2,.7,1.55],[150,195,225]);this.box([x0+1.7,.75,0],[.3,.3,1.4],[240,240,240]);
+  [-1.2,1.2].forEach(dx=>this.disc([x0+dx,.45,.86],.45,[40,40,48]))}
+ else{[-.9,.9].forEach(dx=>this.disc([x0+dx,.3,-.8],.3,[40,40,48]));
+  this.box([x0,.62,0],[2.8,.28,1.7],[70,100,140]);this.box([x0,1.3,0],[2.8,1.1,1.5],[225,165,55]);
+  [-.9,.9].forEach(dx=>this.disc([x0+dx,.3,.82],.3,[40,40,48]))}
+ /* hai lực F1, F2: gốc ở mặt bên của vật, ô chia 1 N (hoặc 100 N) */
+ const defs=[{k:'f1',z:.78,col:'#00c5df',lb:'F₁',ny:y+.3},{k:'f2',z:.78,col:'#ff9a6b',lb:'F₂',ny:y-.55}];
+ const nm=A1.unit>1?'N':'N';
+ defs.forEach(d=>{const f=A1[d.k],s=f/A1.unit,sg=sgn(s),fx=x0+sg*hw,tip=fx+s*CELL;
+  const ny=d.ny;
+  for(let i=1;i<=Math.floor(Math.abs(s)+1e-9);i++)this.line3([fx+sg*i*CELL,ny-.14,d.z],[fx+sg*i*CELL,ny+.14,d.z],'rgba(255,255,255,.8)',1.5);
+  this.arrow([fx,ny,d.z],[tip,ny,d.z],d.col,{w:5,label:`${d.lb} = ${fmt(Math.abs(f),1)} ${nm}`,off:[0,d.k==='f1'?-14:16],lbl:sg>0?46:-46,handle:{plane:{p:[0,ny,d.z],n:[0,0,1]},move:w=>{const rel=w[0]-A1.x;let s2=0;
+    if(rel>=hw)s2=(rel-hw)/CELL;else if(rel<=-hw)s2=(rel+hw)/CELL;s2=clamp(Math.round(s2*2)/2,-MAXC,MAXC);A1[d.k]=s2*A1.unit}}})});
+ /* hợp lực F (vàng) vẽ phía trên vật */
+ const F=resultant1()/A1.unit;
+ if(Math.abs(F)>1e-9)this.arrow([x0,y+1.9,0],[x0+F*CELL,y+1.9,0],'#ffd34d',{w:7,label:`F = ${fmt(Math.abs(resultant1()),1)} N`,lbl:F>0?50:-50,off:[0,-6]});
+ else this.txt('F = 0',this.P([x0,y+2,0])[0],this.P([x0,y+2,0])[1],'#ffd34d',16);
+ /* vận tốc (xanh lá) */
+ if(Math.abs(A1.v)>.05)this.arrow([x0,y+2.9,0],[x0+clamp(A1.v,-4,4)*.6,y+2.9,0],'#28d49a',{w:4,label:'v',lbl:sgn(A1.v)*16});
+ /* mốc đo: thước */
+ this.txt3('Mỗi vạch chia trên mũi tên = '+fmt(A1.unit,0)+' N',[x0,0,3.6],'#9bb0cf',13);
+ ui1()};
+function ui1(){const f1=A1.f1,f2=A1.f2,F=resultant1(),u=A1.unit,nm=A1.skin==='car'?'ô tô':'vật';
+ setT('v1a',fmt(f1,1)+' N '+(f1>0?'→':f1<0?'←':''));setT('v1b',fmt(f2,1)+' N '+(f2>0?'→':f2<0?'←':''));setT('v1c',fmt(Math.abs(F),1)+' N '+(F>1e-9?'→':F<-1e-9?'←':''));
+ setV('s1f1',f1);setV('s1f2',f2);setT('o1f1',fmt(f1,1)+' N');setT('o1f2',fmt(f2,1)+' N');
+ let t,h;const a=Math.abs(f1),b=Math.abs(f2);
+ if(!f1&&!f2){h='Không có lực';t='Chưa có lực nào tác dụng lên '+nm+' (F₁ = F₂ = 0).'}
+ else if(!f1||!f2){h='Một lực';t='Chỉ có một lực tác dụng nên hợp lực chính là lực đó: F = '+fmt(a||b,1)+' N.'}
+ else if(f1*f2>0){h='Hai lực cùng phương, cùng chiều (Hình 13.2a)';t=`F = F₁ + F₂ = ${fmt(a,1)} + ${fmt(b,1)} = <b>${fmt(a+b,1)} N</b>, hợp lực cùng chiều với hai lực.`}
+ else if(Math.abs(a-b)<1e-9){h='Hai lực cân bằng (Hình 13.4)';t=`Hai lực cùng phương, ngược chiều, cùng độ lớn: F = |F₁ − F₂| = |${fmt(a,1)} − ${fmt(b,1)}| = <b>0</b>. Hai lực cân bằng nhau.`}
+ else{h='Hai lực cùng phương, ngược chiều (Hình 13.2b)';t=`F = |F₁ − F₂| = |${fmt(a,1)} − ${fmt(b,1)}| = <b>${fmt(Math.abs(a-b),1)} N</b>, hợp lực cùng chiều với lực lớn hơn (${a>b?'F₁':'F₂'}).`}
+ setT('ex1h',h);setT('ex1',t);setT('r1dir',Math.abs(F)<1e-9?'F = 0':(F>0?'Sang phải →':'Sang trái ←'));
+ let m;if(!A1.run&&A1.v===0&&A1.x===0)m='Đang giữ yên – bấm ▶ để thả';else if(Math.abs(F)<1e-9)m=Math.abs(A1.v)<1e-3?'Đứng yên (F = 0)':'Chuyển động thẳng đều (F = 0)';
+ else m=Math.abs(A1.v)<1e-3?'Bắt đầu chuyển động theo chiều F':(A1.v*F>0?'Chuyển động nhanh dần':'Chuyển động chậm dần');setT('r1mov',m);
+ setT('b1run',A1.run?'⏸ Tạm dừng':'▶ Thả vật')}
+$('s1f1').oninput=e=>A1.f1=+e.target.value;$('s1f2').oninput=e=>A1.f2=+e.target.value;
+$('b1run').onclick=()=>A1.run=!A1.run;
+function reset1(){A1.x=0;A1.v=0;A1.run=false}
+$('b1reset').onclick=reset1;
+function preset1(k){reset1();A1.skin='cart';setUnit1(1);
+ if(k==='a'){A1.f1=5;A1.f2=3}if(k==='b'){A1.f1=5;A1.f2=-3}if(k==='c'){A1.f1=3;A1.f2=-3}
+ if(k==='d'){A1.skin='car';setUnit1(100);A1.f1=400;A1.f2=-300}}
+document.querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>preset1(b.dataset.p1));
+setUnit1(1);
+
+/* ====================================================================
+   TAB 2 – TỔNG HỢP HAI LỰC ĐỒNG QUY – QUY TẮC HÌNH BÌNH HÀNH
+   Mô hình: F = F1 + F2 là phép cộng vectơ (đường chéo hình bình hành).
+   Kiểm tra độc lập: F² = F1² + F2² + 2·F1·F2·cosα.
+   ==================================================================== */
+const S2=new Scene('c2',{cam:{yaw:.12,pitch:.95,dist:25},yawR:[-.8,.8],pitchR:[.35,1.35]});
+const PPU=.6;                                // độ dài vẽ ứng với 1 đơn vị lực
+const A2={r1:6,r2:8,th1:15*D2R,th2:75*D2R,unit:1,mode:'free',target:null};
+const nrm=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+const vec2=(r,th)=>[r*PPU*Math.cos(th),0,-r*PPU*Math.sin(th)];     // mặt phẳng nằm ngang, hướng θ ngược chiều kim đồng hồ nhìn từ trên
+const alpha2=()=>Math.abs(nrm(A2.th2-A2.th1));
+function sum2(){const a=vec2(A2.r1,A2.th1),b=vec2(A2.r2,A2.th2);const R=V.add(a,b);return{R,mag:V.len(R)/PPU*A2.unit,th:Math.atan2(-R[2],R[0])}}
+function formula2(){const al=alpha2();return Math.sqrt(Math.max(0,A2.r1*A2.r1+A2.r2*A2.r2+2*A2.r1*A2.r2*Math.cos(al)))*A2.unit}
+function setAlpha2(a){const d=Math.sign(nrm(A2.th2-A2.th1))||1;
+ if(A2.mode==='ship'){const bis=A2.th1+nrm(A2.th2-A2.th1)/2;A2.th1=bis-d*a/2;A2.th2=bis+d*a/2}   // tàu: giữ nguyên phân giác
+ else A2.th2=A2.th1+d*a}
+const nm2=()=>A2.unit>1?'N':'N';
+function hullPts(L,Wd){return[[-L/2,-Wd/2],[L*.25,-Wd/2],[L/2,0],[L*.25,Wd/2],[-L/2,Wd/2]]}
+S2.draw=function(){const cam=this.cam,c=this.ctx;cam.setup(1000,560);this.handles=[];const ship=A2.mode==='ship';
+ this.bg(ship?'#0f2a44':'#12233d',ship?'#0a1830':'#0b1424');
+ const ex=13,ez=8.5;this.poly3([[-ex,0,-ez],[ex,0,-ez],[ex,0,ez],[-ex,0,ez]],ship?'#10385e':'#15263f','#2a3f5e',2);
+ for(let x=-12;x<=12;x++)this.line3([x,.01,-ez],[x,.01,ez],'rgba(140,175,220,'+(x===0?.35:.1)+')',x===0?1.5:1);
+ for(let z=-8;z<=8;z++)this.line3([-ex,.01,z],[ex,.01,z],'rgba(140,175,220,'+(z===0?.35:.1)+')',z===0?1.5:1);
+ /* vòng chia độ quanh O */
+ const ring=[];for(let i=0;i<=72;i++){const t=i*5*D2R;ring.push([2.6*Math.cos(t),.02,-2.6*Math.sin(t)])}this.curve3(ring,'rgba(120,170,220,.4)',1.2);
+ for(let d=0;d<360;d+=15){const t=d*D2R,r2=d%45===0?2.9:2.75;this.line3([2.6*Math.cos(t),.02,-2.6*Math.sin(t)],[r2*Math.cos(t),.02,-r2*Math.sin(t)],'rgba(120,170,220,.5)',1)}
+ const v1=vec2(A2.r1,A2.th1),v2=vec2(A2.r2,A2.th2),S=sum2(),Rv=S.R,O=[0,0,0];
+ /* vật đặt tại O */
+ const objs=[];
+ if(ship){const dir=S.th;
+  objs.push({p:[0,0,0],d:()=>{this.shadowRect([0,0,0],1.8,.7,.02,dir,.3);this.prismY(hullPts(3.4,1.1),0,.5,[0,0,0],dir,[70,80,100]);
+    const b=yawBasis(dir),W=(x,z)=>[b[0][0]*x+b[2][0]*z,0,b[0][2]*x+b[2][2]*z];
+    this.box(V.add([0,.8,0],W(-1.05,0)),[.9,.6,.8],[235,235,230],{yaw:dir});
+    [[-.1,[220,90,60]],[.5,[60,140,210]],[1.0,[230,190,60]]].forEach(([x,col])=>{if(x<1.1)this.box(V.add([0,.68,0],W(x-.3,0)),[.5,.36,.7],col,{yaw:dir})})}});
+  [[v1,A2.th1],[v2,A2.th2]].forEach(([v,th])=>objs.push({p:v,d:()=>{this.shadowRect(v,.9,.35,.02,th,.3);this.prismY(hullPts(1.8,.7),0,.35,v,th,[205,90,60]);this.box(V.add(v,[0,.5,0]),[.4,.3,.35],[240,240,240],{yaw:th})}}))}
+ else objs.push({p:O,d:()=>{this.shadowCircle(O,.55,.02,.35);this.prismY(Array.from({length:18},(_,i)=>[.5*Math.cos(i/18*6.2832),.5*Math.sin(i/18*6.2832)]),0,.3,O,0,[150,165,190])}});
+ objs.sort((a,b)=>V.len(V.sub(b.p,cam.eye))-V.len(V.sub(a.p,cam.eye))).forEach(o=>o.d());
+ /* hình bình hành */
+ const Cc=Rv;this.poly3([O,v1,Cc,v2].map(p=>[p[0],.03,p[2]]),'rgba(255,211,77,.12)');
+ this.line3([v1[0],.04,v1[2]],[Cc[0],.04,Cc[2]],'rgba(255,255,255,.7)',1.6,[6,5]);this.line3([v2[0],.04,v2[2]],[Cc[0],.04,Cc[2]],'rgba(255,255,255,.7)',1.6,[6,5]);
+ /* cung góc α */
+ const al=alpha2(),dd=Math.sign(nrm(A2.th2-A2.th1))||1,arc=[];for(let i=0;i<=20;i++){const t=A2.th1+dd*al*i/20;arc.push([1.5*Math.cos(t),.05,-1.5*Math.sin(t)])}this.curve3(arc,'#fff',2);
+ const tm=A2.th1+dd*al/2;this.txt3('α = '+fmt(al*R2D,0)+'°',[2.15*Math.cos(tm),.05,-2.15*Math.sin(tm)],'#fff',14);
+ /* các vectơ lực */
+ const mk=k=>({plane:{p:[0,.05,0],n:[0,1,0]},move:w=>{let rr=Math.hypot(w[0],w[2])/PPU,th=Math.atan2(-w[2],w[0]);rr=clamp(Math.round(rr*10)/10,.5,9);th=Math.round(th*R2D)*D2R;A2['r'+k]=rr;A2['th'+k]=th}});
+ const lab=(r)=>fmt(r*A2.unit,A2.unit>1?0:1)+' N';
+ this.arrow([0,.05,0],[v1[0],.05,v1[2]],'#00c5df',{w:5,label:'F₁ = '+lab(A2.r1),lbl:44,handle:mk(1)});
+ this.arrow([0,.05,0],[v2[0],.05,v2[2]],'#ff9a6b',{w:5,label:'F₂ = '+lab(A2.r2),lbl:44,handle:mk(2)});
+ this.arrow([0,.06,0],[Rv[0],.06,Rv[2]],'#ffd34d',{w:7,label:'F = '+fmt(S.mag,A2.unit>1?0:1)+' N',lbl:28});
+ if(ship){const p=V.add(Rv,V.mul(V.norm(Rv),3.2));this.line3([Rv[0],.05,Rv[2]],[p[0],.05,p[2]],'rgba(255,211,77,.6)',2,[3,6]);this.txt3('hướng chuyển động của tàu chở hàng',[p[0],.05,p[2]],'#ffd34d',12,0,-14)}
+ this.txt3('O',[-.7,.05,.7],'#fff',15);
+ ui2()};
+function ui2(){const S=sum2(),al=alpha2(),Ff=formula2(),dp=A2.unit>1?0:1,mag=S.mag;
+ setT('v2a',fmt(A2.r1*A2.unit,dp)+' N');setT('v2b',fmt(A2.r2*A2.unit,dp)+' N');setT('v2c',fmt(al*R2D,0)+'°');setT('v2d',fmt(mag,dp)+' N');
+ $('s2f1').min=$('s2f2').min=.5;$('s2f1').max=$('s2f2').max=9;$('s2f1').step=$('s2f2').step=.1;
+ setV('s2f1',A2.r1);setV('s2f2',A2.r2);setV('s2a',Math.round(al*R2D));setT('o2f1',fmt(A2.r1*A2.unit,dp)+' N');setT('o2f2',fmt(A2.r2*A2.unit,dp)+' N');setT('o2a',fmt(al*R2D,0)+'°');
+ setT('r2a',fmt(mag,A2.unit>1?0:2)+' N');setT('r2b',fmt(Ff,A2.unit>1?0:2)+' N');
+ const ph1=Math.abs(nrm(S.th-A2.th1))*R2D,ph2=Math.abs(nrm(S.th-A2.th2))*R2D;setT('r2c',fmt(ph1,1)+'°');setT('r2d',fmt(ph2,1)+'°');
+ setT('ex2',`F² = F₁² + F₂² + 2F₁F₂cosα ⇒ F = √(${fmt(A2.r1*A2.unit,dp)}² + ${fmt(A2.r2*A2.unit,dp)}² + 2·${fmt(A2.r1*A2.unit,dp)}·${fmt(A2.r2*A2.unit,dp)}·cos${fmt(al*R2D,0)}°) = <b>${fmt(Ff,A2.unit>1?0:2)} N</b>. `+
+  (al<1e-6?'Khi α = 0° (cùng chiều): F = F₁ + F₂.':Math.abs(al-Math.PI)<1e-6?'Khi α = 180° (ngược chiều): F = |F₁ − F₂|.':Math.abs(al-Math.PI/2)<1e-6?'Khi α = 90°: F² = F₁² + F₂² (hình chữ nhật).':'Hợp lực là đường chéo hình bình hành vẽ từ O.'));
+ const tb=$('tgtBox');if(A2.target!==null){tb.classList.remove('hidden');const ok=Math.abs(mag-A2.target)<(A2.unit>1?50:.05);
+  tb.className='note '+(ok?'ok':'no');setT('tgtBox',`<b>Thử thách:</b> tìm α để hợp lực F = ${fmt(A2.target,0)} N. Hiện F = ${fmt(mag,2)} N ${ok?'✓ Đạt!':'✗'}`)}else tb.classList.add('hidden');
+ $('b2ans').classList.toggle('hidden',A2.target===null)}
+$('s2f1').oninput=e=>A2.r1=+e.target.value;$('s2f2').oninput=e=>A2.r2=+e.target.value;$('s2a').oninput=e=>setAlpha2(+e.target.value*D2R);
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>setAlpha2(+b.dataset.a*D2R));
+function preset2(k){A2.target=null;
+ if(k==='free'){A2.mode='free';A2.unit=1;A2.r1=6;A2.r2=8;A2.th1=15*D2R;A2.th2=75*D2R}
+ if(k==='q1'){A2.mode='free';A2.unit=1;A2.r1=6;A2.r2=8;A2.th1=15*D2R;A2.th2=(15+60)*D2R;A2.target=10}
+ if(k==='q2'){A2.mode='ship';A2.unit=1000;A2.r1=8;A2.r2=8;A2.th1=15*D2R;A2.th2=-15*D2R}
+ toggleOn('[data-p2]','p2',k)}
+document.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>preset2(b.dataset.p2));
+$('b2ans').onclick=()=>{const t=A2.target/A2.unit,c=(t*t-A2.r1*A2.r1-A2.r2*A2.r2)/(2*A2.r1*A2.r2);if(Math.abs(c)<=1)setAlpha2(Math.acos(c))};
+
+/* ====================================================================
+   TAB 3 – LỰC CÂN BẰNG VÀ KHÔNG CÂN BẰNG
+   Mô hình: vật trên bàn nhẵn chịu P (xuống), N (lên, chỉ khi có điểm tựa), F_tay (ngang).
+   ΣF = P + N + F_tay. Cân bằng ⇔ ΣF = 0. Chuyển động: a = ΣF/m (m, g là hằng số nội bộ).
+   ==================================================================== */
+const S3=new Scene('c3',{cam:{yaw:.28,pitch:.2,dist:18,tx:-.3,ty:-1.7},yawR:[-.7,.7],pitchR:[.02,.6]});
+const FLOOR=-4.4,EDGE=3,TL=-8,GACC=9,HACC=.6,PCELL=2,HC=.8;   // PCELL: độ dài vẽ của P (ô); HACC: gia tốc cho mỗi ô lực tay
+const OBJ={book:{h:.4,hw:1.3,vn:'quyển sách'},pencil:{h:.26,hw:1.65,vn:'bút chì'},ball:{h:1,hw:.5,vn:'quả bóng'}};
+const A3={obj:'book',x:-2,y:.2,vx:0,vy:0,hand:0,sup:true,grab:false,run:true};
+const groundAt=x=>(x<=EDGE&&x>=TL)?0:FLOOR;
+function place3(o,x){A3.obj=o;A3.x=x;A3.y=groundAt(x)+OBJ[o].h/2;A3.vx=A3.vy=0;A3.hand=0;A3.sup=true}
+S3.update=function(dt){if(!A3.run||A3.grab)return;const o=OBJ[A3.obj];
+ const ax=A3.sup?A3.hand*HACC:0;A3.x+=A3.vx*dt+.5*ax*dt*dt;A3.vx+=ax*dt;
+ if(!A3.sup){A3.vy-=GACC*dt;A3.y+=A3.vy*dt}
+ if(A3.x<-7.5&&A3.sup){A3.x=-7.5;A3.vx=Math.max(0,A3.vx)}if(A3.x>9){A3.x=9;A3.vx=0}
+ const base=groundAt(A3.x);
+ if(A3.y-o.h/2<=base+1e-9&&A3.vy<=0){const wasAir=!A3.sup;A3.y=base+o.h/2;A3.vy=0;A3.sup=true;if(wasAir&&base===FLOOR)A3.vx=0}
+ else{if(A3.sup){A3.hand=0}A3.sup=false}};
+S3.pick=function(sx,sy){const o=OBJ[A3.obj],p=this.P([A3.x,A3.y,0]),r=Math.max(o.hw,o.h)*p[3]+8;
+ if(Math.hypot(p[0]-sx,(p[1]-sy)*1.4)<r)return{pos:[A3.x,A3.y,0],plane:{p:[0,0,0],n:[0,0,1]},start:()=>{A3.grab=true;A3.hand=0;A3.sup=false;A3.vx=A3.vy=0},
+  move:w=>{const o2=OBJ[A3.obj];A3.x=clamp(w[0],-7.5,9);A3.y=clamp(w[1],groundAt(A3.x)+o2.h/2,1.1);A3.vx=A3.vy=0},end:()=>{A3.grab=false}};return null};
+S3.draw=function(){const cam=this.cam,o=OBJ[A3.obj];cam.setup(1000,560);this.handles=[];this.bg('#14263f','#0b1424');
+ this.poly3([[-14,FLOOR,-6],[14,FLOOR,-6],[14,FLOOR,6],[-14,FLOOR,6]],'#1a2a42','#2a3f5e');
+ for(let x=-14;x<=14;x+=2)this.line3([x,FLOOR+.01,-6],[x,FLOOR+.01,6],'rgba(140,175,220,.13)',1);for(let z=-6;z<=6;z+=2)this.line3([-14,FLOOR+.01,z],[14,FLOOR+.01,z],'rgba(140,175,220,.13)',1);
+ /* bàn: mặt bàn + 4 chân */
+ [[-7.6,-1.9],[-7.6,1.9],[2.6,-1.9],[2.6,1.9]].forEach(([x,z])=>this.box([x,(FLOOR-.45)/2,z],[.4,-FLOOR-.45,.4],[110,78,50]));
+ this.shadowRect([-2.5,FLOOR,0],5.6,2.4,FLOOR+.02,0,.22);
+ this.box([(TL+EDGE)/2,-.225,0],[EDGE-TL,.45,4.8],[165,120,75]);
+ /* bóng đổ và vật */
+ const base=A3.sup||A3.grab?groundAt(A3.x):groundAt(A3.x);this.shadowRect([A3.x,0,0],o.hw,.9,(A3.x<=EDGE&&A3.x>=TL?.02:FLOOR+.02),0,.28);
+ const c=[A3.x,A3.y,0];
+ if(A3.obj==='book'){this.box(c,[2.6,.4,1.8],[60,105,200],{colFn:i=>(i===1||i===5)?[238,236,222]:i===4?[40,70,150]:null});this.box(V.add(c,[0,.205,0]),[2.2,.02,1.4],[90,140,230])}
+ else if(A3.obj==='pencil'){this.box(c,[3.0,.26,.26],[240,185,40]);this.box(V.add(c,[1.65,0,0]),[.4,.22,.22],[235,200,160]);this.box(V.add(c,[1.88,0,0]),[.08,.08,.08],[50,50,50]);this.box(V.add(c,[-1.55,0,0]),[.28,.28,.28],[235,120,150])}
+ else this.ball(c,.5,[225,70,60]);
+ /* các lực */
+ const pl=PCELL;const cp=[A3.x,A3.y,0];
+ this.arrow(cp,[A3.x,A3.y-pl,0],'#ff6b6b',{w:5,label:'P',lbl:18,off:[14,0]});
+ if(A3.sup)this.arrow(cp,[A3.x,A3.y+pl,0],'#00c5df',{w:5,label:'N',lbl:18,off:[14,0]});
+ if(A3.grab)this.arrow([A3.x+.35,A3.y,0],[A3.x+.35,A3.y+pl,0],'#ff9a6b',{w:5,label:'F giữ (tay)',lbl:-30,off:[58,0]});   // tay giữ vật đứng yên: F giữ = P
+ let Fx=0;
+ if(A3.sup&&!A3.grab){const hw=o.hw,sg=sgn(A3.hand),fx=A3.x+sg*(hw+.05),tip=fx+A3.hand*HC;Fx=A3.hand;
+  this.arrow([fx,A3.y,.45],[tip,A3.y,.45],'#ff9a6b',{w:5,label:'F tay',lbl:sg>0?50:-50,off:[0,-10],handle:{plane:{p:[0,A3.y,.45],n:[0,0,1]},move:w=>{const rel=w[0]-A3.x;let s=0;if(rel>=hw)s=(rel-hw)/HC;else if(rel<=-hw)s=(rel+hw)/HC;A3.hand=clamp(Math.round(s*2)/2,-4,4)}}})}
+ const Fy=(A3.sup||A3.grab?pl:0)-pl;               // ΣF theo phương thẳng đứng (đơn vị ô)
+ if(Math.abs(Fx)>1e-9||Math.abs(Fy)>1e-9)this.arrow([A3.x,A3.y,-.55],[A3.x+Fx*HC,A3.y+Fy,-.55],'#ffd34d',{w:7,label:'ΣF',lbl:26,off:[0,-8]});
+ this.txt3('Mép bàn',[EDGE,0,2.6],'#9bb0cf',12,0,16);
+ ui3(Fx,Fy)};
+function ui3(Fx,Fy){const bal=Math.abs(Fx)<1e-9&&Math.abs(Fy)<1e-9,o=OBJ[A3.obj],sp=Math.hypot(A3.vx,A3.vy),moving=sp>1e-3;
+ setT('v3a',bal?'ΣF = 0':'ΣF ≠ 0');setT('v3b',bal?'<span class="grn">Cân bằng</span>':'<span class="red">Không cân bằng</span>');
+ let vs;if(bal)vs=moving?'Không đổi (thẳng đều)':'Đứng yên';else{if(!moving)vs='Bắt đầu thay đổi';else{const d=A3.vx*Fx+A3.vy*Fy;vs=d>1e-9?'Đang tăng':d<-1e-9?'Đang giảm':'Đổi hướng'}}setT('v3c',vs);
+ let fl='<li><b class="red">P</b> – trọng lực (hướng xuống)</li>';if(A3.sup)fl+='<li><b class="cyan">N</b> – phản lực của bàn/sàn (hướng lên)</li>';if(A3.grab)fl+='<li><b style="color:#ff9a6b">F giữ</b> – lực giữ của tay (hướng lên)</li>';
+ if(A3.sup&&Math.abs(A3.hand)>0)fl+='<li><b style="color:#ff9a6b">F tay</b> – lực đẩy của tay (nằm ngang, '+(A3.hand>0?'sang phải':'sang trái')+')</li>';setT('f3list',fl);
+ let ex,nt;
+ if(bal&&A3.grab){ex=`Tay đang cầm ${o.vn}: lực giữ của tay cân bằng với trọng lực P nên vật đứng yên. Thả tay ra để quan sát.`;nt='<b>Các lực cân bằng</b> (P và lực giữ của tay) → vật đứng yên trong tay.'}
+ else if(bal){ex=`Các lực tác dụng lên ${o.vn} có hợp lực bằng 0 (P cân bằng với N), nên ${moving?'vận tốc không đổi: vật chuyển động thẳng đều.':'vật đứng yên.'}`;nt='<b>Các lực cân bằng</b> → vận tốc của vật không thay đổi.'}
+ else if(!A3.sup){ex=`${o.vn[0].toUpperCase()+o.vn.slice(1)} mất điểm tựa, chỉ còn trọng lực P tác dụng. Hợp lực khác 0 hướng xuống nên vận tốc tăng dần theo chiều xuống.`;nt='<b>Không cân bằng</b> → chỉ còn P, vật rơi và vận tốc thay đổi (độ lớn tăng dần).'}
+ else{ex=`Hợp lực F = F tay ≠ 0 (hướng ${Fx>0?'sang phải':'sang trái'}) làm vận tốc của ${o.vn} thay đổi: ${moving&&A3.vx*Fx<0?'chuyển động chậm dần':'chuyển động nhanh dần'} theo chiều của hợp lực. P và N vẫn cân bằng nhau.`;nt='<b>Không cân bằng</b> → hợp lực khác 0 làm thay đổi vận tốc.'}
+ setT('ex3',ex);const n=$('n3');setT('n3',nt);n.className='note '+(bal?'ok':'no');setT('b3run',A3.run?'⏸ Tạm dừng':'▶ Tiếp tục')}
+$('b3run').onclick=()=>A3.run=!A3.run;$('b3reset').onclick=()=>place3(A3.obj,A3.obj==='ball'?2.3:-2);$('b3zero').onclick=()=>A3.hand=0;
+document.querySelectorAll('[data-o3]').forEach(b=>b.onclick=()=>place3(b.dataset.o3,b.dataset.o3==='ball'?2.3:-2));
+function preset3(k){A3.run=true;
+ if(k==='s')place3('book',-2);if(k==='a')place3('pencil',-2);if(k==='b'){place3('pencil',-5.5);A3.hand=2.5}
+ if(k==='c')place3('ball',2.3);if(k==='d'){place3('ball',3.2);A3.y=.8;A3.sup=false}toggleOn('[data-p3]','p3',k)}
+document.querySelectorAll('[data-p3]').forEach(b=>b.onclick=()=>preset3(b.dataset.p3));
+place3('book',-2);
+
+/* ====================================================================
+   TAB 4 – PHÂN TÍCH LỰC THEO HAI PHƯƠNG VUÔNG GÓC
+   Fx = F·cos(β−φ), Fy = F·sin(β−φ) (φ: góc quay của hệ trục so với phương ngang).
+   ==================================================================== */
+const S4=new Scene('c4',{cam:{yaw:.36,pitch:.14,dist:24},yawR:[-.8,.8],pitchR:[-.1,.6]});
+const PP4=.6,A4={F:7,b:40*D2R,phi:0};
+function comp4(){const g=A4.b-A4.phi;return{Fa:A4.F*Math.cos(g),Fb:A4.F*Math.sin(g)}}
+S4.draw=function(){const cam=this.cam;cam.setup(1000,560);this.handles=[];this.bg('#12233d','#0b1424');
+ this.box([0,0,-.2],[21,14.4,.4],[22,44,66]);
+ const zf=.02;for(let i=-16;i<=16;i++){const x=i*PP4*1.0,major=i%5===0;if(Math.abs(x)<10.4)this.line3([x,-7.1,zf],[x,7.1,zf],major?'rgba(150,190,240,.22)':'rgba(150,190,240,.08)',1)}
+ for(let i=-12;i<=12;i++){const y=i*PP4;if(Math.abs(y)<7.1)this.line3([-10.4,y,zf],[10.4,y,zf],i%5===0?'rgba(150,190,240,.22)':'rgba(150,190,240,.08)',1)}
+ const a=[Math.cos(A4.phi),Math.sin(A4.phi),0],b=[-Math.sin(A4.phi),Math.cos(A4.phi),0],z=.06,{Fa,Fb}=comp4(),Fv=[A4.F*PP4*Math.cos(A4.b),A4.F*PP4*Math.sin(A4.b),z];
+ const ta=V.mul(a,Fa*PP4),tb=V.mul(b,Fb*PP4);ta[2]=z;tb[2]=z;
+ /* hai trục */
+ const L=6.8;this.line3([-a[0]*L,-a[1]*L,z],[a[0]*L,a[1]*L,z],'rgba(220,235,255,.55)',2);this.line3([-b[0]*5.8,-b[1]*5.8,z],[b[0]*5.8,b[1]*5.8,z],'rgba(220,235,255,.55)',2);
+ this.arrow([a[0]*6.2,a[1]*6.2,z],[a[0]*7,a[1]*7,z],'#00c5df',{w:3,label:'x',lbl:16,handle:{plane:{p:[0,0,z],n:[0,0,1]},move:w=>{A4.phi=Math.round(Math.atan2(w[1],w[0])*R2D)*D2R;if(A4.phi>Math.PI/2)A4.phi-=Math.PI;if(A4.phi<-Math.PI/2)A4.phi+=Math.PI}}});
+ this.arrow([b[0]*5.4,b[1]*5.4,z],[b[0]*6.1,b[1]*6.1,z],'#28d49a',{w:3,label:'y',lbl:16});
+ /* hình chữ nhật thành phần */
+ const Pt=[[0,0,z],[ta[0],ta[1],z],[Fv[0],Fv[1],z],[tb[0],tb[1],z]];this.poly3(Pt,'rgba(255,211,77,.10)');
+ this.line3(Pt[1],Pt[2],'rgba(255,255,255,.75)',1.6,[6,5]);this.line3(Pt[3],Pt[2],'rgba(255,255,255,.75)',1.6,[6,5]);
+ this.arrow([0,0,z],ta,'#00c5df',{w:5,label:'Fx = '+fmt(Fa,2)+' N',lbl:22,off:[0,-14]});
+ this.arrow([0,0,z],tb,'#28d49a',{w:5,label:'Fy = '+fmt(Fb,2)+' N',lbl:22,off:[0,0]});
+ this.arrow([0,0,z],Fv,'#ff6b6b',{w:6,label:'F = '+fmt(A4.F,1)+' N',lbl:26,handle:{plane:{p:[0,0,z],n:[0,0,1]},move:w=>{
+  A4.F=clamp(Math.round(Math.hypot(w[0],w[1])/PP4*10)/10,.5,9.5);A4.b=Math.round(Math.atan2(w[1],w[0])*R2D)*D2R}}});
+ const g=nrm(A4.b-A4.phi),arc=[];for(let i=0;i<=20;i++){const t=A4.phi+g*i/20;arc.push([1.6*Math.cos(t),1.6*Math.sin(t),z])}this.curve3(arc,'#fff',2);
+ const tm=A4.phi+g/2;this.txt3('θ = '+fmt(g*R2D,0)+'°',[2.4*Math.cos(tm),2.4*Math.sin(tm),z],'#fff',14);this.txt3('O',[-.55,-.5,z],'#fff',15);
+ ui4()};
+function ui4(){const{Fa,Fb}=comp4(),th=nrm(A4.b-A4.phi)*R2D;
+ setT('v4a',fmt(A4.F,1)+' N');setT('v4b',fmt(th,0)+'°');setT('v4c',fmt(Fa,2)+' N');setT('v4d',fmt(Fb,2)+' N');
+ setV('s4F',A4.F);setV('s4b',Math.round(A4.b*R2D));setV('s4p',Math.round(A4.phi*R2D));setT('o4F',fmt(A4.F,1)+' N');setT('o4b',fmt(A4.b*R2D,0)+'°');setT('o4p',fmt(A4.phi*R2D,0)+'°');
+ setT('r4a',fmt(Fa*Fa+Fb*Fb,2)+' N²');setT('r4b',fmt(A4.F*A4.F,2)+' N²');
+ setT('ex4',`Phân tích F thành hai lực vuông góc: Fx = F·cosθ = ${fmt(A4.F,1)}·cos(${fmt(th,0)}°) = <b>${fmt(Fa,2)} N</b>; Fy = F·sinθ = ${fmt(A4.F,1)}·sin(${fmt(th,0)}°) = <b>${fmt(Fb,2)} N</b>. Hai lực này thay thế F và có tác dụng giống hệt F. ${Math.abs(A4.phi)>1e-9?'Chọn hệ trục khác thì hai thành phần khác nhau nhưng tổng vẫn là F.':''}`)}
+$('s4F').oninput=e=>A4.F=+e.target.value;$('s4b').oninput=e=>A4.b=+e.target.value*D2R;$('s4p').oninput=e=>A4.phi=+e.target.value*D2R;$('b4axes').onclick=()=>A4.phi=0;
+
+/* ====================================================================
+   TAB 5 – PHÂN TÍCH TRỌNG LỰC TRÊN MẶT PHẲNG NGHIÊNG NHẴN
+   P1 = P·sinα (dọc mặt nghiêng, hướng xuống), P2 = P·cosα (vuông góc, ép vào mặt nghiêng).
+   Vật giữ yên: N = P2, Fđh = P1. Cắt lò xo: a = P1/m = g·sinα (m = P/g nội bộ).
+   ==================================================================== */
+const S5=new Scene('c5',{cam:{yaw:.45,pitch:.22,dist:26,ty:3.2},yawR:[-.9,.9],pitchR:[.05,.7]});
+const LS=10,BX=5,BL=2.6,BH=1.5,SMIN=1.3,G5=9.8,PP5=.2,L0=3.2;
+const A5={a:30*D2R,P:10,s:0,v:0,mode:'spring',grab:false};
+const seq=()=>{const e=A5.P*Math.sin(A5.a)*.18;return LS-.6-(L0+e)-BL/2};      // vị trí cân bằng khi lò xo giữ vật
+function frame5(){const d=[-Math.cos(A5.a),Math.sin(A5.a),0],n=[Math.sin(A5.a),Math.cos(A5.a),0];return{d,n}}
+S5.update=function(dt){if(A5.mode==='spring'){A5.s=seq();A5.v=0;return}
+ if(A5.grab)return;const a=G5*Math.sin(A5.a);A5.s-=A5.v*dt+.5*a*dt*dt;A5.v+=a*dt;if(A5.s<=SMIN){A5.s=SMIN;A5.v=0}};
+S5.pick=function(sx,sy){if(A5.mode!=='slide')return null;const{d,n}=frame5(),c=V.add([BX,0,0],V.add(V.mul(d,A5.s),V.mul(n,BH/2))),p=this.P(c);
+ if(Math.hypot(p[0]-sx,p[1]-sy)<60)return{pos:c,plane:{p:[0,0,0],n:[0,0,1]},start:()=>{A5.grab=true;A5.v=0},move:w=>{const dd=frame5().d;A5.s=clamp((w[0]-BX)*dd[0]+w[1]*dd[1],SMIN,LS-BL/2-.2);A5.v=0},end:()=>{A5.grab=false}};return null};
+S5.draw=function(){const cam=this.cam;cam.setup(1000,560);this.handles=[];this.bg('#12233d','#0b1424');
+ const{d,n}=frame5(),a=A5.a,B=[BX,0],T=[BX-LS*Math.cos(a),LS*Math.sin(a)],C=[T[0],0];
+ this.box([0,-.3,0],[30,.6,11],[34,52,76]);for(let x=-14;x<=14;x+=2)this.line3([x,.01,-5.4],[x,.01,5.4],'rgba(140,175,220,.1)',1);
+ this.shadowRect([(T[0]+B[0])/2+1,0,0],(B[0]-T[0])/2+1,2.8,.02,0,.25);
+ this.wedge(T,B,C,-2.4,2.4,[120,135,165]);
+ /* vạch chia trên mặt phẳng nghiêng (cho thấy chuyển động) */
+ for(let s=1;s<LS;s+=1){const p0=V.add([BX,0,0],V.mul([d[0],d[1],0],s));this.line3([p0[0],p0[1],-2.4],[p0[0],p0[1],2.4],'rgba(255,255,255,.12)',1)}
+ /* giá treo lò xo tại đỉnh + lò xo */
+ const base=s=>V.add([BX,0,0],V.mul(d,s)),cB=V.add(base(A5.s),V.mul(n,BH/2));
+ this.box(V.add(base(LS-.2),V.mul(n,.75)),[.4,1.5,1.2],[70,80,95],{basis:[d,n,[0,0,1]]});
+ if(A5.mode==='spring'){const p0=V.add(base(LS-.4),V.mul(n,.75)),p1=V.add(base(A5.s+BL/2),V.mul(n,.75)),pts=[],N=16;
+  for(let i=0;i<=N*8;i++){const t=i/(N*8),amp=(i===0||i===N*8)?0:.32,ph=t*N*Math.PI*2;
+   pts.push(V.add(V.add(V.add(p0,V.mul(V.sub(p1,p0),t)),V.mul(n,amp*Math.cos(ph))),[0,0,amp*Math.sin(ph)]))}
+  this.curve3(pts,'#c7d3e6',3);this.curve3(pts,'#7f93b3',1.2)}
+ /* vật */
+ this.shadowRect(V.add([BX,0,0],V.mul(d,A5.s)),BL/2+.3,1.1,.03,-a,.0);
+ this.box(cB,[BL,BH,2.2],[232,150,60],{basis:[d,n,[0,0,1]],colFn:i=>i===1?[250,185,100]:null});
+ /* chốt chặn chân dốc */
+ this.box(V.add(base(SMIN-BL/2-.15),V.mul(n,.35)),[.3,.7,2.4],[200,70,70],{basis:[d,n,[0,0,1]]});
+ /* cung góc α */
+ const arc=[];for(let i=0;i<=24;i++){const t=Math.PI-a*i/24;arc.push([BX+2.6*Math.cos(t),2.6*Math.sin(t),2.45])}this.curve3(arc,'#fff',2);
+ this.txt3('α = '+fmt(a*R2D,0)+'°',[BX-3.2,-.45,2.45],'#fff',15);
+ /* các lực tại tâm vật */
+ const P=A5.P,e=PP5,P1=P*Math.sin(a),P2=P*Math.cos(a),show=id=>$(id).checked,z=[0,0,0];
+ const tipP=V.add(cB,[0,-P*e,0]),tipP1=V.add(cB,V.mul(d,-P1*e)),tipP2=V.add(cB,V.mul(n,-P2*e));
+ if(show('k5C')&&show('k5P')){this.poly3([cB,tipP1,tipP,tipP2].map(p=>[p[0],p[1],2.45]),'rgba(255,211,77,.08)');
+  this.line3([tipP1[0],tipP1[1],2.45],[tipP[0],tipP[1],2.45],'rgba(255,255,255,.6)',1.4,[5,4]);this.line3([tipP2[0],tipP2[1],2.45],[tipP[0],tipP[1],2.45],'rgba(255,255,255,.6)',1.4,[5,4])}
+ const zf=2.45,up=p=>[p[0],p[1],zf],o=up(cB);
+ if(show('k5P'))this.arrow(o,up(tipP),'#ff5d5d',{w:5,label:'P',lbl:16,off:[12,0]});
+ if(show('k5C')){this.arrow(o,up(tipP1),'#ffd34d',{w:5,label:'P₁',lbl:16});this.arrow(o,up(tipP2),'#c3a2ff',{w:5,label:'P₂',lbl:16})}
+ if(show('k5N'))this.arrow(o,up(V.add(cB,V.mul(n,P2*e))),'#00c5df',{w:5,label:'N',lbl:16});
+ if(show('k5K')&&A5.mode==='spring')this.arrow(o,up(V.add(cB,V.mul(d,P1*e))),'#28d49a',{w:5,label:'Fđh',lbl:16});
+ const st5=stop5();if(st5)this.arrow(o,up(V.add(cB,V.mul(d,P1*e))),st5==='hand'?'#ff9a6b':'#ff8f8f',{w:5,label:st5==='hand'?'F giữ (tay)':'F chặn',lbl:18});   // lực của tay/chốt cân bằng P1
+ /* tay nắm kéo đỉnh để đổi α */
+ this.handles.push({pos:[T[0],T[1],2.4],plane:{p:[0,0,2.4],n:[0,0,1]},move:w=>{const al=Math.atan2(w[1],BX-w[0]);A5.a=clamp(Math.round(al*R2D),10,60)*D2R}});
+ const tp=this.P([T[0],T[1],2.4]),x=this.ctx;x.save();x.beginPath();x.arc(tp[0],tp[1],10,0,7);x.fillStyle='rgba(255,255,255,.22)';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.beginPath();x.arc(tp[0],tp[1],4,0,7);x.fillStyle='#00c5df';x.fill();x.restore();
+ ui5()};
+const stop5=()=>A5.mode!=='slide'?null:A5.grab?'hand':(A5.s<=SMIN+1e-9&&A5.v===0)?'stop':null;
+function ui5(){const a=A5.a,P=A5.P,P1=P*Math.sin(a),P2=P*Math.cos(a),sp=A5.mode==='spring';
+ setT('v5a',fmt(a*R2D,0)+'°');setT('v5b',fmt(P,1)+' N');setT('v5c',fmt(P1,2)+' N');setT('v5d',fmt(P2,2)+' N');
+ setV('s5a',Math.round(a*R2D));setV('s5P',P);setT('o5a',fmt(a*R2D,0)+'°');setT('o5P',fmt(P,1)+' N');
+ setT('r5a',fmt(P2,2)+' N');setT('r5b',sp?fmt(P1,2)+' N':'—');setT('r5c',fmt(P1*P1+P2*P2,2)+' N²');setT('r5d',fmt(P*P,2)+' N²');
+ setT('ex5h',sp?'Vật được giữ yên bằng lò xo (Hình 13.10)':'Vật trượt trên mặt phẳng nghiêng nhẵn (Hình 13.9)');
+ setT('ex5',sp?`Phân tích P thành P₂ vuông góc mặt nghiêng (cân bằng với N: N = P₂ = ${fmt(P2,2)} N) và P₁ song song mặt nghiêng (cân bằng với lực đàn hồi lò xo: F<sub>đh</sub> = P₁ = ${fmt(P1,2)} N). Hợp lực bằng 0 nên vật đứng yên.`
+  :stop5()==='stop'?`Vật đã trượt tới chân dốc và bị chốt chặn giữ lại: lực của chốt cân bằng với P₁ = ${fmt(P1,2)} N, P₂ cân bằng với N nên vật đứng yên. Kéo vật lên cao rồi thả để quan sát lại.`
+  :stop5()==='hand'?`Tay đang giữ vật: lực giữ của tay cân bằng với P₁ = ${fmt(P1,2)} N, P₂ cân bằng với N nên vật đứng yên. Thả tay ra, chỉ còn P₁ kéo vật trượt xuống.`
+  :`Sau khi cắt lò xo, P₂ vẫn cân bằng với N nên vật không chuyển động theo phương vuông góc. Chỉ còn P₁ = ${fmt(P1,2)} N kéo vật trượt xuống dọc mặt phẳng nghiêng, vận tốc tăng dần.`);
+ $('b5cut').disabled=!sp;}
+$('s5a').oninput=e=>A5.a=+e.target.value*D2R;$('s5P').oninput=e=>A5.P=+e.target.value;
+$('b5cut').onclick=()=>{A5.mode='slide';A5.s=seq();A5.v=0};$('b5reset').onclick=()=>{A5.mode='spring';A5.v=0;A5.s=seq()};
+A5.s=seq();
+
+/* ---------- vòng lặp ---------- */
+const SC={1:S1,2:S2,3:S3,4:S4,5:S5};scenes.t1=S1;scenes.t2=S2;scenes.t3=S3;scenes.t4=S4;scenes.t5=S5;
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const S=scenes[cur];try{S.update&&S.update(dt);S.draw()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+toggleOn('[data-p2]','p2','free');requestAnimationFrame(loop);
+</script></body></html>

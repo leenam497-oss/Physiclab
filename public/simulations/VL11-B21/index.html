@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 21: Tụ điện – Điện dung</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--yellow:#ffd25a;--red:#ff6b6b;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424;min-height:300px}.stage canvas{display:block;width:100%;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.yellow{color:var(--yellow)}.green{color:var(--green)}.red{color:var(--red)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:15px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select,input[type=number],input[type=text]{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:10px;font:inherit}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:9px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;font:inherit;font-weight:800}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.warn{background:#5a2a2a;border-color:#8a3b3b}.btn.good{background:linear-gradient(100deg,#13a97a,#0b7f66);border-color:#18c493}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.small{padding:7px 10px;font-size:12.5px}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:3px;font-size:16px;font-variant-numeric:tabular-nums}
+.right-section{padding:16px 18px;border-bottom:1px solid var(--line)}.right-section:last-child{border-bottom:0}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52}.ok{color:var(--green)}
+.tblwrap{max-height:290px;overflow:auto;border-radius:8px}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+#cv{cursor:default}.plates canvas{display:block;width:100%;aspect-ratio:520/300;border:1px solid #24324a;border-radius:10px;background:#0d1729}
+.formula{font-family:Cambria,'Times New Roman',serif;font-size:17px;color:#fff;background:#0d1c2c;border:1px solid #15364c;border-radius:9px;padding:8px 12px;margin:6px 0;display:flex;justify-content:space-between;gap:10px}.formula i{color:var(--muted);font:12px Inter,Arial,sans-serif;align-self:center}
+.ex{border:1px solid #26354b;background:#0d1728;border-radius:12px;padding:13px 15px;margin-bottom:13px}.ex h4{margin:0 0 6px;font-size:14px;color:#dff3ff}.ex p{margin:4px 0 8px;color:#b4c3d9;font-size:13px}.ex .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.ex .row input[type=text]{width:130px}.fb{font-size:12.5px;margin-top:8px;min-height:18px}.badge{display:inline-block;font-size:10px;letter-spacing:.6px;font-weight:800;border-radius:20px;padding:3px 8px;margin-left:6px;vertical-align:middle}.b-sgk{background:#2a3a14;color:#c9f07a;border:1px solid #4d6a1d}.b-ai{background:#3a2a14;color:#ffd08a;border:1px solid #6a4a1d}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO</small><h1>VẬT LÍ 11 · BÀI 21: TỤ ĐIỆN</h1><p>Điện dung của tụ điện: Q = C·U · Kết nối tri thức · Đồ họa 2.5D (V2)</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>
+① <b style="display:inline;color:#fff">Kéo tụ</b> từ hộp tụ vào chỗ cắm trên bàn (hoặc bấm vào tụ). ② <b style="display:inline;color:#fff">Xoay núm</b> trên nguồn (giữ chuột và quay quanh núm) hoặc dùng thanh trượt để chọn U. ③ <b style="display:inline;color:#fff">Bấm vào cần gạt công tắc</b> để nối nguồn với tụ. ④ Quan sát vôn kế (U) và đồng hồ đo điện tích (Q), bấm “Ghi số liệu” để lưu từng lần đo sang tab đồ thị. ⑤ Kéo vào nền để xoay góc nhìn, cuộn chuột để phóng to/thu nhỏ.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Thí nghiệm điện dung</button><button class="tab" data-t="t2">02 · Đồ thị Q–U &amp; số liệu</button><button class="tab" data-t="t3">03 · Bài tập &amp; thử thách</button></nav>
+
+<section id="t1"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Nạp điện cho tụ điện bằng nguồn U</h2><span class="tag">KÉO TỤ · XOAY NÚM · BẤM CÔNG TẮC</span></div>
+<div class="stage"><canvas id="cv" width="1000" height="560" aria-label="Mô phỏng 2.5D mạch nạp điện cho tụ"></canvas></div>
+<div class="stats"><div class="stat"><span>Hiệu điện thế giữa hai bản tụ U</span><strong class="cyan" id="stU">—</strong></div><div class="stat"><span>Điện tích của tụ Q</span><strong class="yellow" id="stQ">—</strong></div><div class="stat"><span>Tỉ số Q / U</span><strong class="green" id="stC">—</strong></div></div>
+<div class="explain"><b id="exTitle">Hiện tượng</b><span id="exText"></span></div></div>
+
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">BẢNG</span></div>
+<div class="controls">
+<div class="control"><label for="uSlider">Hiệu điện thế của nguồn U (bổ trợ cho núm xoay) <output id="uOut">36 V</output></label><input id="uSlider" type="range" min="0" max="400" step="1" value="36"></div>
+<div class="btnrow"><button class="btn" id="btnSwitch">Đóng công tắc</button><button class="btn secondary" id="btnDischarge">Xả điện cho tụ</button><button class="btn secondary" id="btnPause">Tạm dừng</button><button class="btn secondary" id="btnReset">↺ Đặt lại</button></div>
+<div class="btnrow"><button class="btn good" id="btnRecord">＋ Ghi số liệu (U, Q)</button><button class="btn secondary" id="btnAuto">Đo tự động 5 điểm</button><button class="btn secondary small" id="btnView">Đặt lại góc nhìn</button><button class="btn warn small hidden" id="btnFix">Thay tụ mới (tụ hỏng)</button></div>
+<div class="plates"><div style="color:#aebdd2;font-size:12.5px;margin:6px 0">Hai bản tụ điện (phóng to): số dấu ± tỉ lệ với điện tích Q</div><canvas id="plateCv" width="520" height="300"></canvas></div>
+<div class="readouts"><div class="readout"><small>Tụ đang dùng (ghi trên vỏ)</small><strong id="rCap">—</strong></div><div class="readout"><small>Hiệu điện thế tối đa cho phép</small><strong id="rUmax">—</strong></div><div class="readout"><small>Nguồn đặt U</small><strong id="rSrc">—</strong></div><div class="readout"><small>Trạng thái công tắc</small><strong id="rSw">Mở</strong></div></div>
+<div class="note"><b>Giả thiết lí tưởng hoá:</b> dây nối và nguồn không có điện trở nên tụ nạp xong tức thời (đoạn tăng dần của U và Q chỉ để quan sát, ở mọi thời điểm vẫn có Q = C·U); tụ không bị rò điện; khi lấy tụ ra khỏi mạch, tụ được xả hết điện. Đồng hồ đo điện tích là dụng cụ lí tưởng hoá. <br><b>Phân biệt:</b> hình tụ điện, nhãn “C – U<sub>max</sub>” và các công thức (21.1), (21.2) lấy từ SGK; bộ dụng cụ nạp điện này là mô hình bổ sung do PhysicsLab thiết kế.</div>
+</div></aside></div></section>
+
+<section id="t2" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Đồ thị Q theo U (từ số liệu đã ghi)</h2><span class="tag">ĐỒ THỊ</span></div>
+<div class="stage"><div class="control" style="max-width:360px"><label for="gSel">Hiển thị</label><select id="gSel"></select></div><canvas id="gv" width="1000" height="560"></canvas></div>
+<div class="explain"><b>Nhận xét</b><span id="gText">Chưa có số liệu. Quay lại tab 01, bấm “Ghi số liệu” hoặc “Đo tự động 5 điểm”.</span></div></div>
+<aside class="panel"><div class="right-section"><h3>Bảng số liệu</h3><div class="tblwrap"><table><thead><tr><th>#</th><th>Tụ</th><th>U (V)</th><th>Q</th><th>Q / U</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="btnrow" style="margin-top:10px"><button class="btn secondary small" id="btnClear">Xóa toàn bộ số liệu</button></div></div>
+<div class="right-section"><h3>Kiến thức cần nhớ</h3>
+<div class="formula"><span>Q = C·U</span><i>(21.1)</i></div><div class="formula"><span>C = Q / U</span><i>(21.2) điện dung của tụ điện</i></div>
+<ul><li>Đơn vị: Q (C), U (V), C (F – fara).</li><li>1 µF = 10<sup>-6</sup> F; 1 nF = 10<sup>-9</sup> F; 1 pF = 10<sup>-12</sup> F.</li><li>Điện dung C đặc trưng cho khả năng tích điện của tụ ở một hiệu điện thế nhất định: Q tỉ lệ thuận với U, tỉ số Q/U không đổi.</li></ul></div></aside></div></section>
+
+<section id="t3" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Bài tập &amp; thử thách</h2><span class="tag">TỰ TÍNH – KIỂM CHỨNG BẰNG MÔ PHỎNG</span></div><div class="controls">
+<div class="ex"><h4>Bài 1 – Tụ ghi 2 µF – 200 V <span class="badge b-sgk">SGK TRANG 84</span></h4>
+<p>a) Đặt vào hai bản tụ hiệu điện thế 36 V. Tính điện tích của tụ tích được.</p><div class="row"><input type="text" id="e1a" placeholder="Q = ? (µC)"><button class="btn small" data-chk="1a">Kiểm tra</button><button class="btn secondary small" data-set="A,36">Kiểm chứng bằng mô phỏng</button></div><div class="fb" id="f1a"></div>
+<p>b) Tính điện tích mà tụ tích được ở hiệu điện thế tối đa cho phép.</p><div class="row"><input type="text" id="e1b" placeholder="Q = ? (µC)"><button class="btn small" data-chk="1b">Kiểm tra</button><button class="btn secondary small" data-set="A,200">Kiểm chứng bằng mô phỏng</button></div><div class="fb" id="f1b"></div></div>
+<div class="ex"><h4>Bài 2 – Hai tụ ghi 2 µF – 350 V và 2,3 µF – 300 V <span class="badge b-sgk">SGK TRANG 84</span></h4>
+<p>Khi đặt ở hiệu điện thế tối đa cho phép, tụ nào tích được điện tích lớn hơn? <i style="color:#8fa3bf">(Ảnh SGK chỉ rõ dữ liệu hai tụ; câu hỏi so sánh được PhysicsLab diễn đạt lại.)</i></p><div class="row"><select id="e2" style="width:210px"><option value="">— Chọn —</option><option value="B">Tụ 2 µF – 350 V</option><option value="C">Tụ 2,3 µF – 300 V</option></select><button class="btn small" data-chk="2">Kiểm tra</button><button class="btn secondary small" data-set="B,350">Kiểm chứng tụ 2 µF – 350 V</button><button class="btn secondary small" data-set="C,300">Kiểm chứng tụ 2,3 µF – 300 V</button></div><div class="fb" id="f2"></div></div>
+<div class="ex"><h4>Bài 3 – Tụ X chưa ghi điện dung <span class="badge b-ai">PHYSICSLAB BỔ SUNG</span></h4>
+<p>Tụ X (ở cuối hộp tụ, nhãn “? µF – 150 V”) có điện dung chưa biết. Hãy đo Q ở một vài giá trị U (có thể dùng “Đo tự động 5 điểm”), rồi tính C = Q/U hoặc tìm hệ số góc của đồ thị Q–U.</p><div class="row"><input type="text" id="e3" placeholder="C = ? (µF)"><button class="btn small" data-chk="3">Kiểm tra</button><button class="btn secondary small" data-set="X,60">Đặt tụ X vào mạch (U = 60 V)</button></div><div class="fb" id="f3"></div></div>
+</div></div>
+<aside class="panel"><div class="right-section"><h3>Gợi ý giải</h3><ul><li>Đổi đơn vị trước khi tính: 1 µF = 10<sup>-6</sup> F; 1 µC = 10<sup>-6</sup> C.</li><li>Dùng Q = C·U với U đúng bằng hiệu điện thế đặt vào tụ.</li><li>Hiệu điện thế ghi trên vỏ tụ là giá trị <b>tối đa</b> được phép đặt vào hai bản; vượt quá thì tụ có thể bị đánh thủng.</li><li>Nút “Kiểm chứng bằng mô phỏng” tự đặt tụ, đặt U và đóng công tắc ở tab 01 để bạn đọc Q trên đồng hồ.</li></ul>
+<div class="note">Dung sai khi chấm đáp án: ±1 % (Bài 1) và ±2 % (Bài 3).</div></div></aside></div></section>
+</main><footer>PhysicsLab · Bài 21 – Tụ điện, phần Điện dung (Kết nối tri thức, Vật lí 11) · Mô phỏng 2.5D V2</footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+/* =====================================================================
+   1. MÔ HÌNH VẬT LÍ (SGK Vật lí 11 – Kết nối tri thức, Bài 21)
+   Q = C·U   (21.1)      C = Q/U   (21.2)
+   SI: Q (C), U (V), C (F). Mọi kết quả hiển thị đều tính từ hai công thức này.
+   ===================================================================== */
+const PHYS={
+  charge:(C,U)=>C*U,                      // (21.1) điện tích Q của tụ có điện dung C khi hiệu điện thế U
+  capacitance:(Q,U)=>Q/U,                 // (21.2) điện dung C = Q/U
+};
+const UMAX_SRC=400;                       // nguồn chỉnh được 0 – 400 V (lí tưởng hoá)
+const RATE=900;                           // V/s: tốc độ tăng/giảm U của tụ – chỉ để quan sát quá trình nạp tức thời
+
+/* ---------- định dạng số / đơn vị (dấu phẩy thập phân kiểu Việt Nam) ---------- */
+function numVN(x,sig){let s=parseFloat(Number(x).toPrecision(sig||4)).toString();if(/e/.test(s))s=Number(x).toFixed(2);return s.replace('.',',');}
+const UNITS_C=[[1,'F'],[1e-3,'mF'],[1e-6,'µF'],[1e-9,'nF'],[1e-12,'pF']];
+const UNITS_Q=[[1,'C'],[1e-3,'mC'],[1e-6,'µC'],[1e-9,'nC'],[1e-12,'pC']];
+function withUnit(x,units,sig){
+  if(!isFinite(x))return '—'; if(x===0)return '0 '+units[0][1]; sig=sig||4; const ax=Math.abs(x);
+  for(let i=0;i<units.length;i++){const k=units[i][0];
+    if(ax>=k*0.99995||i===units.length-1){const r=parseFloat((x/k).toPrecision(sig));
+      if(Math.abs(r)>=1000&&i>0)return numVN(x/units[i-1][0],sig)+' '+units[i-1][1];
+      return numVN(x/k,sig)+' '+units[i][1];}}
+}
+const fmtC=x=>withUnit(x,UNITS_C), fmtQ=x=>withUnit(x,UNITS_Q), fmtV=v=>numVN(Math.round(v*10)/10,4)+' V';
+
+/* ---------- bộ tụ điện (nhãn "C – Umax" như Hình 21.1) ---------- */
+const DEFS=[
+ {id:'A',C:2e-6,   Umax:200,rgb:[36,99,201], r:1.0, h:3.0,lc:'2 µF',  lu:'200 V'},
+ {id:'B',C:2e-6,   Umax:350,rgb:[20,150,160],r:1.0, h:3.0,lc:'2 µF',  lu:'350 V'},
+ {id:'C',C:2.3e-6, Umax:300,rgb:[135,72,192],r:1.0, h:3.1,lc:'2,3 µF',lu:'300 V'},
+ {id:'D',C:4.7e-6, Umax:100,rgb:[205,115,30],r:1.05,h:3.4,lc:'4,7 µF',lu:'100 V'},
+ {id:'E',C:470e-9, Umax:400,rgb:[36,148,90], r:0.85,h:2.3,lc:'470 nF',lu:'400 V'},
+ {id:'F',C:100e-12,Umax:500,rgb:[160,108,66],r:0.6, h:1.4,lc:'100 pF',lu:'500 V'},
+ {id:'X',C:3.3e-6, Umax:150,rgb:[104,116,140],r:1.0,h:2.8,lc:'? µF',  lu:'150 V',mystery:true}
+];
+const SLOT=[3.5,0.5,2.0], SLOT_R=3.0;
+const homePos=i=>[-7.05+i*2.35,0.5,-5.2];
+
+/* ---------- trạng thái ---------- */
+const S={U:36,closed:false,paused:false,caps:[],slotCap:null,discharging:false,drag:null,hover:null,
+  msg:{t:0,text:'',col:'#ffd25a'},auto:{active:false,list:[],i:0,t:0},data:[],time:0,lever:0.95,mysterySolved:false,tab:'t1',ptr:{x:0,y:0}};
+function initCaps(){
+  S.caps=DEFS.map((d,i)=>({def:d,id:d.id,C:d.C,Umax:d.Umax,V:0,broken:false,where:'box',pos:homePos(i).slice(),spark:0,home:homePos(i)}));
+  S.slotCap=null;
+}
+initCaps();
+const capById=id=>S.caps.find(c=>c.id===id);
+
+/* ---------- logic mạch ---------- */
+function toBox(c){ if(S.slotCap===c)S.slotCap=null; c.where='box'; c.V=0; S.discharging=false; }
+function toSlot(c){ if(S.slotCap&&S.slotCap!==c)toBox(S.slotCap); c.where='slot'; S.slotCap=c; S.discharging=false; }
+function setU(v){ S.U=clamp(Math.round(v),0,UMAX_SRC); }
+function setSwitch(b){ S.closed=!!b; if(b)S.discharging=false; }
+function say(text,col){ S.msg.text=text; S.msg.t=3.2; S.msg.col=col||'#ffd25a'; }
+function breakCap(c){ c.broken=true; c.V=0; c.spark=1.4; say('⚡ Tụ bị đánh thủng: U vượt hiệu điện thế tối đa '+c.def.lu+' ghi trên vỏ tụ!','#ff8a8a'); }
+function isStable(){ const c=S.slotCap; if(!c||c.broken)return false; return S.closed? Math.abs(c.V-S.U)<1e-9 : !S.discharging; }
+function readings(){ const c=S.slotCap; if(!c||c.broken)return {cap:c,U:0,Q:0,has:false};
+  return {cap:c,U:c.V,Q:PHYS.charge(c.C,c.V),has:true}; }
+
+function stepSim(dt){
+  S.time+=dt; const c=S.slotCap;
+  if(c&&!c.broken){
+    if(S.closed){ // tụ nối với nguồn: hiệu điện thế giữa hai bản tụ tiến tới U của nguồn
+      const tgt=S.U;
+      if(c.V<tgt)c.V=Math.min(tgt,c.V+RATE*dt); else if(c.V>tgt)c.V=Math.max(tgt,c.V-RATE*dt);
+      if(c.V>c.Umax+1e-9)breakCap(c);
+    }else if(S.discharging){ c.V=Math.max(0,c.V-RATE*dt); if(c.V===0)S.discharging=false; }
+  }
+  // đo tự động
+  const a=S.auto;
+  if(a.active){
+    if(!c||c.broken){a.active=false;}
+    else{ if(!S.closed)setSwitch(true);
+      if(S.U!==a.list[a.i])setU(a.list[a.i]);
+      if(isStable()){ a.t+=dt; if(a.t>0.45){ recordData(true); a.i++; a.t=0; if(a.i>=a.list.length){a.active=false;say('Đã đo xong '+a.list.length+' điểm – xem tab 02 để vẽ đồ thị.','#7dffb4');} } } else a.t=0;
+    }
+  }
+}
+function animate(dt){
+  for(const c of S.caps){
+    let tgt; if(c.where==='drag')tgt=S.drag.target; else tgt=(c.where==='slot')?SLOT:c.home;
+    const k=1-Math.exp(-(c.where==='drag'?22:13)*dt);
+    for(let i=0;i<3;i++)c.pos[i]+=(tgt[i]-c.pos[i])*k;
+    if(c.spark>0)c.spark=Math.max(0,c.spark-dt);
+  }
+  const tl=S.closed?0:0.95; S.lever+=(tl-S.lever)*(1-Math.exp(-18*dt));
+  if(S.msg.t>0)S.msg.t=Math.max(0,S.msg.t-dt);
+}
+function advance(dt){ animate(dt); if(!S.paused)stepSim(dt); }
+
+/* ---------- số liệu ---------- */
+function recordData(silent){
+  const r=readings(); if(!r.has){ if(!silent)say('Cần có tụ trong mạch và đã tích điện để ghi số liệu.'); return false; }
+  if(!isStable()){ if(!silent)say('Chờ số chỉ ổn định rồi hãy ghi.'); return false; }
+  if(r.U<=0){ if(!silent)say('U = 0 nên chưa có điểm đo. Hãy chọn U > 0 rồi đóng công tắc.'); return false; }
+  if(S.data.some(d=>d.id===r.cap.id&&Math.abs(d.U-r.U)<1e-9)){ if(!silent)say('Điểm đo này (cùng tụ, cùng U) đã được ghi.'); return false; }
+  S.data.push({id:r.cap.id,U:r.U,Q:r.Q}); refreshData(); if(!silent)say('Đã ghi: U = '+fmtV(r.U)+', Q = '+fmtQ(r.Q),'#7dffb4'); return true;
+}
+function startAuto(){
+  const c=S.slotCap; if(!c||c.broken){say('Hãy đặt một tụ còn tốt vào mạch trước.');return;}
+  const Ue=Math.min(c.Umax,UMAX_SRC); S.auto.list=[1,2,3,4,5].map(k=>Math.round(Ue*k/5)); S.auto.i=0; S.auto.t=0; S.auto.active=true; S.paused=false; say('Đang đo tự động 5 điểm…','#7dd8ff');
+}
+const cancelAuto=()=>{S.auto.active=false;};
+function nameOf(id){const c=capById(id);return c.def.lc+' – '+c.def.lu;}
+function capRowLabel(id){const c=capById(id);return c.def.mystery?(S.mysterySolved?'Tụ X ('+nameOf(id)+')':'Tụ X (? µF – '+c.def.lu+')'):nameOf(id);}
+function qOverU(d){ const c=capById(d.id); return (c.def.mystery&&!S.mysterySolved)?'tự tính':fmtC(PHYS.capacitance(d.Q,d.U)); }
+function refreshData(){
+  const tb=$('tbody'); tb.innerHTML=''; S.data.forEach((d,i)=>{const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+(i+1)+'</td><td>'+capRowLabel(d.id)+'</td><td>'+numVN(d.U,4)+'</td><td>'+fmtQ(d.Q)+'</td><td class="ok">'+qOverU(d)+'</td>';tb.appendChild(tr);});
+  const sel=$('gSel'), cur=sel.value, ids=[...new Set(S.data.map(d=>d.id))];
+  sel.innerHTML='<option value="all">Tất cả các tụ đã đo (trục Q: µC)</option>'+ids.map(id=>'<option value="'+id+'">'+capRowLabel(id)+'</option>').join('');
+  sel.value=(cur&&(cur==='all'||ids.includes(cur)))?cur:(ids.length===1?ids[0]:'all');
+  drawGraph();
+}
+
+/* =====================================================================
+   2. ĐỒ HỌA 2.5D (phép chiếu phối cảnh tự viết, không cần thư viện ngoài)
+   ===================================================================== */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const cam={yaw:0,pitch:0.68,dist:32,tx:0,ty:1.6,tz:0.6,f:960,cx:500,cy:300};
+const CAM0={yaw:0,pitch:0.68,dist:32};
+let CP=[0,0,0],CF=[0,0,-1],CR=[1,0,0],CU=[0,1,0];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+function camUpdate(){
+  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  CP=[cam.tx+cam.dist*Math.sin(cam.yaw)*cp, cam.ty+cam.dist*sp, cam.tz+cam.dist*Math.cos(cam.yaw)*cp];
+  CF=norm(sub([cam.tx,cam.ty,cam.tz],CP)); CR=norm(cross(CF,[0,1,0])); CU=cross(CR,CF);
+}
+function P(p){const v=sub(p,CP),x=dot(v,CR),y=dot(v,CU),z=dot(v,CF),s=cam.f/z;return [cam.cx+x*s,cam.cy-y*s,z,s];}
+function rayPlaneY(mx,my,h){const d=add(add(CF,mul(CR,(mx-cam.cx)/cam.f)),mul(CU,(cam.cy-my)/cam.f));const t=(h-CP[1])/d[1];return add(CP,mul(d,t));}
+const LIGHT=norm([-0.45,0.85,0.4]);
+function faceColor(rgb,n){const k=0.4+0.62*Math.max(0,dot(n,LIGHT));return 'rgb('+Math.min(255,rgb[0]*k|0)+','+Math.min(255,rgb[1]*k|0)+','+Math.min(255,rgb[2]*k|0)+')';}
+function box(x0,x1,y0,y1,z0,z1,rgb){const E='rgba(0,0,0,.38)';return [
+ {p:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],n:[0,1,0]},{p:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],n:[0,0,1]},
+ {p:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],n:[0,0,-1]},{p:[[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]],n:[1,0,0]},
+ {p:[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],n:[-1,0,0]}].map(f=>{f.rgb=rgb;f.edge=E;return f;});}
+function cyl(cx,y0,cz,r,h,rgb,seg,topRgb){seg=seg||30;const F=[],top=[];
+  for(let i=0;i<seg;i++){const a0=i/seg*TAU,a1=(i+1)/seg*TAU,am=(a0+a1)/2;
+    F.push({p:[[cx+r*Math.sin(a0),y0,cz+r*Math.cos(a0)],[cx+r*Math.sin(a1),y0,cz+r*Math.cos(a1)],[cx+r*Math.sin(a1),y0+h,cz+r*Math.cos(a1)],[cx+r*Math.sin(a0),y0+h,cz+r*Math.cos(a0)]],n:[Math.sin(am),0,Math.cos(am)],rgb:rgb});
+    top.push([cx+r*Math.sin(a0),y0+h,cz+r*Math.cos(a0)]);}
+  F.push({p:top,n:[0,1,0],rgb:topRgb||rgb});return F;}
+function drawFaces(faces){
+  const L=[];for(const f of faces){let c=[0,0,0];for(const p of f.p){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2];}c=mul(c,1/f.p.length);
+    if(dot(f.n,sub(CP,c))<=0)continue;const q=f.p.map(P);let z=0;for(const a of q)z+=a[2];L.push({q,z:z/q.length,f});}
+  L.sort((a,b)=>b.z-a.z);
+  for(const it of L){ctx.beginPath();it.q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();
+    const col=faceColor(it.f.rgb,it.f.n);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=it.f.edge||col;ctx.lineWidth=it.f.edge?1:0.9;ctx.stroke();}
+}
+function poly3(pts,fill,stroke,lw){ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}}
+function line3(a,b,col,w){const p=P(a),q=P(b);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();}
+function onPlane(o,ex,ey,K,fn){const a=P(o),b=P(add(o,ex)),c=P(add(o,ey));ctx.save();ctx.transform((b[0]-a[0])/K,(b[1]-a[1])/K,(c[0]-a[0])/K,(c[1]-a[1])/K,a[0],a[1]);fn();ctx.restore();}
+function fitText(t,x,y,maxW,size,font){ctx.font='bold '+size+'px '+font;const w=ctx.measureText(t).width;if(w>maxW)ctx.font='bold '+(size*maxW/w)+'px '+font;ctx.fillText(t,x,y);}
+const MONO='Consolas,"Courier New",monospace',SANS='Segoe UI,Arial,sans-serif';
+
+/* ---------- các vật thể trong cảnh ---------- */
+const KNOB=[-11.75,5.0,-0.7];
+const knobAng=()=>(S.U/UMAX_SRC*270-135)*Math.PI/180;       // 0 V ↔ −135°, 400 V ↔ +135°
+function drawTable(){
+  const T=[[-16,0,-9],[16,0,-9],[16,0,9],[-16,0,9]];
+  poly3(T,'#17243a','#2a3d5c',1.5);
+  ctx.save();ctx.globalAlpha=.55;for(let x=-16;x<=16;x+=2)line3([x,0,-9],[x,0,9],'#223552',1);for(let z=-9;z<=9;z+=2)line3([-16,0,z],[16,0,z],'#223552',1);ctx.restore();
+  poly3([[-16,0,9],[16,0,9],[16,-0.9,9],[-16,-0.9,9]],'#0f1a2b','#2a3d5c',1.5);
+  poly3([[16,0,-9],[16,0,9],[16,-0.9,9],[16,-0.9,-9]],'#0c1524',null);
+}
+function shadowCyl(x,z,r,y,len){ctx.beginPath();for(let t=0;t<=4;t++){const o=len*t/4;for(let i=0;i<=20;i++){const a=i/20*TAU;const q=P([x+0.75*o+r*Math.sin(a),y,z-0.5*o+r*Math.cos(a)]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.closePath();}ctx.fillStyle='rgba(0,0,0,.34)';ctx.fill('nonzero');}
+function contact(x0,x1,z0,z1,y){poly3([[x0-.35,y,z0-.35],[x1+.45,y,z0-.35],[x1+.45,y,z1+.4],[x0-.35,y,z1+.4]],'rgba(0,0,0,.28)',null);}
+function drawSource(){
+  const x0=-14,x1=-9.5,z0=-3,z1=1.5,H=5; contact(x0,x1,z0,z1,0.01);
+  drawFaces(box(x0,x1,0,H,z0,z1,[44,62,98]));
+  const zf=z1+0.02, lx=x0+0.2, ly=H-0.4;
+  onPlane([lx,ly,zf],[1,0,0],[0,-1,0],40,()=>{
+    ctx.fillStyle='#9fb3d1';ctx.font='bold 9.5px '+SANS;ctx.fillText('NGUỒN ĐIỆN MỘT CHIỀU',4,12);
+    ctx.fillStyle='#04100f';ctx.fillRect(2,24,4.1*40-4,56);ctx.strokeStyle='#4b6a86';ctx.lineWidth=2;ctx.strokeRect(2,24,4.1*40-4,56);
+    ctx.fillStyle='#37f0c8';ctx.textAlign='right';fitText('U = '+numVN(S.U,4)+' V',4.1*40-12,64,4.1*40-24,34,MONO);ctx.textAlign='left';
+    ctx.fillStyle='#7f93b1';ctx.font='9px '+SANS;ctx.fillText('chỉnh 0 – 400 V',6,96);
+    const post=(ux,col,sym)=>{const px=ux*40,py=(ly-1.0)*40;ctx.beginPath();ctx.arc(px,py,12,0,TAU);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fillStyle='#222';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px '+SANS;ctx.textAlign='center';ctx.fillText(sym,px,py-17);ctx.textAlign='left';};
+    post(-13-lx,'#d9443d','−');post(-10.5-lx,'#d9443d','+');
+  });
+  // nhận lại màu: cực − màu xanh dương
+  onPlane([lx,ly,zf],[1,0,0],[0,-1,0],40,()=>{const px=(-13-lx)*40,py=(ly-1.0)*40;ctx.beginPath();ctx.arc(px,py,12,0,TAU);ctx.fillStyle='#2f6fd0';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fillStyle='#222';ctx.fill();});
+  // núm chỉnh U (kéo quay trực tiếp)
+  const hov=S.hover&&S.hover.type==='knob'||(S.drag&&S.drag.type==='knob');
+  for(let i=0;i<=8;i++){const a=(-135+i*33.75)*Math.PI/180,ca=Math.sin(a),sa=-Math.cos(a);
+    line3([KNOB[0]+1.25*ca,5.02,KNOB[2]+1.25*sa],[KNOB[0]+1.5*ca,5.02,KNOB[2]+1.5*sa],i%2?'#6d86a8':'#c5d6ee',i%2?1:2);}
+  onPlane([KNOB[0]-1.1,5.03,KNOB[2]+2.25],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='#bcd0ea';ctx.font='bold 11px '+SANS;ctx.fillText('0',0,0);ctx.fillText('400 V',42,0);});
+  onPlane([KNOB[0]-1.0,5.03,KNOB[2]-1.9],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='#8fa6c6';ctx.font='10px '+SANS;ctx.fillText('NÚM CHỈNH U',0,0);});
+  drawFaces(cyl(KNOB[0],5.0,KNOB[2],1.0,0.5,hov?[120,170,215]:[88,110,142],32,hov?[160,205,240]:[120,142,176]));
+  const a=knobAng(),pt=[KNOB[0]+0.92*Math.sin(a),5.52,KNOB[2]-0.92*Math.cos(a)];
+  line3([KNOB[0],5.52,KNOB[2]],pt,'#ff5a4d',4);
+  if(hov){poly3(Array.from({length:40},(_,i)=>[KNOB[0]+1.7*Math.sin(i/40*TAU),5.04,KNOB[2]+1.7*Math.cos(i/40*TAU)]),null,'rgba(0,229,255,.85)',2);}
+}
+function drawTray(){
+  contact(-8.2,8.2,-6.8,-3.6,0.01);
+  drawFaces(box(-8.2,8.2,0,0.5,-6.8,-3.6,[40,56,86]));
+  for(let i=0;i<DEFS.length;i++){const h=homePos(i);poly3(Array.from({length:20},(_,k)=>[h[0]+0.55*Math.sin(k/20*TAU),0.505,h[2]+0.55*Math.cos(k/20*TAU)]),'#0b1424',null);}
+  onPlane([-8.0,0.51,-3.85],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='#9fb6d6';ctx.font='bold 11px '+SANS;ctx.fillText('HỘP TỤ ĐIỆN  –  kéo (hoặc bấm) một tụ vào chỗ cắm',0,0);});
+}
+function drawSocket(){
+  contact(0.3,6.7,0.7,3.3,0.01);
+  drawFaces(box(0.3,6.7,0,0.5,0.7,3.3,[44,62,98]));
+  const near=S.drag&&S.drag.type==='cap'&&Math.hypot(S.drag.cap.pos[0]-SLOT[0],S.drag.cap.pos[2]-SLOT[2])<SLOT_R;
+  if(!S.slotCap||near){const pulse=0.5+0.5*Math.sin(performance.now()/260);
+    poly3(Array.from({length:40},(_,i)=>[SLOT[0]+1.6*Math.sin(i/40*TAU),0.52,SLOT[2]+1.6*Math.cos(i/40*TAU)]),near?'rgba(0,229,255,.22)':'rgba(0,229,255,'+(0.05+0.08*pulse)+')','rgba(0,229,255,'+(near?1:0.5+0.4*pulse)+')',2);}
+  // dải kim loại nối chân tụ
+  drawFaces(box(1.0,3.05,0.5,0.58,1.85,2.15,[190,170,110]).concat(box(3.95,6.0,0.5,0.58,1.85,2.15,[190,170,110])));
+  drawFaces(cyl(1.0,0.5,2.0,0.26,0.65,[205,185,120],14).concat(cyl(6.0,0.5,2.0,0.26,0.65,[205,185,120],14)));
+  onPlane([0.5,0.51,3.15],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='#9fb6d6';ctx.font='bold 11px '+SANS;ctx.fillText('CHỖ CẮM TỤ ĐIỆN',0,0);});
+  if(!S.slotCap){onPlane([2.2,0.52,-0.1+1.0],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='rgba(120,235,255,.9)';ctx.font='bold 12px '+SANS;ctx.fillText('Kéo tụ vào đây',0,0);});}
+  // dấu + − ở hai cực tụ khi đã tích điện (mức đậm theo U/Umax)
+  const c=S.slotCap;if(c&&!c.broken&&c.V>0){const k=Math.min(1,0.35+0.65*c.V/c.Umax);
+    onPlane([1.0,1.9,2.0],[1,0,0],[0,-1,0],40,()=>{ctx.fillStyle='rgba(255,110,110,'+k+')';ctx.font='bold 24px '+SANS;ctx.textAlign='center';ctx.fillText('+',0,0);});
+    onPlane([6.0,1.9,2.0],[1,0,0],[0,-1,0],40,()=>{ctx.fillStyle='rgba(110,175,255,'+k+')';ctx.font='bold 24px '+SANS;ctx.textAlign='center';ctx.fillText('−',0,0);});}
+}
+const LEV={px:-6.6,py:1.25,pz:2.0,L:3.1};
+const leverTip=()=>[LEV.px+LEV.L*Math.cos(S.lever),LEV.py+LEV.L*Math.sin(S.lever),LEV.pz];
+function drawSwitchBase(){
+  contact(-7.5,-2.7,1.2,2.8,0.01);
+  drawFaces(box(-7.5,-2.7,0,0.45,1.2,2.8,[60,66,84]));
+  drawFaces(cyl(-6.6,0.45,2.0,0.24,0.8,[200,200,210],14).concat(cyl(-3.5,0.45,2.0,0.24,0.8,[200,200,210],14)));
+  onPlane([-7.3,0.46,3.1],[1,0,0],[0,0,1],40,()=>{ctx.fillStyle='#9fb6d6';ctx.font='bold 11px '+SANS;ctx.fillText('CÔNG TẮC (bấm cần gạt)',0,0);});
+}
+function drawLever(){
+  const tip=leverTip(),hov=(S.hover&&S.hover.type==='switch');
+  line3([LEV.px,LEV.py,LEV.pz],tip,'rgba(0,0,0,.45)',9);
+  line3([LEV.px,LEV.py,LEV.pz],tip,hov?'#fff':'#cfd8e6',6);
+  const p=P(tip);ctx.beginPath();ctx.arc(p[0],p[1],0.55*p[3],0,TAU);ctx.fillStyle=S.closed?'#2fd08c':'#d9443d';ctx.fill();ctx.strokeStyle=hov?'#fff':'#111';ctx.lineWidth=hov?3:2;ctx.stroke();
+  const q=P([LEV.px,LEV.py,LEV.pz]);ctx.beginPath();ctx.arc(q[0],q[1],0.3*q[3],0,TAU);ctx.fillStyle='#9aa6ba';ctx.fill();
+}
+function meter(x0,x1,label,text,col){
+  const z0=0,z1=3,H=4; contact(x0,x1,z0,z1,0.01); drawFaces(box(x0,x1,0,H,z0,z1,[52,56,74]));
+  const w=(x1-x0)-0.4; onPlane([x0+0.2,H-0.35,z1+0.02],[1,0,0],[0,-1,0],40,()=>{
+    ctx.fillStyle='#a9b8d0';ctx.font='bold 9.5px '+SANS;ctx.fillText(label,2,10);
+    ctx.fillStyle='#04100f';ctx.fillRect(0,18,w*40,60);ctx.strokeStyle='#4b6a86';ctx.lineWidth=2;ctx.strokeRect(0,18,w*40,60);
+    ctx.fillStyle=col;ctx.textAlign='right';fitText(text,w*40-8,62,w*40-18,30,MONO);ctx.textAlign='left';});
+}
+function drawMeters(){
+  const r=readings(),c=S.slotCap;
+  const vt=c&&!c.broken?numVN(Math.round(r.U*10)/10,4)+' V':(c&&c.broken?'ERR':'— V');
+  const qt=c&&!c.broken?fmtQ(r.Q):(c&&c.broken?'ERR':'— C');
+  meter(12.2,15.4,'ĐO ĐIỆN TÍCH Q',qt,'#7de1ff'); meter(8.4,11.6,'VÔN KẾ (đo U)',vt,'#ffe27a');
+  for(const [ux,col,sym] of [[9.2,'#d9443d','+'],[10.8,'#2f6fd0','−']]){onPlane([ux,0.9,3.03],[1,0,0],[0,-1,0],40,()=>{ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 13px '+SANS;ctx.textAlign='center';ctx.fillText(sym,0,-13);});}
+}
+function wire(pts,col,glow){
+  const q=pts.map(P);const path=()=>{ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));};
+  const w=0.14*q[Math.floor(q.length/2)][3];ctx.lineJoin='round';ctx.lineCap='round';
+  path();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=w+3;ctx.stroke();
+  path();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();
+  if(glow){path();ctx.strokeStyle='rgba(120,255,235,.55)';ctx.lineWidth=Math.max(1.2,w*0.4);ctx.stroke();}
+}
+function drawWires(){
+  const g=S.closed;
+  wire([[-10.5,1.0,1.55],[-10.5,0.8,2.0],[-8.5,0.7,2.0],[-6.6,1.25,2.0]],'#d9443d',g);
+  wire([[-3.5,1.25,2.0],[-1.2,0.9,2.0],[1.0,1.15,2.0]],'#d9443d',g);
+  wire([[-13,1.0,1.55],[-13,0.5,4.8],[7.4,0.5,4.8],[7.4,0.6,2.0],[6.0,1.15,2.0]],'#2f6fd0',g);
+  wire([[9.2,0.9,3.05],[9.2,0.5,3.8],[1.0,0.5,3.8],[1.0,1.15,2.0]],'#e6c34a',false);
+  wire([[10.8,0.9,3.05],[10.8,0.5,4.3],[6.0,0.5,4.3],[6.0,1.15,2.0]],'#e6c34a',false);
+}
+function outlineCyl(c,col){const x=c.pos[0],z=c.pos[2],y0=c.pos[1]+0.45,y1=y0+c.def.h,r=c.def.r;
+  poly3(Array.from({length:32},(_,i)=>[x+r*Math.sin(i/32*TAU),y1,z+r*Math.cos(i/32*TAU)]),null,col,2.5);
+  poly3(Array.from({length:32},(_,i)=>[x+r*Math.sin(i/32*TAU),y0,z+r*Math.cos(i/32*TAU)]),null,col,2.5);
+  const a=Math.atan2(CP[0]-x,CP[2]-z)+Math.PI/2;for(const s of [-1,1]){const px=x+r*Math.sin(a)*s,pz=z+r*Math.cos(a)*s;line3([px,y0,pz],[px,y1,pz],col,2.5);}}
+function drawCap(c){
+  const [x,y,z]=c.pos,d=c.def,r=d.r,h=d.h,y0=y+0.45;
+  line3([x-0.32,y,z],[x-0.32,y+0.55,z],'#cfd6e0',2.5);line3([x+0.32,y,z],[x+0.32,y+0.55,z],'#cfd6e0',2.5);
+  const rgb=c.broken?[48,42,40]:d.rgb;
+  drawFaces(cyl(x,y0,z,r,h,rgb,30,c.broken?[28,24,24]:[Math.min(255,rgb[0]+40),Math.min(255,rgb[1]+40),Math.min(255,rgb[2]+40)]));
+  // dải kim loại ở đỉnh
+  poly3(Array.from({length:30},(_,i)=>[x+r*0.78*Math.sin(i/30*TAU),y0+h+0.01,z+r*0.78*Math.cos(i/30*TAU)]),null,'rgba(255,255,255,.28)',1.2);
+  if(!c.broken){const ph=Math.atan2(CP[0]-x,CP[2]-z),ex=[Math.cos(ph),0,-Math.sin(ph)],O=[x+(r+0.015)*Math.sin(ph),y0+h*0.52,z+(r+0.015)*Math.cos(ph)];
+    const fs=r>0.9?0.46:(r>0.7?0.4:0.34);
+    onPlane(O,ex,[0,-1,0],40,()=>{ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold '+(fs*40)+'px '+SANS;ctx.fillText(d.lc,0,-fs*40*0.15);ctx.font='bold '+(fs*40*0.9)+'px '+SANS;ctx.fillStyle='#ffe9a6';ctx.fillText(d.lu,0,fs*40*1.05);});
+  }else{ onPlane([x,y0+h*0.5,z+r+0.02],[1,0,0],[0,-1,0],40,()=>{ctx.fillStyle='#ff9a8a';ctx.textAlign='center';ctx.font='bold 17px '+SANS;ctx.fillText('HỎNG',0,6);}); }
+  const hov=(S.hover&&S.hover.type==='cap'&&S.hover.cap===c)||(S.drag&&S.drag.cap===c);if(hov)outlineCyl(c,'rgba(0,229,255,.95)');
+  if(c.spark>0){const t=c.spark,top=[x,y0+h,z];const flash=Math.min(1,t*1.6);
+    for(let i=0;i<9;i++){const a=Math.random()*TAU,l=0.7+Math.random()*1.4;let p=top.slice();for(let k=0;k<3;k++){const q=[p[0]+Math.sin(a)*l/3+(Math.random()-.5)*.5,p[1]+(Math.random()-.2)*l/3,p[2]+Math.cos(a)*l/3+(Math.random()-.5)*.5];line3(p,q,'rgba(255,240,150,'+flash+')',2.2);p=q;}}
+    const q=P(top);const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],2.2*q[3]);g.addColorStop(0,'rgba(255,240,170,'+0.8*flash+')');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.fillRect(q[0]-3*q[3],q[1]-3*q[3],6*q[3],6*q[3]);}
+}
+function render(){
+  const w=cv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1),bw=Math.round(w*dpr);
+  if(cv.width!==bw){cv.width=bw;cv.height=Math.round(bw*560/1000);}
+  const sc=cv.width/1000;ctx.setTransform(sc,0,0,sc,0,0);
+  camUpdate();
+  const bg=ctx.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#0e1a2e');bg.addColorStop(1,'#0a1220');ctx.fillStyle=bg;ctx.fillRect(0,0,1000,560);
+  drawTable();
+  const st=[{d:P([-11.75,2,-0.7])[2],fn:drawSource},{d:P([0,0,-5.2])[2],fn:drawTray},{d:P([3.5,0,2])[2],fn:drawSocket},{d:P([-5,0,2])[2],fn:drawSwitchBase},{d:P([10,0,1.5])[2],fn:drawMeters}];
+  st.sort((a,b)=>b.d-a.d).forEach(o=>o.fn());
+  for(const c of S.caps){const lift=Math.max(0,c.pos[1]-0.5);const onTray=c.pos[2]<-3.4&&Math.abs(c.pos[0])<8.2;shadowCyl(c.pos[0],c.pos[2],c.def.r*(1+0.1*lift),(onTray&&lift<0.2?0.52:0.02)+0.0,c.def.h*0.28*(1+0.2*lift));}
+  drawWires();
+  const dyn=S.caps.map(c=>({d:P([c.pos[0],c.pos[1]+c.def.h/2,c.pos[2]])[2],fn:()=>drawCap(c)}));dyn.push({d:P([-5,1.2,2])[2]+0.01,fn:drawLever});
+  dyn.sort((a,b)=>b.d-a.d).forEach(o=>o.fn());
+  // chú thích tụ khi rê chuột
+  if(S.hover&&S.hover.type==='cap'&&!S.drag){const c=S.hover.cap,t=(c.def.mystery&&!S.mysterySolved)?'Tụ X: C = ? · U tối đa '+c.def.lu:'C = '+c.def.lc+' · U tối đa '+c.def.lu;ctx.font='bold 12px '+SANS;const tw=ctx.measureText(t).width+16,tx=clamp(S.ptr.x+14,6,994-tw),ty=clamp(S.ptr.y-34,6,520);
+    ctx.fillStyle='rgba(8,20,36,.94)';ctx.strokeStyle='#00b9d6';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(tx,ty,tw,24,6);ctx.fill();ctx.stroke();ctx.fillStyle='#eaffff';ctx.fillText(t,tx+8,ty+16);}
+  if(S.msg.t>0){const a=Math.min(1,S.msg.t*1.5);ctx.globalAlpha=a;ctx.font='bold 14px '+SANS;const t=S.msg.text,tw=Math.min(960,ctx.measureText(t).width+28);ctx.fillStyle='rgba(10,24,40,.95)';ctx.strokeStyle=S.msg.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(500-tw/2,12,tw,32,8);ctx.fill();ctx.stroke();ctx.fillStyle=S.msg.col;ctx.textAlign='center';ctx.fillText(t,500,33);ctx.textAlign='left';ctx.globalAlpha=1;}
+  if(S.paused){ctx.fillStyle='rgba(255,210,90,.95)';ctx.font='bold 13px '+SANS;ctx.fillText('ĐANG TẠM DỪNG',16,28);}
+  ctx.fillStyle='rgba(145,162,188,.8)';ctx.font='11px '+SANS;ctx.fillText('Kéo nền: xoay góc nhìn · Cuộn chuột: phóng to/thu nhỏ',16,548);
+}
+
+/* =====================================================================
+   3. TƯƠNG TÁC TRỰC TIẾP (chuột & cảm ứng)
+   ===================================================================== */
+function mpos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*560/r.height};}
+function capHit(c,m,pad){const x=c.pos[0],z=c.pos[2],y0=c.pos[1]+0.45,h=c.def.h,r=c.def.r,b=P([x,y0,z]),t=P([x,y0+h,z]),rp=r*b[3]+pad;
+  return m.x>=Math.min(b[0],t[0])-rp&&m.x<=Math.max(b[0],t[0])+rp&&m.y>=Math.min(b[1],t[1])-rp*0.55&&m.y<=Math.max(b[1],t[1])+rp*0.55;}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=clamp(((p.x-a[0])*dx+(p.y-a[1])*dy)/l,0,1);return Math.hypot(p.x-(a[0]+t*dx),p.y-(a[1]+t*dy));}
+function pick(m,touch){
+  const pad=touch?14:4;
+  const k=P([KNOB[0],5.5,KNOB[2]]);if(Math.hypot(m.x-k[0],(m.y-k[1])*1.5)<1.5*k[3]+pad)return {type:'knob'};
+  const tip=P(leverTip()),pv=P([LEV.px,LEV.py,LEV.pz]);if(Math.hypot(m.x-tip[0],m.y-tip[1])<0.7*tip[3]+pad||segDist(m,pv,tip)<0.35*tip[3]+pad)return {type:'switch'};
+  let best=null,bz=1e9;for(const c of S.caps){if(capHit(c,m,pad)){const z=P([c.pos[0],c.pos[1]+c.def.h/2,c.pos[2]])[2];if(z<bz){bz=z;best=c;}}}
+  if(best)return {type:'cap',cap:best};
+  return null;
+}
+let gesture=null;
+cv.addEventListener('pointerdown',e=>{
+  const m=mpos(e);S.ptr=m;camUpdate();const hit=pick(m,e.pointerType==='touch');cv.setPointerCapture(e.pointerId);
+  if(hit&&hit.type==='knob'){cancelAuto();S.drag={type:'knob',prev:knobAng()};gesture={kind:'knob'};}
+  else if(hit&&hit.type==='switch'){gesture={kind:'switch',x:m.x,y:m.y,moved:false};}
+  else if(hit&&hit.type==='cap'){const c=hit.cap;cancelAuto();const wasSlot=(c.where==='slot');
+    const p=rayPlaneY(m.x,m.y,c.pos[1]+0.45+c.def.h/2);const off=[c.pos[0]-p[0],c.pos[2]-p[2]];
+    gesture={kind:'cap',cap:c,x:m.x,y:m.y,moved:false,off,from:c.where,wasSlot};
+    S.drag={type:'cap',cap:c,target:c.pos.slice()};}
+  else{gesture={kind:'cam',x:m.x,y:m.y,yaw:cam.yaw,pitch:cam.pitch};}
+  e.preventDefault();
+});
+cv.addEventListener('pointermove',e=>{
+  const m=mpos(e);S.ptr=m;camUpdate();
+  if(!gesture){const h=e.pointerType==='touch'?null:pick(m,false);S.hover=h;cv.style.cursor=h?(h.type==='cap'?'grab':'pointer'):'default';return;}
+  if(gesture.kind==='knob'){const p=rayPlaneY(m.x,m.y,5.5);let a=Math.atan2(p[0]-KNOB[0],-(p[2]-KNOB[2]))*180/Math.PI;
+    const prev=S.drag.prev*180/Math.PI;if(Math.abs(a)>135)a=prev>0?135:-135;S.drag.prev=a*Math.PI/180;setU((a+135)/270*UMAX_SRC);}
+  else if(gesture.kind==='switch'){if(Math.hypot(m.x-gesture.x,m.y-gesture.y)>6)gesture.moved=true;}
+  else if(gesture.kind==='cap'){
+    if(Math.hypot(m.x-gesture.x,m.y-gesture.y)>5&&!gesture.moved){gesture.moved=true;const c=gesture.cap;
+      if(c.where==='slot'){S.slotCap=null;S.discharging=false;} c.where='drag'; cv.style.cursor='grabbing';}
+    if(gesture.moved){const c=gesture.cap,p=rayPlaneY(m.x,m.y,2.2);
+      S.drag.target=[clamp(p[0]+gesture.off[0],-15,15),2.2,clamp(p[2]+gesture.off[1],-8,8)];}
+  }
+  else if(gesture.kind==='cam'){cam.yaw=clamp(gesture.yaw-(m.x-gesture.x)*0.006,-0.62,0.62);cam.pitch=clamp(gesture.pitch+(m.y-gesture.y)*0.005,0.32,1.0);}
+});
+function endGesture(e){
+  if(!gesture)return;const g=gesture;gesture=null;
+  if(g.kind==='switch'&&!g.moved){cancelAuto();setSwitch(!S.closed);}
+  else if(g.kind==='cap'){const c=g.cap;
+    if(!g.moved){ // bấm: chuyển qua lại giữa hộp và chỗ cắm
+      if(g.from==='slot'){toBox(c);} else toSlot(c);
+    }else{
+      const x=c.pos[0],z=c.pos[2];const tx=S.drag.target[0],tz=S.drag.target[2];
+      if(Math.hypot(tx-SLOT[0],tz-SLOT[2])<SLOT_R)toSlot(c); else toBox(c);
+    }
+  }
+  S.drag=null;
+}
+cv.addEventListener('pointerup',endGesture);cv.addEventListener('pointercancel',endGesture);
+cv.addEventListener('pointerleave',()=>{if(!gesture)S.hover=null;});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*(1+Math.sign(e.deltaY)*0.06),22,42);},{passive:false});
+cv.addEventListener('dblclick',()=>{Object.assign(cam,CAM0);});
+
+/* ---------- nút điều khiển ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x==b);$(x.dataset.t).classList.toggle('hidden',x!=b);});if(S.tab==='t2')drawGraph();});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+$('uSlider').oninput=e=>{cancelAuto();setU(+e.target.value);};
+$('btnSwitch').onclick=()=>{cancelAuto();setSwitch(!S.closed);};
+$('btnDischarge').onclick=()=>{cancelAuto();const c=S.slotCap;if(!c||c.broken||c.V===0){say('Chưa có điện tích để xả.');return;}setSwitch(false);S.discharging=true;say('Đã ngắt nguồn và nối hai bản tụ để xả điện.','#7dd8ff');};
+$('btnPause').onclick=()=>{S.paused=!S.paused;$('btnPause').textContent=S.paused?'Tiếp tục':'Tạm dừng';};
+$('btnReset').onclick=()=>{cancelAuto();initCaps();S.closed=false;S.discharging=false;S.paused=false;S.U=36;$('btnPause').textContent='Tạm dừng';say('Đã đặt lại thí nghiệm (số liệu đã ghi được giữ nguyên).','#7dd8ff');};
+$('btnRecord').onclick=()=>recordData(false);
+$('btnAuto').onclick=startAuto;
+$('btnView').onclick=()=>Object.assign(cam,CAM0);
+$('btnFix').onclick=()=>{for(const c of S.caps){c.broken=false;c.V=0;}say('Đã thay các tụ hỏng bằng tụ mới.','#7dffb4');};
+$('btnClear').onclick=()=>{S.data=[];refreshData();$('gText').textContent='Chưa có số liệu. Quay lại tab 01, bấm “Ghi số liệu” hoặc “Đo tự động 5 điểm”.';};
+
+/* =====================================================================
+   4. HAI BẢN TỤ (2.5D) – số dấu ± tỉ lệ với Q
+   ===================================================================== */
+const pc=$('plateCv'),pctx=pc.getContext('2d');
+const halton=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b);}return r;};
+const HPTS=Array.from({length:40},(_,i)=>[halton(i+1,2),halton(i+1,3)]);
+function niceUp(x){const e=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,2,5,10])if(m*e>=x*0.9999)return m*e;return 10*e;}
+function symbolsFor(c,Q){const Qu=niceUp(c.C*c.Umax/36);let n=Math.round(Q/Qu);if(Q>0&&n<1)n=1;return {n:Math.min(40,n),Qu};}
+function drawPlates(){
+  const w=pc.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1),bw=Math.round(w*dpr);if(pc.width!==bw){pc.width=bw;pc.height=Math.round(bw*300/520);}
+  const g=pctx;g.setTransform(pc.width/520,0,0,pc.width/520,0,0);g.clearRect(0,0,520,300);
+  const gr=g.createLinearGradient(0,0,0,300);gr.addColorStop(0,'#0f1c31');gr.addColorStop(1,'#0a1322');g.fillStyle=gr;g.fillRect(0,0,520,300);
+  const r=readings(),c=S.slotCap,ox=46,oy=-30,y0=88,y1=252,xL=130,xR=330,T=7;
+  const pt=(x,u,v)=>[x+u*ox,y0+v*(y1-y0)+u*oy];
+  const plate=(x,col,front)=>{const a=pt(x,0,0),b=pt(x,1,0),cc=pt(x,1,1),d=pt(x,0,1);
+    g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]+T,b[1]);g.lineTo(cc[0]+T,cc[1]);g.lineTo(cc[0],cc[1]);g.closePath();g.fillStyle='#46556e';g.fill();
+    g.beginPath();g.moveTo(d[0],d[1]);g.lineTo(cc[0],cc[1]);g.lineTo(cc[0]+T,cc[1]);g.lineTo(d[0]+T,d[1]);g.closePath();g.fillStyle='#3a475e';g.fill();
+    g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#9fb4d2';g.lineWidth=1.2;g.stroke();};
+  plate(xL,'#5d6f8c');plate(xR,'#5d6f8c');
+  if(!c){g.fillStyle='#8ea3c2';g.font='13px '+SANS;g.textAlign='center';g.fillText('Chưa có tụ điện trong mạch',260,278);g.textAlign='left';return;}
+  if(c.broken){g.fillStyle='#ff9a8a';g.font='bold 14px '+SANS;g.textAlign='center';g.fillText('Tụ bị đánh thủng – không còn tích điện',260,278);g.textAlign='left';return;}
+  const {n,Qu}=symbolsFor(c,r.Q);
+  g.font='bold 17px '+SANS;g.textAlign='center';
+  for(let i=0;i<n;i++){const [u,v]=HPTS[i],uu=0.1+0.8*u,vv=0.08+0.84*v;const a=pt(xL,uu,vv),b=pt(xR,uu,vv);
+    g.fillStyle='#ff7a7a';g.fillText('+',a[0],a[1]+6);g.fillStyle='#6fb4ff';g.fillText('−',b[0],b[1]+6);}
+  // hiệu điện thế giữa hai bản
+  const ya=y0-6,xa=xL+ox+T+3,xb=xR+ox-4;g.strokeStyle='#ffe27a';g.fillStyle='#ffe27a';g.lineWidth=1.6;g.beginPath();g.moveTo(xa,ya-28+0);g.lineTo(xb,ya-28);g.stroke();
+  g.beginPath();g.moveTo(xa,ya-28);g.lineTo(xa+8,ya-33);g.lineTo(xa+8,ya-23);g.fill();g.beginPath();g.moveTo(xb,ya-28);g.lineTo(xb-8,ya-33);g.lineTo(xb-8,ya-23);g.fill();
+  g.font='bold 15px '+SANS;g.fillText('U = '+fmtV(r.U),(xa+xb)/2,ya-36);
+  g.font='bold 13px '+SANS;g.fillStyle='#ff9a9a';g.fillText('+Q = '+fmtQ(r.Q),xL+ox/2,278);g.fillStyle='#8cc3ff';g.fillText('−Q',xR+ox/2,278);
+  g.fillStyle='#8ea3c2';g.font='11px '+SANS;g.textAlign='left';g.fillText('Mỗi dấu ± ứng với '+fmtQ(Qu)+' (tụ này tối đa ≈ 36 dấu)',10,16);
+  g.textAlign='left';
+}
+
+/* =====================================================================
+   5. ĐỒ THỊ Q – U (vẽ từ số liệu đã ghi)
+   ===================================================================== */
+const gv=$('gv'),gctx=gv.getContext('2d');
+function niceStep(range,n){const raw=range/n,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e;return (f<1.5?1:f<3?2:f<7?5:10)*e;}
+function drawGraph(){
+  const w=gv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1),bw=Math.round(w*dpr);if(gv.width!==bw){gv.width=bw;gv.height=Math.round(bw*560/1000);}
+  const g=gctx;g.setTransform(gv.width/1000,0,0,gv.width/1000,0,0);g.fillStyle='#0d1729';g.fillRect(0,0,1000,560);
+  const sel=$('gSel').value||'all';const ids=[...new Set(S.data.map(d=>d.id))];const show=sel==='all'?ids:[sel];
+  const L=84,R=30,Tp=30,B=70,W=1000-L-R,H=560-Tp-B;
+  const pts=S.data.filter(d=>show.includes(d.id));
+  let Qs=1e-6,Qn='µC';
+  if(sel!=='all'&&pts.length){const mq=Math.max(...pts.map(d=>d.Q));[Qs,Qn]=mq>=1e-3?[1e-3,'mC']:mq>=1e-6?[1e-6,'µC']:mq>=1e-9?[1e-9,'nC']:[1e-12,'pC'];}
+  const xmaxD=pts.length?Math.max(...pts.map(d=>d.U)):100,ymaxD=pts.length?Math.max(...pts.map(d=>d.Q/Qs)):100;
+  const sx=niceStep(xmaxD*1.1,8),sy=niceStep(ymaxD*1.1,7);const xm=Math.ceil(xmaxD*1.08/sx)*sx,ym=Math.ceil(ymaxD*1.08/sy)*sy;
+  const X=u=>L+u/xm*W,Y=q=>Tp+H-q/ym*H;
+  g.font='12px '+SANS;g.lineWidth=1;
+  for(let u=0;u<=xm+1e-9;u+=sx){g.strokeStyle=u===0?'#7f93b1':'#22324b';g.beginPath();g.moveTo(X(u),Tp);g.lineTo(X(u),Tp+H);g.stroke();g.fillStyle='#a9b8d0';g.textAlign='center';g.fillText(numVN(u,4),X(u),Tp+H+18);}
+  for(let q=0;q<=ym+1e-9;q+=sy){g.strokeStyle=q===0?'#7f93b1':'#22324b';g.beginPath();g.moveTo(L,Y(q));g.lineTo(L+W,Y(q));g.stroke();g.fillStyle='#a9b8d0';g.textAlign='right';g.fillText(numVN(q,4),L-8,Y(q)+4);}
+  g.fillStyle='#dff3ff';g.font='bold 13px '+SANS;g.textAlign='center';g.fillText('Hiệu điện thế U (V)',L+W/2,Tp+H+44);
+  g.save();g.translate(22,Tp+H/2);g.rotate(-Math.PI/2);g.fillText('Điện tích Q ('+Qn+')',0,0);g.restore();
+  if(!pts.length){g.fillStyle='#7f93b1';g.font='15px '+SANS;g.textAlign='center';g.fillText('Chưa có số liệu – hãy ghi số liệu ở tab 01',L+W/2,Tp+H/2);$('gText').textContent='Chưa có số liệu. Quay lại tab 01, bấm “Ghi số liệu” hoặc “Đo tự động 5 điểm”.';return;}
+  const COL=['#ffd25a','#00c5df','#ff7a7a','#7dffb4','#c79bff','#ff9f5a','#9fb4d2'];
+  let texts=[],leg=[];
+  show.forEach((id,k)=>{const col=COL[DEFS.findIndex(d=>d.id===id)%COL.length],P_=S.data.filter(d=>d.id===id),c=capById(id);
+    // đường thẳng qua gốc: hệ số góc bình phương tối thiểu Σ(QU)/ΣU²
+    const slope=P_.reduce((s,d)=>s+d.Q*d.U,0)/P_.reduce((s,d)=>s+d.U*d.U,0);
+    g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));const ue=Math.min(xm,ym*Qs/slope);g.lineTo(X(ue),Y(slope*ue/Qs));g.stroke();
+    P_.forEach(d=>{g.beginPath();g.arc(X(d.U),Y(d.Q/Qs),5.5,0,TAU);g.fillStyle=col;g.fill();g.strokeStyle='#08121f';g.lineWidth=1.5;g.stroke();});
+    leg.push([col,capRowLabel(id)]);
+    const hide=c.def.mystery&&!S.mysterySolved;
+    const dev=Math.max(...P_.map(d=>Math.abs(d.Q/d.U-slope)/slope));
+    if(P_.length>=2)texts.push(capRowLabel(id)+': '+P_.length+' điểm nằm trên đường thẳng qua gốc O (lệch tối đa '+numVN(dev*100,2)+' %) ⇒ Q tỉ lệ thuận với U; hệ số góc ΔQ/ΔU '+(hide?'là điện dung C cần tính.':'= '+fmtC(slope)+' = C.'));
+    else texts.push(capRowLabel(id)+': mới có 1 điểm – hãy ghi thêm ở các U khác để thấy đường thẳng qua gốc O.');
+  });
+  // chú thích
+  g.textAlign='left';g.font='12px '+SANS;leg.forEach((l,i)=>{g.fillStyle=l[0];g.beginPath();g.arc(L+16,Tp+16+i*20,5,0,TAU);g.fill();g.fillStyle='#dff3ff';g.fillText(l[1],L+28,Tp+20+i*20);});
+  $('gText').innerHTML=texts.join('<br>')+(sel==='all'?'<br>Đường dốc hơn ứng với tụ có điện dung lớn hơn: cùng U thì tích được Q lớn hơn.':'');
+}
+$('gSel').onchange=drawGraph;
+
+/* =====================================================================
+   6. BÀI TẬP
+   ===================================================================== */
+const toNum=s=>parseFloat(String(s).replace(',','.').replace(/[^0-9.\-eE]/g,''));
+function fb(id,ok,html){const e=$(id);e.className='fb '+(ok?'ok':'red');e.innerHTML=html;}
+function checkEx(k){
+  if(k==='1a'||k==='1b'){const U=k==='1a'?36:200,Qc=PHYS.charge(2e-6,U)*1e6,v=toNum($('e'+k).value);
+    if(!isFinite(v))return fb('f'+k,false,'Hãy nhập số (đơn vị µC).');
+    fb('f'+k,Math.abs(v-Qc)/Qc<=0.01,Math.abs(v-Qc)/Qc<=0.01?'✔ Đúng. Q = C·U = 2·10⁻⁶ F × '+U+' V = '+numVN(Qc/1e6,4)+' C = '+numVN(Qc,4)+' µC.':'✘ Chưa đúng. Gợi ý: Q = C·U, đổi 2 µF = 2·10⁻⁶ F rồi nhân với U = '+U+' V.');}
+  else if(k==='2'){const v=$('e2').value;if(!v)return fb('f2',false,'Hãy chọn một tụ.');const QB=PHYS.charge(2e-6,350)*1e6,QC=PHYS.charge(2.3e-6,300)*1e6;
+    fb('f2',v==='B','Ở U tối đa: tụ 2 µF – 350 V có Q = 2·10⁻⁶ × 350 = '+numVN(QB,4)+' µC; tụ 2,3 µF – 300 V có Q = 2,3·10⁻⁶ × 300 = '+numVN(QC,4)+' µC. '+(v==='B'?'✔ Đúng: tụ 2 µF – 350 V tích được điện tích lớn hơn.':'✘ Chưa đúng: tụ 2 µF – 350 V mới tích được điện tích lớn hơn dù điện dung nhỏ hơn.'));}
+  else if(k==='3'){const X=capById('X').C*1e6,v=toNum($('e3').value);if(!isFinite(v))return fb('f3',false,'Hãy nhập số (đơn vị µF).');
+    const ok=Math.abs(v-X)/X<=0.02;if(ok){S.mysterySolved=true;capById('X').def.lc=numVN(X,4)+' µF';refreshData();}
+    fb('f3',ok,ok?'✔ Đúng. C = Q/U = '+numVN(X,4)+' µF. Nhãn tụ X được giải mã.':'✘ Chưa đúng. Gợi ý: lấy Q chia cho U ở mỗi lần đo (hoặc tìm hệ số góc của đồ thị Q–U) – chú ý đơn vị của Q.');}
+}
+document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>checkEx(b.dataset.chk));
+function setupExperiment(id,U){cancelAuto();const c=capById(id);if(c.broken){c.broken=false;c.V=0;}
+  if(S.slotCap&&S.slotCap!==c)toBox(S.slotCap);c.V=(S.slotCap===c)?c.V:0;toSlot(c);setU(U);setSwitch(true);
+  document.querySelector('[data-t=t1]').click();say('Đã thiết lập: tụ '+c.def.lc+' – '+c.def.lu+', U = '+U+' V, công tắc đóng.','#7dd8ff');}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const [id,U]=b.dataset.set.split(',');setupExperiment(id,+U);});
+
+/* =====================================================================
+   7. CẬP NHẬT GIAO DIỆN + VÒNG LẶP
+   ===================================================================== */
+const cache={};function setT(id,v,cls){if(cache[id]!==v){cache[id]=v;$(id).textContent=v;}}
+function updateUI(){
+  const r=readings(),c=S.slotCap;
+  const mys=c&&c.def.mystery&&!S.mysterySolved;
+  setT('stU',r.has?fmtV(r.U):'—');setT('stQ',r.has?fmtQ(r.Q):'—');
+  setT('stC',r.has&&r.U>0?(mys?'tự tính':fmtC(PHYS.capacitance(r.Q,r.U))):'—');
+  setT('rCap',c?(mys?'? µF – '+c.def.lu:c.def.lc+' – '+c.def.lu):'Chưa có tụ');setT('rUmax',c?c.def.lu:'—');setT('rSrc',fmtV(S.U));setT('rSw',S.closed?'Đóng':'Mở');
+  setT('uOut',fmtV(S.U));if(document.activeElement!==$('uSlider')||+$('uSlider').value!==S.U)$('uSlider').value=S.U;
+  setT('btnSwitch',S.closed?'Mở công tắc':'Đóng công tắc');
+  $('btnFix').classList.toggle('hidden',!S.caps.some(x=>x.broken));
+  $('btnAuto').disabled=S.auto.active;
+  // giải thích hiện tượng
+  let t,tt='Hiện tượng';
+  if(!c)t='Chưa có tụ trong mạch. Kéo một tụ từ hộp tụ vào chỗ cắm (hoặc bấm vào tụ), xoay núm chọn U rồi đóng công tắc.';
+  else if(c.broken){tt='Tụ bị đánh thủng';t='Hiệu điện thế đặt vào vượt quá giá trị tối đa ghi trên vỏ tụ ('+c.def.lu+') nên tụ bị hỏng. Hãy bấm “Thay tụ mới” và đặt U ≤ '+c.def.lu+'.';}
+  else if(!S.closed&&c.V===0)t='Công tắc đang mở nên tụ chưa được tích điện. Bấm vào cần gạt (hoặc nút “Đóng công tắc”) để nguồn U = '+fmtV(S.U)+' nạp điện cho tụ '+c.def.lc+'.';
+  else{const Cs=mys?'C':c.def.lc;
+    t='Khi U = '+fmtV(r.U)+' thì điện tích của tụ là Q = C·U = '+(mys?'C × '+fmtV(r.U)+' = '+fmtQ(r.Q):c.def.lc+' × '+fmtV(r.U)+' = '+fmtQ(r.Q))+'. '+
+      (r.U>0?(mys?'Hãy lấy Q chia cho U để tìm C.':'Tỉ số Q/U = '+fmtC(PHYS.capacitance(r.Q,r.U))+' đúng bằng điện dung ghi trên tụ.'):'')+
+      (!S.closed?' (Công tắc đã mở: tụ cô lập, điện tích giữ nguyên; bấm “Xả điện cho tụ” để xả.)':'');
+    if(r.U>=c.Umax-1e-9)t+=' U đang ở giá trị tối đa cho phép của tụ.';}
+  setT('exTitle',tt);setT('exText',t);
+  drawPlates();
+}
+let lastT=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;advance(dt);render();updateUI();if(S.tab==='t2'&&!cache.gdone){}requestAnimationFrame(frame);}
+refreshData();
+requestAnimationFrame(frame);
+
+/* giao diện thử nghiệm / kiểm thử tự động */
+window.PL={PHYS,S,DEFS,cam,capById,setU,setSwitch,placeCap:id=>{toSlot(capById(id));},toBox,recordData,startAuto,readings,
+  advance:(sec)=>{const n=Math.round(sec*60);for(let i=0;i<n;i++)advance(1/60);},render,camUpdate,P,pick,fmtQ,fmtC,fmtV,setMystery:C=>{capById('X').C=C;},checkEx,setupExperiment,drawGraph,refreshData};
+</script></body></html>

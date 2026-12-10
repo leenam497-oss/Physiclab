@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Cấu tạo bên trong Mặt Trời · PhysicsLab</title>
+<style>
+:root{
+  --bg:#03050b; --panel:rgba(9,13,25,.94); --line:rgba(120,170,255,.16); --line2:rgba(120,170,255,.32);
+  --txt:#dfe8f7; --dim:#8c9bb7; --acc:#5cd0ff; --warm:#ffb347;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden;
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:grid;height:100%;grid-template-columns:304px minmax(0,1fr) 348px;grid-template-areas:"left stage right"}
+aside{background:var(--panel);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#2b3a5a transparent;position:relative;z-index:3}
+#left{grid-area:left;border-right:1px solid var(--line);padding:16px 16px 20px}
+#right{grid-area:right;border-left:1px solid var(--line);padding:16px 18px 20px}
+#stage{grid-area:stage;position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#0a1022 0%,#03050b 70%)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+.brand{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--acc);text-transform:uppercase}
+h1{font-size:19px;line-height:1.2;margin:7px 0 2px;font-weight:650;letter-spacing:.01em}
+.sub{color:var(--dim);font-size:12.5px}
+section{margin-top:18px}
+h2.sec{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:9px;
+  display:flex;align-items:center;gap:8px}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.seg button{border:0;background:transparent;border-radius:7px;padding:8px 4px;font-size:12.5px;color:var(--dim);transition:.15s}
+.seg button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.seg button.on{background:linear-gradient(180deg,#1f4a66,#173850);color:#fff;box-shadow:0 0 0 1px rgba(92,208,255,.5) inset}
+.sl{display:block;margin-top:12px;font-size:12.5px;color:var(--dim)}
+.sl span{display:flex;justify-content:space-between}
+.sl b{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+input[type=range]{width:100%;margin-top:6px;accent-color:var(--acc);height:20px}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;color:var(--dim);cursor:pointer}
+.chk input{margin-top:3px;accent-color:var(--acc)}
+.grp{font-size:11.5px;color:var(--dim);margin:10px 0 5px;display:flex;justify-content:space-between}
+.grp i{font-style:normal;opacity:.7}
+ul#list{list-style:none;display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 8px 7px 10px;border:1px solid var(--line);border-radius:9px;
+  background:rgba(255,255,255,.025);cursor:pointer;transition:.15s;border-left:3px solid var(--c)}
+.row:hover,.row.hover{background:rgba(255,255,255,.07)}
+.row.sel{background:rgba(92,208,255,.12);border-color:rgba(92,208,255,.55);border-left-color:var(--c);box-shadow:0 0 14px rgba(92,208,255,.12)}
+.row.hid{opacity:.45}
+.row .n{font:600 11px ui-monospace,Menlo,monospace;color:var(--dim);width:14px}
+.row .t{line-height:1.25}
+.row .t b{display:block;font-weight:600;font-size:13.5px}
+.row .t small{color:var(--dim);font-size:11.5px}
+.eye{border:0;background:transparent;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--dim)}
+.eye:hover{background:rgba(255,255,255,.08);color:#fff}
+.eye svg{width:18px;height:18px}
+.eye .x{display:none}
+.row.hid .eye .o{display:none}.row.hid .eye .x{display:block}
+.tg{display:flex;flex-direction:column;gap:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);cursor:pointer;font-size:13px;user-select:none}
+.sw .k{width:34px;height:19px;border-radius:99px;background:#2a3550;position:relative;transition:.2s;flex:none}
+.sw .k::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#aab7d3;transition:.2s}
+.sw.on .k{background:#1d6f95}.sw.on .k::after{left:17px;background:#fff}
+#reset{margin-top:10px;width:100%;padding:10px;border-radius:9px;border:1px solid rgba(255,179,71,.55);background:rgba(255,179,71,.09);color:#ffd9a0;font-weight:600;letter-spacing:.02em}
+#reset:hover{background:rgba(255,179,71,.18)}
+details{margin-top:16px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02)}
+summary{padding:9px 11px;cursor:pointer;font-size:12.5px;color:var(--dim)}
+details[open] summary{color:var(--txt)}
+details ul{padding:2px 12px 12px 28px;font-size:12px;color:#aebbd4;display:flex;flex-direction:column;gap:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* info */
+.card{--c:#fff;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:3px 9px}
+.card h2{font-size:22px;margin:10px 0 2px;line-height:1.15;font-weight:650}
+.card h2 small{display:block;font-size:12.5px;font-weight:500;color:var(--dim);letter-spacing:.06em;margin-top:3px}
+.radbar{margin:14px 0 4px}
+.radbar .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line2)}
+.radbar .bar i{display:block;height:100%;opacity:.45;transition:.2s}
+.radbar .bar i.on{opacity:1;box-shadow:0 0 10px currentColor inset}
+.radbar .ax{display:flex;justify-content:space-between;font:10.5px ui-monospace,Menlo,monospace;color:var(--dim);margin-top:4px}
+.radbar .cap{font-size:11px;color:var(--dim);margin-top:3px}
+dl{margin-top:12px}
+dt{font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin:14px 0 4px}
+dd{color:#cfd9ec;font-size:13.2px}
+dd.temp{font:600 15px ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.note{margin-top:16px;padding:10px 12px;border-radius:9px;border:1px dashed rgba(255,179,71,.5);background:rgba(255,179,71,.06);font-size:12px;color:#f3d9ac}
+.note b{color:#ffcf85}
+.note+.note{margin-top:8px;border-color:rgba(92,208,255,.45);background:rgba(92,208,255,.06);color:#bfe9fb}
+.note+.note b{color:#7fdcff}
+.empty p{color:#b9c6de;font-size:13.2px;margin-top:10px}
+.order{margin:12px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.order li{display:flex;gap:8px;align-items:center}
+.order li span.s{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--dim);width:60px;flex:none}
+/* overlays */
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+#leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#leaders line{stroke:rgba(210,230,255,.55);stroke-width:1}
+#leaders line.sel{stroke:#5cd0ff;stroke-width:1.5}
+#leaders circle{fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:1}
+.chip{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:600;padding:4px 10px 4px 8px;border-radius:7px;
+  background:rgba(6,10,20,.82);border:1px solid var(--line2);border-left:3px solid var(--c);backdrop-filter:blur(4px);display:none;color:#eaf1ff;will-change:transform}
+.chip.sel{border-color:#5cd0ff;background:rgba(12,40,60,.9);color:#fff}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;pointer-events:none;font-size:12px;color:#7f8fae;white-space:nowrap;
+  padding:5px 12px;border-radius:99px;background:rgba(5,8,16,.55)}
+#scale{position:absolute;left:12px;top:12px;max-width:330px;z-index:2;pointer-events:none;font-size:11.5px;color:#a6b4cf;padding:8px 11px;border-radius:9px;
+  background:rgba(5,8,16,.66);border:1px solid var(--line)}
+#scale b{color:#ffcf85}
+#toast{position:absolute;left:50%;bottom:46px;transform:translate(-50%,20px);opacity:0;z-index:5;pointer-events:none;transition:.3s;
+  padding:8px 14px;border-radius:9px;background:rgba(12,40,60,.95);border:1px solid #5cd0ff;font-size:12.5px;max-width:80%}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#loader{position:absolute;inset:0;z-index:20;background:#03050b;display:grid;place-items:center;text-align:center;color:#9fb0cf;transition:opacity .5s}
+#loader.done{opacity:0;pointer-events:none}
+#loader .ring{width:44px;height:44px;border-radius:50%;border:3px solid #1b2742;border-top-color:#ffb347;animation:sp 1s linear infinite;margin:0 auto 14px}
+#loader.err .ring{display:none}#loader.err{color:#ffb3a0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:1040px){
+  #app{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(190px,44%);grid-template-areas:"stage stage" "left right"}
+  #left{border-right:1px solid var(--line);border-top:1px solid var(--line)}
+  #right{border-left:0;border-top:1px solid var(--line)}
+  #scale{display:none}
+}
+@media (max-width:640px){
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(200px,46%);grid-template-areas:"stage" "left"}
+  #right{position:absolute;right:0;top:0;width:min(320px,86%);height:50%;z-index:6;border:1px solid var(--line);border-radius:0 0 0 12px;
+    transform:translateX(100%);transition:.25s}
+  #right.show{transform:none}
+  #hint{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script>
+window.addEventListener('load',function(){setTimeout(function(){
+  if(!window.__sunReady){
+    var l=document.getElementById('loader');if(!l)return;l.classList.add('err');
+    document.getElementById('loaderMsg').textContent='Không tải được thư viện Three.js (cần kết nối tới cdn.jsdelivr.net) hoặc trình duyệt không hỗ trợ WebGL/ES modules.';
+  }},9000);});
+</script>
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <div class="brand">PhysicsLab · Thiên văn</div>
+    <h1>Cấu tạo bên trong Mặt Trời</h1>
+    <p class="sub">Mô phỏng 3D tương tác – 3 vùng bên trong và 3 lớp khí quyển</p>
+
+    <section>
+      <h2 class="sec">Chế độ xem</h2>
+      <div class="seg" id="modes">
+        <button data-mode="whole" class="on">Nguyên vẹn</button>
+        <button data-mode="slice">Cắt lớp</button>
+        <button data-mode="explode">Tách lớp</button>
+      </div>
+      <label class="sl"><span>Mức cắt (góc nêm) <b id="vCut">0°</b></span>
+        <input id="rCut" type="range" min="0" max="270" step="5" value="0"></label>
+      <label class="sl"><span>Mức tách lớp theo bán kính <b id="vExp">0%</b></span>
+        <input id="rExp" type="range" min="0" max="100" step="1" value="0"></label>
+      <label class="chk"><input type="checkbox" id="cHalf" checked><span>Chỉ cắt nửa trên (mặt cắt kiểu ⅛ hình cầu). Bỏ chọn để cắt xuyên cả hai bán cầu.</span></label>
+    </section>
+
+    <section>
+      <h2 class="sec">Sáu vùng cấu tạo</h2>
+      <div id="listWrap"></div>
+    </section>
+
+    <section>
+      <h2 class="sec">Hiển thị</h2>
+      <div class="tg">
+        <div class="sw on" id="swLabels" role="switch" aria-checked="true" tabindex="0"><span>Nhãn tên lớp</span><span class="k"></span></div>
+        <div class="sw on" id="swMotion" role="switch" aria-checked="true" tabindex="0"><span>Hiệu ứng chuyển động</span><span class="k"></span></div>
+      </div>
+      <button id="reset">⟲ Reset mô hình</button>
+    </section>
+
+    <details>
+      <summary>Chú giải hiệu ứng minh họa</summary>
+      <ul>
+        <li><b>Lõi:</b> <span style="color:#ff6a55">●</span> proton, <span style="color:#fff3b0">✦</span> chớp sáng = phản ứng nhiệt hạch, <span style="color:#66d9ff">●</span> hạt nhân heli, <span style="color:#fff7a0">·</span> photon gamma.</li>
+        <li><b>Vùng bức xạ:</b> chấm sáng = photon, đường mảnh = quỹ đạo “đi bộ ngẫu nhiên” (số bước được rút gọn rất nhiều).</li>
+        <li><b>Vùng đối lưu:</b> mũi tên vàng/cam = plasma nóng đi lên; mũi tên xanh lam = vật chất nguội đi xuống (màu minh họa).</li>
+        <li><b>Quang quyển:</b> hạt granule, vết đen và tối rìa được sinh bằng shader, không phải ảnh chụp.</li>
+        <li><b>Sắc quyển:</b> gai sắc quyển và tai lửa màu hồng đỏ (phát xạ Hα).</li>
+        <li><b>Nhật hoa:</b> vòng cung, tia và dải sáng nối theo đường sức từ; ranh giới ngoài thực tế không rõ ràng.</li>
+      </ul>
+    </details>
+  </aside>
+
+  <main id="stage">
+    <canvas id="c" tabindex="0" aria-label="Mô hình 3D cấu tạo Mặt Trời"></canvas>
+    <div id="labels"><svg id="leaders"></svg></div>
+    <div id="scale"><b>Tỷ lệ:</b> lõi (0–0,25 R☉), vùng bức xạ (0,25–0,713 R☉) và vùng đối lưu (0,713–1,0 R☉) đúng tỷ lệ bán kính thực. Quang quyển, sắc quyển và nhật hoa được <b>phóng đại độ dày</b> để dễ quan sát (tỷ lệ minh họa).</div>
+    <div id="hint">Kéo để xoay · Cuộn / chụm tay để thu phóng · Nhấn vào một lớp để chọn</div>
+    <div id="toast"></div>
+    <div id="loader"><div><div class="ring"></div><div id="loaderMsg">Đang khởi tạo mô hình 3D…</div></div></div>
+  </main>
+
+  <aside id="right"><div id="info"></div></aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ============================================================
+   DỮ LIỆU KHOA HỌC  (R☉ = 695 700 km)
+   Bán kính lõi / vùng bức xạ / vùng đối lưu: số liệu thực (0,25 / 0,713 / 1,0 R☉).
+   Quang quyển, sắc quyển, nhật hoa: độ dày PHÓNG ĐẠI (minh họa).
+   ============================================================ */
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const LAYERS = [
+  { id:'core', name:'Lõi Mặt Trời', en:'Core', grp:'in', rIn:0, rOut:0.25, color:'#ffe27a', short:'0 – 0,25 R☉',
+    pos:'Trung tâm Mặt Trời, từ tâm đến khoảng 0,25 bán kính Mặt Trời (≈ 0 – 175 000 km). Là lớp trong cùng, nằm dưới vùng bức xạ.',
+    phys:'Môi trường cực nóng và cực đặc: nhiệt độ ≈ 15 triệu K, mật độ ≈ 150 g/cm³ (gấp khoảng 150 lần nước), áp suất ≈ 2,5×10¹¹ atm. Vật chất là plasma hydro–heli bị ion hóa hoàn toàn. Lõi chỉ chiếm khoảng 1/64 thể tích nhưng sinh ra gần như toàn bộ năng lượng của Mặt Trời.',
+    mech:'<b>Tổng hợp hạt nhân (nhiệt hạch):</b> bốn hạt nhân hydro (proton) kết hợp thành một hạt nhân heli, giải phóng photon gamma, positron và neutrino. Chuỗi proton–proton chiếm ≈ 99% năng lượng, chu trình CNO ≈ 1%. Mỗi giây có ≈ 600 triệu tấn hydro biến thành heli; ≈ 4 triệu tấn khối lượng chuyển thành năng lượng (E = mc²). Neutrino hầu như không tương tác nên thoát thẳng ra ngoài.',
+    temp:'≈ 15 triệu K (≈ 15,7 triệu K ở tâm)',
+    fx:'<b>Về hiệu ứng:</b> chấm đỏ = proton, chớp sáng = phản ứng, chấm xanh lam = hạt nhân heli, chấm vàng nhỏ = photon gamma. Đây là hình ảnh <i>rút gọn</i> của chuỗi p–p (thực tế có nhiều bước trung gian: deuteri, ³He…) và không thể quan sát trực tiếp.',
+    scaleNote:'Bán kính đúng tỷ lệ thực.' },
+  { id:'rad', name:'Vùng bức xạ', en:'Radiative zone', grp:'in', rIn:0.25, rOut:0.713, color:'#ffa726', short:'0,25 – 0,713 R☉',
+    pos:'Bao quanh lõi, từ ≈ 0,25 đến ≈ 0,713 bán kính Mặt Trời (≈ 175 000 – 496 000 km), dày ≈ 320 000 km. Nằm giữa lõi và vùng đối lưu.',
+    phys:'Plasma rất đặc và bị ion hóa mạnh, gần như đứng yên (không có chuyển động đối lưu). Nhiệt độ giảm từ ≈ 7 triệu K sát lõi xuống ≈ 2 triệu K ở ranh giới ngoài; mật độ giảm từ ≈ 20 g/cm³ xuống ≈ 0,2 g/cm³.',
+    mech:'<b>Truyền năng lượng bằng bức xạ:</b> photon liên tục bị các hạt plasma hấp thụ rồi phát xạ lại theo hướng ngẫu nhiên (đi bộ ngẫu nhiên). Mỗi photon chỉ tiến được một quãng rất ngắn giữa hai lần va chạm nên phải mất ước tính khoảng vài chục nghìn đến hơn một trăm nghìn năm mới ra khỏi vùng này. Trên đường đi, năng lượng được chia nhỏ dần: tia gamma/X ở trong, ánh sáng năng lượng thấp hơn ở ngoài.',
+    temp:'≈ 7 triệu K (trong) → ≈ 2 triệu K (ngoài)',
+    fx:'<b>Về hiệu ứng:</b> chấm sáng = photon, đường mảnh = quỹ đạo ngẫu nhiên. Hình vẽ chỉ có vài chục bước; số lần hấp thụ – phát xạ thực tế lớn hơn nhiều bậc độ lớn. Màu photon (xanh → vàng) chỉ nhằm gợi ý năng lượng giảm dần.',
+    scaleNote:'Bán kính đúng tỷ lệ thực.' },
+  { id:'conv', name:'Vùng đối lưu', en:'Convective zone', grp:'in', rIn:0.713, rOut:1.0, color:'#e0531c', short:'0,713 – 1,0 R☉',
+    pos:'Lớp ngoài cùng của phần bên trong, từ ≈ 0,713 đến 1,0 bán kính Mặt Trời (≈ 496 000 – 695 700 km), dày ≈ 200 000 km, nằm ngay dưới quang quyển. Ranh giới với vùng bức xạ gọi là tachocline.',
+    phys:'Plasma ở đây đục hơn (các ion nặng còn giữ electron hấp thụ bức xạ mạnh) và nhiệt độ giảm rất nhanh theo bán kính nên bức xạ không còn tải hết năng lượng; plasma trở nên bất ổn định đối lưu. Mật độ giảm từ ≈ 0,2 g/cm³ ở đáy xuống rất thấp (~10⁻⁷ g/cm³) gần mặt.',
+    mech:'<b>Truyền năng lượng bằng đối lưu:</b> plasma nóng, nhẹ hơn nổi lên, tỏa nhiệt gần bề mặt rồi nguội đi, đặc hơn và chìm xuống, tạo thành các ô đối lưu. Đỉnh các ô này hiện ra ở quang quyển dưới dạng hạt granule (≈ 1 000 km) và siêu hạt (≈ 30 000 km).',
+    temp:'≈ 2 triệu K (đáy) → ≈ 5 700 K (đỉnh)',
+    fx:'<b>Về hiệu ứng:</b> mũi tên vàng/cam = plasma nóng đi lên, mũi tên xanh lam = vật chất nguội đi xuống (màu mang tính minh họa). Số ô đối lưu được vẽ ít và lớn hơn thực tế rất nhiều.',
+    scaleNote:'Bán kính đúng tỷ lệ thực.' },
+  { id:'photo', name:'Quang quyển', en:'Photosphere', grp:'atm', rIn:1.0, rOut:1.03, color:'#ffd84a', short:'≈ 1,0 R☉ · dày ~500 km',
+    pos:'“Bề mặt” nhìn thấy của Mặt Trời và là lớp thấp nhất của khí quyển, nằm ngay trên vùng đối lưu, tại bán kính ≈ 1,0 R☉. Rất mỏng: chỉ ≈ 400 – 500 km (khoảng 0,07% bán kính).',
+    phys:'Plasma ion hóa một phần, rất loãng (~10⁻⁴ kg/m³, loãng hơn không khí vài nghìn lần). Đây là lớp phát ra phần lớn ánh sáng nhìn thấy, gần với phổ vật đen ở ≈ 5 772 K. Có các hạt granule (≈ 1 000 km, tồn tại chừng 10 – 20 phút) và vết đen: lạnh hơn xung quanh (≈ 3 700 – 4 500 K) vì từ trường mạnh (cỡ vài nghìn gauss) cản đối lưu. Rìa đĩa tối hơn tâm (tối rìa).',
+    mech:'<b>Bức xạ thoát ra không gian:</b> năng lượng do đối lưu đưa lên được phát ra dưới dạng ánh sáng; ở lớp này plasma đủ loãng để photon thoát ra ngoài mà không bị hấp thụ lại.',
+    temp:'≈ 5 772 K (nhiệt độ hiệu dụng); ≈ 6 400 K (đáy) → ≈ 4 400 K (đỉnh)',
+    fx:'<b>Về hiệu ứng:</b> bề mặt plasma, granule, tối rìa và vết đen được tạo bằng shader thủ tục (không dùng ảnh chụp); vị trí vết đen mang tính minh họa.',
+    scaleNote:'<b>Tỷ lệ minh họa:</b> độ dày được phóng đại (≈ 3% bán kính trong mô hình, thực tế ≈ 0,07%).' },
+  { id:'chromo', name:'Sắc quyển', en:'Chromosphere', grp:'atm', rIn:1.03, rOut:1.08, color:'#ff4f7d', short:'trên quang quyển · ~2 000 km',
+    pos:'Nằm ngay phía trên quang quyển, dày khoảng 2 000 km (các gai sắc quyển có thể vươn tới ≈ 10 000 km), bên dưới lớp chuyển tiếp mỏng dẫn lên nhật hoa.',
+    phys:'Khí rất loãng, trong suốt với ánh sáng nhìn thấy nên thường bị ánh sáng quang quyển lấn át; thấy được ở rìa Mặt Trời khi nhật thực toàn phần (vành hồng đỏ) hoặc qua kính lọc Hα. Có các gai sắc quyển (spicule), tai lửa (prominence) và vùng sáng (plage). Khác thường là nhiệt độ <i>tăng</i> dần theo độ cao.',
+    mech:'<b>Màu đỏ hồng đặc trưng</b> chủ yếu do phát xạ vạch Hα của hydro (656,3 nm). Năng lượng được đưa lên nhờ sóng và từ trường; cơ chế gia nhiệt chi tiết vẫn đang được nghiên cứu.',
+    temp:'≈ 4 000 K (sát quang quyển) → ≈ 20 000 K (đỉnh)',
+    fx:'<b>Về hiệu ứng:</b> gai sắc quyển và các vòng tai lửa được vẽ minh họa; số lượng, độ dài và vị trí không theo quan sát cụ thể.',
+    scaleNote:'<b>Tỷ lệ minh họa:</b> độ dày được phóng đại (≈ 5% bán kính trong mô hình, thực tế ≈ 0,3%).' },
+  { id:'corona', name:'Nhật hoa', en:'Corona', grp:'atm', rIn:1.08, rOut:1.9, color:'#bcd7ff', short:'ngoài cùng · hàng triệu km',
+    pos:'Lớp ngoài cùng của khí quyển Mặt Trời, nằm trên sắc quyển, kéo dài hàng triệu km vào không gian rồi hòa vào gió Mặt Trời. Không có ranh giới ngoài rõ ràng.',
+    phys:'Plasma cực loãng (~10⁻¹² kg/m³ ở chân) nhưng rất nóng. Hình dạng do từ trường chi phối: vòng cung (coronal loop), dải sáng (streamer), chùm cực và lỗ nhật hoa. Chỉ thấy bằng mắt thường khi nhật thực toàn phần hoặc qua máy che sáng (coronagraph); hình dạng thay đổi theo chu kỳ hoạt động ~11 năm.',
+    mech:'<b>Năng lượng truyền chủ yếu qua từ trường và dòng plasma</b> (không phải đối lưu hay bức xạ thông thường). Việc nhật hoa nóng hơn quang quyển hàng trăm lần vẫn là “bài toán nung nóng nhật hoa” chưa có lời giải trọn vẹn (nanoflare, sóng Alfvén…). Plasma thoát ra tạo nên gió Mặt Trời.',
+    temp:'≈ 1 – 3 triệu K (vùng bùng phát có thể > 10 triệu K)',
+    fx:'<b>Về hiệu ứng:</b> vòng cung sáng nối các cặp vết đen, các tia và quầng sáng là hình minh họa; độ dài và hình dạng thực thay đổi theo thời gian.',
+    scaleNote:'<b>Tỷ lệ minh họa:</b> chỉ vẽ phần nhật hoa trong ≈ 1 – 3 bán kính Mặt Trời; thực tế kéo dài xa hơn nhiều.' }
+];
+const NL = LAYERS.length;
+const MAXGAP = 0.16;                 // khoảng tách tối đa giữa hai lớp kề nhau (đơn vị bán kính)
+const PHI_C = 55 * DEG;              // phương vị tâm của nêm cắt (hướng về phía camera ban đầu)
+
+/* ============================================================
+   TRẠNG THÁI
+   ============================================================ */
+const state = { cut:0, exp:0, half:true, labels:true, motion:true, sel:-1, hover:-1, vis:LAYERS.map(()=>true) };
+let cutAmt = 0, expAmt = 0;              // giá trị đã làm mượt (độ, %)
+const off = new Array(NL).fill(0);       // độ dịch bán kính từng lớp khi tách lớp
+let tAnim = 0, tUI = 0;
+
+/* ============================================================
+   SHADER
+   ============================================================ */
+const NOISE = `
+float hash13(vec3 p){ p = fract(p*0.1031); p += dot(p, p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+vec3 hash33(vec3 p){ p = fract(p*vec3(0.1031,0.1030,0.0973)); p += dot(p, p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+float vnoise(vec3 p){
+  vec3 i = floor(p); vec3 f = fract(p); f = f*f*(3.0-2.0*f);
+  float a = mix(mix(hash13(i), hash13(i+vec3(1.0,0.0,0.0)), f.x), mix(hash13(i+vec3(0.0,1.0,0.0)), hash13(i+vec3(1.0,1.0,0.0)), f.x), f.y);
+  float b = mix(mix(hash13(i+vec3(0.0,0.0,1.0)), hash13(i+vec3(1.0,0.0,1.0)), f.x), mix(hash13(i+vec3(0.0,1.0,1.0)), hash13(i+vec3(1.0,1.0,1.0)), f.x), f.y);
+  return mix(a, b, f.z);
+}
+float fbm(vec3 p){
+  float a = 0.5; float s = 0.0;
+  for(int i=0;i<4;i++){ s += a*vnoise(p); p = p*2.02 + vec3(17.1,3.7,9.2); a *= 0.5; }
+  return s;
+}
+vec2 worley(vec3 p, float t){
+  vec3 ip = floor(p); vec3 fp = fract(p);
+  float d1 = 8.0; float d2 = 8.0;
+  for(int z=-1; z<=1; z++){ for(int y=-1; y<=1; y++){ for(int x=-1; x<=1; x++){
+    vec3 g = vec3(float(x), float(y), float(z));
+    vec3 h = hash33(ip + g);
+    vec3 o = 0.5 + 0.5*sin(t + 6.2831853*h);
+    vec3 r = g + o - fp;
+    float d = dot(r, r);
+    if(d < d1){ d2 = d1; d1 = d; } else if(d < d2){ d2 = d; }
+  }}}
+  return sqrt(vec2(d1, d2));
+}
+`;
+
+const COMMON = `
+uniform float uTime;
+uniform float uCutOn; uniform float uPhi0; uniform float uTheta; uniform float uHalf;
+uniform float uSel; uniform float uLayer; uniform float uPulse;
+const float TAU = 6.28318530718;
+bool inCutXZ(vec3 p){ float a = atan(p.z, p.x) - uPhi0; a = a - TAU*floor(a/TAU); return a < uTheta; }
+bool inCut(vec3 p){
+  if(uCutOn < 0.5) return false;
+  if(uHalf > 0.5 && p.y <= 0.0) return false;
+  return inCutXZ(p);
+}
+float dimOf(float L){ return (uSel < -0.5 || abs(uSel - L) < 0.5) ? 1.0 : 0.42; }
+float hiOf(float L){ return (uSel > -0.5 && abs(uSel - L) < 0.5) ? 1.0 : 0.0; }
+float boostOf(float L){ return dimOf(L) * (1.0 + 0.75*hiOf(L)*(0.6+0.4*uPulse)); }
+vec3 applyHi(vec3 c, float mu){
+  c *= dimOf(uLayer);
+  if(hiOf(uLayer) > 0.5){
+    float rim = pow(1.0 - mu, 2.2);
+    c += vec3(0.25,0.78,1.0) * rim * (0.45 + 0.55*uPulse);
+    c *= 1.0 + 0.12*uPulse;
+  }
+  return c;
+}
+` + NOISE;
+
+const VS_SPHERE = `
+varying vec3 vW; varying vec3 vN;
+void main(){
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vW = w.xyz; vN = normalize(w.xyz);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const FS_SURFACE = `
+uniform float uType;
+varying vec3 vW; varying vec3 vN;
+void main(){
+  if(inCut(vW)) discard;
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  float mu = clamp(dot(n, v), 0.0, 1.0);
+  float t = uTime;
+  vec3 col;
+  if(uType < 0.5){
+    float f = fbm(n*3.2 + vec3(0.0, t*0.5, 0.0));
+    col = mix(vec3(1.0,0.76,0.22), vec3(1.0,0.97,0.82), f);
+  } else if(uType < 1.5){
+    float f = fbm(n*2.4 + vec3(0.0, t*0.04, 0.0));
+    float s = vnoise(n*16.0);
+    col = mix(vec3(0.92,0.5,0.1), vec3(1.0,0.78,0.3), f) * (0.9 + 0.2*s);
+  } else {
+    vec2 w = worley(n*7.0, t*0.4);
+    float cell = smoothstep(0.0, 0.5, w.y - w.x);
+    float f = fbm(n*4.0 + vec3(0.0, t*0.08, 0.0));
+    col = mix(vec3(0.55,0.11,0.03), vec3(0.95,0.4,0.08), 0.3*cell + 0.6*f);
+  }
+  col *= 0.72 + 0.28*mu;
+  col = applyHi(col, mu);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const FS_INNER = `
+uniform vec3 uCol;
+varying vec3 vW; varying vec3 vN;
+void main(){
+  if(inCut(vW)) discard;
+  float f = fbm(normalize(vW)*5.0 + vec3(0.0, uTime*0.05, 0.0));
+  vec3 c = uCol * (0.32 + 0.3*f);
+  c *= dimOf(uLayer);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+const FS_PHOTO = `
+uniform vec4 uSpots[6];
+varying vec3 vW; varying vec3 vN;
+vec3 plasmaRamp(float i){
+  vec3 c0 = vec3(0.40,0.06,0.01); vec3 c1 = vec3(0.86,0.26,0.03); vec3 c2 = vec3(1.0,0.58,0.10);
+  vec3 c3 = vec3(1.0,0.86,0.40); vec3 c4 = vec3(1.0,0.97,0.76);
+  i = clamp(i, 0.0, 1.0) * 4.0;
+  if(i < 1.0) return mix(c0, c1, i);
+  if(i < 2.0) return mix(c1, c2, i - 1.0);
+  if(i < 3.0) return mix(c2, c3, i - 2.0);
+  return mix(c3, c4, i - 3.0);
+}
+void main(){
+  if(inCut(vW)) discard;
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  float mu = clamp(dot(n, v), 0.0, 1.0);
+  float t = uTime;
+  vec2 w1 = worley(n*36.0, t*0.35);
+  float lane = smoothstep(0.0, 0.24, w1.y - w1.x);
+  float cellB = 1.0 - smoothstep(0.0, 0.9, w1.x);
+  vec2 w2 = worley(n*9.0, t*0.12 + 3.0);
+  float lane2 = smoothstep(0.0, 0.16, w2.y - w2.x);
+  float flow = fbm(n*6.0 + vec3(0.0, t*0.05, 0.0));
+  float I = 0.38 + 0.30*lane + 0.22*cellB + 0.24*(flow - 0.5) + 0.08*lane2;
+  float ld = 0.34 + 0.66*pow(mu, 0.62);
+  I *= ld + 0.12;
+  vec3 c = plasmaRamp(I);
+  float umbra = 0.0; float pen = 0.0; float fac = 0.0;
+  for(int i=0;i<6;i++){
+    vec4 sp = uSpots[i];
+    if(sp.w <= 0.0) continue;
+    float ang = acos(clamp(dot(n, sp.xyz), -1.0, 1.0));
+    float u = ang / sp.w;
+    umbra = max(umbra, 1.0 - smoothstep(0.75, 1.0, u));
+    pen = max(pen, 1.0 - smoothstep(1.7, 2.1, u));
+    fac = max(fac, smoothstep(2.0, 2.6, u) * (1.0 - smoothstep(2.6, 3.8, u)));
+  }
+  float fil = vnoise(n*80.0);
+  c *= mix(1.0, 0.42 + 0.28*fil, pen);
+  c = mix(c, vec3(0.06,0.015,0.01), umbra*0.93);
+  c += fac * 0.16 * vec3(1.0,0.85,0.5) * (0.4 + flow) * mu;
+  c *= 1.06;
+  c = applyHi(c, mu);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+const FS_CHROMO = `
+varying vec3 vW; varying vec3 vN;
+void main(){
+  if(inCut(vW)) discard;
+  vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
+  float mu = clamp(dot(n, v), 0.0, 1.0);
+  float path = 1.0 / max(mu, 0.1);
+  float rip = fbm(n*14.0 + vec3(uTime*0.1, 0.0, uTime*0.07));
+  float a = (0.05 + 0.15*(path - 1.0)) * (0.7 + 0.6*rip);
+  a = clamp(a, 0.0, 0.92);
+  vec3 c = vec3(1.0,0.22,0.36) * (1.0 + 0.55*pow(1.0 - mu, 3.0));
+  float d = dimOf(uLayer);
+  if(hiOf(uLayer) > 0.5){ a = clamp(a*1.7 + 0.1*uPulse, 0.0, 0.95); c += vec3(0.2,0.5,0.6)*pow(1.0-mu,2.0); }
+  gl_FragColor = vec4(c*d, a*mix(0.35, 1.0, d));
+}`;
+
+/* ---- mặt cắt phẳng (cap) ---- */
+const VS_CAP = `
+varying vec3 vW;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const FS_CAP = `
+uniform float uRin[6]; uniform float uRout[6]; uniform float uVis[6]; uniform float uMode;
+varying vec3 vW;
+vec3 capColor(int L, float r, float rin, float rout, vec3 p){
+  float t = uTime;
+  float u = clamp((r - rin)/max(rout - rin, 0.0001), 0.0, 1.0);
+  vec3 c;
+  if(L == 0){
+    float f = fbm(p*7.0 + vec3(0.0, t*0.4, 0.0));
+    float k = 1.0 - smoothstep(0.0, 1.0, r/rout);
+    c = mix(vec3(1.0,0.72,0.18), vec3(1.0,0.97,0.84), clamp(k*1.1 + 0.35*(f - 0.5), 0.0, 1.0));
+  } else if(L == 1){
+    float f = fbm(p*5.0 + vec3(0.0, t*0.04, 0.0));
+    float s = vnoise(normalize(p)*18.0);
+    c = mix(vec3(1.0,0.76,0.22), vec3(0.93,0.50,0.10), u);
+    c *= 0.88 + 0.18*f + 0.08*s;
+  } else if(L == 2){
+    vec2 w = worley(p*6.0, t*0.35);
+    float cell = smoothstep(0.0, 0.5, w.y - w.x);
+    float f = fbm(p*3.5 + vec3(0.0, t*0.08, 0.0));
+    c = mix(vec3(0.95,0.42,0.08), vec3(0.62,0.12,0.04), u);
+    c *= 0.65 + 0.45*cell + 0.25*(f - 0.5);
+  } else if(L == 3){
+    float f = fbm(p*30.0 + vec3(t*0.1));
+    c = vec3(1.0,0.88,0.38) * (0.9 + 0.2*f);
+  } else {
+    float f = fbm(p*26.0 + vec3(0.0, t*0.2, 0.0));
+    c = vec3(1.0,0.26,0.42) * (0.85 + 0.3*f);
+  }
+  return c;
+}
+void main(){
+  if(uMode < 0.5){ if(uHalf > 0.5 && vW.y < 0.0) discard; }
+  else { if(uHalf < 0.5) discard; if(!inCutXZ(vW)) discard; }
+  float r = length(vW);
+  int L = -1;
+  for(int i=0;i<5;i++){ if(uVis[i] > 0.5 && r >= uRin[i] && r <= uRout[i]) L = i; }
+  if(L < 0) discard;
+  float rin = uRin[L]; float rout = uRout[L];
+  vec3 c = capColor(L, r, rin, rout, vW);
+  float lw = (rout - rin) < 0.06 ? 0.0016 : 0.004;
+  float e = (L == 0) ? (rout - r) : min(r - rin, rout - r);
+  float line = 1.0 - smoothstep(0.0, lw, e);
+  float Lf = float(L);
+  float d = dimOf(Lf); float hi = hiOf(Lf);
+  c *= mix(1.0, 0.42, line);
+  c = mix(c, vec3(0.55,0.95,1.0), line*hi*0.9);
+  c *= d;
+  c *= 1.0 + 0.16*hi*uPulse;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+/* ---- hạt phản ứng nhiệt hạch trong lõi ---- */
+const VS_FUSION = `
+attribute vec3 aCenter; attribute vec3 aDir; attribute vec3 aMisc;
+uniform float uTime; uniform float uPS; uniform float uRmax;
+varying vec3 vCol; varying float vA; varying vec3 vW;
+void main(){
+  float ph = aMisc.x; float type = aMisc.y; float seed = aMisc.z;
+  float t = fract(uTime*0.22 + ph);
+  float tm = 0.5;
+  vec3 pos = aCenter; float sz = 0.0; float a = 0.0; vec3 col = vec3(1.0);
+  vec3 dH = normalize(cross(aDir, vec3(seed - 0.5, 0.35, 0.8 - seed)) + vec3(0.0001));
+  if(type < 1.5){
+    float sg = (type < 0.5) ? 1.0 : -1.0;
+    if(t < tm){ float k = 1.0 - t/tm; pos += aDir*sg*0.085*k*k; sz = 0.013; a = 1.0; col = vec3(1.0,0.32,0.26); }
+  } else if(type < 2.5){
+    float k = (t - (tm - 0.05))/0.25;
+    if(k > 0.0 && k < 1.0){ sz = mix(0.02, 0.095, k); a = 1.0 - k; col = vec3(1.0,0.95,0.7); }
+  } else if(type < 3.5){
+    if(t >= tm){ float k = (t - tm)/(1.0 - tm); pos += dH*0.06*k; sz = 0.017; a = 1.0 - k*k; col = vec3(0.35,0.85,1.0); }
+  } else {
+    if(t >= tm){ float k = (t - tm)/(1.0 - tm); pos -= dH*0.22*k; sz = 0.009; a = 1.0 - k; col = vec3(1.0,1.0,0.75); }
+  }
+  if(length(pos) > uRmax) a = 0.0;
+  vec4 w = modelMatrix * vec4(pos, 1.0); vW = w.xyz;
+  vec4 mv = viewMatrix * w;
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = (a > 0.0) ? max(sz*uPS/(-mv.z), 1.6) : 0.0;
+  vCol = col; vA = a;
+}`;
+const FS_POINT = `
+varying vec3 vCol; varying float vA; varying vec3 vW;
+void main(){
+  if(inCut(vW)) discard;
+  float d = length(gl_PointCoord - 0.5)*2.0;
+  if(d > 1.0) discard;
+  float s = pow(1.0 - d, 2.0);
+  gl_FragColor = vec4(vCol*(0.6 + 0.8*s), s*vA*boostOf(uLayer));
+}`;
+
+/* ---- photon + đường đi ngẫu nhiên (vùng bức xạ) ---- */
+const VS_PHOTON = `
+attribute vec3 aCol; uniform float uOffset; uniform float uPS; uniform float uSize;
+varying vec3 vCol; varying vec3 vW;
+void main(){
+  vec3 p = position; float r = length(p); p *= (r + uOffset)/max(r, 0.0001);
+  vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz; vCol = aCol;
+  vec4 mv = viewMatrix * w; gl_Position = projectionMatrix * mv;
+  gl_PointSize = max(uSize*uPS/(-mv.z), 1.8);
+}`;
+const FS_PHOTON = `
+varying vec3 vCol; varying vec3 vW;
+void main(){
+  if(inCut(vW)) discard;
+  float d = length(gl_PointCoord - 0.5)*2.0; if(d > 1.0) discard;
+  float s = pow(1.0 - d, 1.6);
+  gl_FragColor = vec4(vCol*(0.7 + 0.9*s), s*boostOf(uLayer));
+}`;
+const VS_TRACK = `
+attribute vec3 aCol; uniform float uOffset; varying vec3 vCol; varying vec3 vW;
+void main(){
+  vec3 p = position; float r = length(p); p *= (r + uOffset)/max(r, 0.0001);
+  vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz; vCol = aCol;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FS_TRACK = `
+varying vec3 vCol; varying vec3 vW;
+void main(){ if(inCut(vW)) discard; gl_FragColor = vec4(vCol, 0.26*boostOf(uLayer)); }`;
+
+/* ---- mũi tên đối lưu (instanced) ---- */
+const VS_ARROW = `
+attribute vec3 aCol; varying vec3 vCol; varying vec3 vW; varying vec3 vNn;
+void main(){
+  vec4 p = vec4(position, 1.0); vec3 nr = normal;
+  #ifdef USE_INSTANCING
+    p = instanceMatrix * p; nr = mat3(instanceMatrix) * nr;
+  #endif
+  vec4 w = modelMatrix * p; vW = w.xyz; vCol = aCol; vNn = normalize(nr);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FS_ARROW = `
+varying vec3 vCol; varying vec3 vW; varying vec3 vNn;
+void main(){
+  if(inCut(vW)) discard;
+  vec3 v = normalize(cameraPosition - vW);
+  float l = 0.55 + 0.45*abs(dot(normalize(vNn), v));
+  vec3 c = vCol * l * 1.15;
+  c *= dimOf(uLayer);
+  if(hiOf(uLayer) > 0.5) c *= 1.0 + 0.25*uPulse;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+/* ---- gai sắc quyển (instanced) ---- */
+const VS_SPICULE = `
+attribute float aPhase; uniform float uOffset; varying vec3 vW; varying float vH;
+void main(){
+  vec3 p = position; vH = p.y;
+  p.y *= 0.55 + 0.45*sin(uTime*1.4 + aPhase*6.2831);
+  vec4 q = vec4(p, 1.0);
+  #ifdef USE_INSTANCING
+    q = instanceMatrix * q;
+  #endif
+  vec4 w = modelMatrix * q;
+  float rr = length(w.xyz); w.xyz *= (rr + uOffset)/rr;
+  vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`.replace('attribute float aPhase;', 'uniform float uTime; attribute float aPhase;');
+const FS_SPICULE = `
+varying vec3 vW; varying float vH;
+void main(){
+  if(inCut(vW)) discard;
+  float a = 0.85*(1.0 - vH*0.55)*boostOf(uLayer);
+  gl_FragColor = vec4(vec3(1.0,0.3,0.42), a);
+}`;
+
+/* ---- tia nhật hoa (streamer) ---- */
+const VS_STREAM = `
+attribute vec2 aUV; attribute float aSeed; uniform float uOffset;
+varying vec2 vUv; varying float vSeed; varying vec3 vW;
+void main(){
+  vec3 p = position; float r = length(p); p *= (r + uOffset)/r;
+  vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz; vUv = aUV; vSeed = aSeed;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FS_STREAM = `
+varying vec2 vUv; varying float vSeed; varying vec3 vW;
+void main(){
+  if(inCut(vW)) discard;
+  float t = vUv.x; float v = vUv.y;
+  vec3 n = normalize(vW); vec3 vd = normalize(cameraPosition - vW);
+  float fv = pow(1.0 - abs(dot(n, vd)), 1.3);
+  float a = pow(1.0 - t, 1.7) * pow(max(1.0 - v*v, 0.0), 1.5);
+  a *= 0.72 + 0.28*sin(uTime*0.6 + vSeed*20.0);
+  a *= fv * 0.55 * boostOf(uLayer);
+  vec3 c = mix(vec3(1.0,0.86,0.72), vec3(0.76,0.86,1.0), smoothstep(0.0, 0.45, t));
+  gl_FragColor = vec4(c, a);
+}`;
+
+/* ---- vòng cung từ trường / tai lửa (tube) ---- */
+const VS_LOOP = `
+uniform float uOffset; varying vec2 vUv; varying vec3 vW;
+void main(){
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  float r = length(w.xyz); w.xyz *= (r + uOffset)/r;
+  vW = w.xyz; vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FS_LOOP = `
+uniform vec3 uColor; uniform float uSeed; uniform float uAlpha;
+varying vec2 vUv; varying vec3 vW;
+void main(){
+  if(inCut(vW)) discard;
+  float flow = 0.5 + 0.5*sin((vUv.x*9.0 - uTime*0.5)*TAU + uSeed);
+  float a = (0.38 + 0.62*pow(flow, 3.0)) * uAlpha * boostOf(uLayer);
+  gl_FragColor = vec4(uColor*(0.8 + 0.5*flow), a);
+}`;
+
+/* ---- quầng sáng nhật hoa (billboard) ---- */
+const VS_GLOW = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`;
+const FS_GLOW = `
+uniform float uShift; uniform float uHalfSize; varying vec2 vUv;
+void main(){
+  vec2 q = (vUv - 0.5)*2.0;
+  float rho = length(q)*uHalfSize;
+  float ang = atan(q.y, q.x);
+  float e = max(abs(q.x), abs(q.y));
+  float edge = 1.0 - smoothstep(0.7, 1.0, e);
+  float x = rho - uShift;
+  float fin = smoothstep(1.02, 1.14, x);
+  float g = 0.62*exp(-(x - 1.0)*2.6) + 0.20*exp(-(x - 1.0)*0.9) + 0.05*exp(-(x - 1.0)*0.3);
+  float rays = 0.5 + 0.95*fbm(vec3(cos(ang)*2.6, sin(ang)*2.6, uTime*0.03));
+  rays *= 0.65 + 0.7*vnoise(vec3(cos(ang)*7.0, sin(ang)*7.0, 1.3));
+  vec3 col = mix(vec3(1.0,0.82,0.62), vec3(0.72,0.84,1.0), smoothstep(1.0, 2.2, x));
+  float I = g * rays * fin * edge * boostOf(uLayer);
+  gl_FragColor = vec4(col*I, 1.0);
+}`;
+
+/* ---- sao nền ---- */
+const VS_STAR = `
+attribute float aSize; attribute vec3 aCol; uniform float uPR; varying vec3 vCol; varying float vS;
+void main(){ vCol = aCol; vS = aSize; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize*uPR; }`;
+const FS_STAR = `
+varying vec3 vCol; varying float vS; uniform float uTime;
+void main(){ float d = length(gl_PointCoord - 0.5)*2.0; if(d > 1.0) discard; float s = pow(1.0 - d, 1.5);
+  gl_FragColor = vec4(vCol, s*(0.55 + 0.45*sin(uTime*0.8 + vS*37.0))); }`;
+
+/* ============================================================
+   KHỞI TẠO RENDERER / CẢNH
+   ============================================================ */
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+} catch (err) {
+  const l = document.getElementById('loader'); l.classList.add('err');
+  document.getElementById('loaderMsg').textContent = 'Trình duyệt không hỗ trợ WebGL nên không thể hiển thị mô hình 3D.';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setClearColor(0x02040a, 1);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+const HOME = new THREE.Vector3(3.67, 2.85, 5.24).multiplyScalar(1.02);
+camera.position.copy(HOME);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.enablePan = false; controls.minDistance = 1.7; controls.maxDistance = 18;
+controls.rotateSpeed = 0.75; controls.zoomSpeed = 0.8;
+controls.target.set(0, 0, 0);
+
+/* uniform dùng chung cho mọi vật liệu */
+const U = {
+  uTime:{ value:0 }, uCutOn:{ value:0 }, uPhi0:{ value:0 }, uTheta:{ value:0 }, uHalf:{ value:1 },
+  uSel:{ value:-1 }, uPulse:{ value:0 }, uPS:{ value:400 }
+};
+const offsetMats = [];
+function mk(vs, fs, layer, extra, props){
+  const uniforms = Object.assign({}, U, { uLayer:{ value:layer }, uOffset:{ value:0 } }, extra || {});
+  const m = new THREE.ShaderMaterial(Object.assign({ vertexShader:vs, fragmentShader:COMMON + fs, uniforms }, props || {}));
+  offsetMats.push({ m, layer });
+  return m;
+}
+const ADD = { transparent:true, depthWrite:false, blending:THREE.AdditiveBlending };
+
+/* --- sao nền --- */
+{
+  const n = 1600, pos = new Float32Array(n*3), col = new Float32Array(n*3), sz = new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const u = Math.random()*2-1, th = Math.random()*TAU, s = Math.sqrt(1-u*u);
+    pos.set([s*Math.cos(th)*120, u*120, s*Math.sin(th)*120], i*3);
+    const k = Math.random(); col.set([0.75+0.25*k, 0.8+0.1*k, 1.0-0.25*k], i*3);
+    sz[i] = 0.8 + Math.pow(Math.random(), 4)*2.4;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  const m = new THREE.ShaderMaterial({ vertexShader:VS_STAR, fragmentShader:FS_STAR, uniforms:{ uTime:U.uTime, uPR:{ value:renderer.getPixelRatio() } },
+    transparent:true, depthWrite:false, depthTest:false });
+  const pts = new THREE.Points(g, m); pts.renderOrder = -10; pts.frustumCulled = false; scene.add(pts);
+}
+
+/* ============================================================
+   CÁC LỚP
+   ============================================================ */
+const world = new THREE.Group(); scene.add(world);
+const unitSphere = new THREE.SphereGeometry(1, 128, 96);
+const ly = LAYERS.map((d, i) => ({ d, i, outer:null, inner:null, fx:[], internal:i < 3 }));
+
+/* điểm hoạt động (vết đen) – dùng chung cho shader quang quyển và vòng cung nhật hoa */
+function dirLL(lat, lon){ return new THREE.Vector3(Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon)); }
+const REGIONS = [{ lat:0.30, lon:0.55 }, { lat:-0.26, lon:1.25 }, { lat:0.20, lon:2.6 }];
+const spots = [];
+REGIONS.forEach(r => {
+  const a = dirLL(r.lat, r.lon - 0.075), b = dirLL(r.lat - 0.01, r.lon + 0.075);
+  spots.push(new THREE.Vector4(a.x, a.y, a.z, 0.050));
+  spots.push(new THREE.Vector4(b.x, b.y, b.z, 0.034));
+});
+
+/* 0–2: bề mặt ngoài của lõi / bức xạ / đối lưu */
+[0, 1, 2].forEach(i => {
+  const m = mk(VS_SPHERE, FS_SURFACE, i, { uType:{ value:i } });
+  ly[i].outer = new THREE.Mesh(unitSphere, m);
+});
+/* 3: quang quyển */
+ly[3].outer = new THREE.Mesh(unitSphere, mk(VS_SPHERE, FS_PHOTO, 3, { uSpots:{ value:spots } }));
+/* 4: sắc quyển (bán trong suốt) */
+ly[4].outer = new THREE.Mesh(unitSphere, mk(VS_SPHERE, FS_CHROMO, 4, {}, { transparent:true, depthWrite:false }));
+ly[4].outer.renderOrder = 5;
+ly.forEach(L => { if(L.outer){ L.outer.frustumCulled = false; world.add(L.outer); } });
+
+/* mặt trong (BackSide) của các lớp – chỉ cần khi tách lớp, nhìn xuyên qua khe */
+const innerCols = ['#000000', '#ffd070', '#ff7a38', '#ffd860', '#ff5a80'];
+for(let i = 1; i <= 4; i++){
+  const c = new THREE.Color(innerCols[i]);
+  const m = mk(VS_SPHERE, FS_INNER, i, { uCol:{ value:new THREE.Vector3(c.r, c.g, c.b) } }, { side:THREE.BackSide });
+  const mesh = new THREE.Mesh(unitSphere, m); mesh.frustumCulled = false; mesh.visible = false;
+  ly[i].inner = mesh; world.add(mesh);
+}
+
+/* --- mặt cắt (caps) --- */
+const capU = {
+  uRin:{ value:[0,0,0,0,0,0] }, uRout:{ value:[0,0,0,0,0,0] }, uVis:{ value:[1,1,1,1,1,1] }
+};
+function capMaterial(mode){
+  return new THREE.ShaderMaterial({
+    vertexShader:VS_CAP, fragmentShader:COMMON + FS_CAP, side:THREE.DoubleSide,
+    uniforms:Object.assign({}, U, { uLayer:{ value:0 } }, capU, { uMode:{ value:mode } })
+  });
+}
+const CAPR = 2.2;
+const planeGeo = new THREE.PlaneGeometry(CAPR, CAPR*2); planeGeo.translate(CAPR/2, 0, 0);   // nửa mặt phẳng chứa trục Y
+const capA = new THREE.Mesh(planeGeo, capMaterial(0));
+const capB = new THREE.Mesh(planeGeo, capMaterial(0));
+const floorGeo = new THREE.PlaneGeometry(CAPR*2, CAPR*2); floorGeo.rotateX(-Math.PI/2);
+const capF = new THREE.Mesh(floorGeo, capMaterial(1));
+[capA, capB, capF].forEach(m => { m.frustumCulled = false; m.visible = false; world.add(m); });
+
+/* --- hiệu ứng lõi: nhiệt hạch --- */
+function randUnit(){ const u = Math.random()*2-1, t = Math.random()*TAU, s = Math.sqrt(1-u*u); return new THREE.Vector3(s*Math.cos(t), u, s*Math.sin(t)); }
+{
+  const E = 90, V = 5, n = E*V;
+  const ctr = new Float32Array(n*3), dir = new Float32Array(n*3), misc = new Float32Array(n*3), pos = new Float32Array(n*3);
+  for(let e=0;e<E;e++){
+    const c = randUnit().multiplyScalar(0.205*Math.pow(Math.random(), 0.7)), d = randUnit(), ph = Math.random();
+    for(let k=0;k<V;k++){
+      const j = (e*V + k)*3;
+      ctr.set([c.x, c.y, c.z], j); dir.set([d.x, d.y, d.z], j); misc.set([ph, k, Math.random()], j);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aCenter', new THREE.BufferAttribute(ctr, 3));
+  g.setAttribute('aDir', new THREE.BufferAttribute(dir, 3));
+  g.setAttribute('aMisc', new THREE.BufferAttribute(misc, 3));
+  const m = mk(VS_FUSION, FS_POINT, 0, { uPS:U.uPS, uRmax:{ value:0.245 } }, ADD);
+  const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 6;
+  ly[0].fx.push(p); world.add(p);
+}
+
+/* --- hiệu ứng vùng bức xạ: photon đi bộ ngẫu nhiên --- */
+const photons = (() => {
+  const NP = 64, R0 = 0.265, R1 = 0.705, MAXS = 240;
+  const paths = [];
+  const segPos = [], segCol = [];
+  const col = r => {
+    const f = Math.min(1, Math.max(0, (r - 0.25)/(R1 - 0.25)));
+    const a = new THREE.Vector3(0.72, 0.80, 1.0), b = new THREE.Vector3(1.0, 0.82, 0.36), c = new THREE.Vector3(1.0, 0.55, 0.15);
+    return f < 0.5 ? a.lerp(b, f*2) : b.lerp(c, (f - 0.5)*2);
+  };
+  for(let k=0;k<NP;k++){
+    let p = randUnit().multiplyScalar(R0 + Math.random()*0.02);
+    const pts = [p.clone()];
+    for(let s=0;s<MAXS;s++){
+      if(p.length() > R1) break;
+      const radial = p.clone().normalize();
+      const step = randUnit().add(radial.multiplyScalar(0.55)).normalize().multiplyScalar(0.028 + Math.random()*0.012);
+      p = p.clone().add(step);
+      if(p.length() < 0.255) p.setLength(0.26);
+      pts.push(p.clone());
+    }
+    paths.push(pts);
+    for(let s=0;s<pts.length-1;s++){
+      const a = pts[s], b = pts[s+1], ca = col(a.length()), cb = col(b.length());
+      segPos.push(a.x, a.y, a.z, b.x, b.y, b.z); segCol.push(ca.x, ca.y, ca.z, cb.x, cb.y, cb.z);
+    }
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(segPos, 3));
+  lg.setAttribute('aCol', new THREE.Float32BufferAttribute(segCol, 3));
+  const lines = new THREE.LineSegments(lg, mk(VS_TRACK, FS_TRACK, 1, {}, ADD));
+  lines.frustumCulled = false; lines.renderOrder = 6;
+  const hp = new Float32Array(NP*3), hc = new Float32Array(NP*3);
+  const hg = new THREE.BufferGeometry();
+  hg.setAttribute('position', new THREE.BufferAttribute(hp, 3));
+  hg.setAttribute('aCol', new THREE.BufferAttribute(hc, 3));
+  const heads = new THREE.Points(hg, mk(VS_PHOTON, FS_PHOTON, 1, { uPS:U.uPS, uSize:{ value:0.016 } }, ADD));
+  heads.frustumCulled = false; heads.renderOrder = 7;
+  ly[1].fx.push(lines, heads); world.add(lines, heads);
+  const phase = paths.map(() => Math.random()*40);
+  return { paths, hp, hc, hg, phase, col };
+})();
+function updatePhotons(t){
+  const P = photons, spd = 7;
+  for(let k=0;k<P.paths.length;k++){
+    const pts = P.paths[k], m = pts.length - 1;
+    const u = (t*spd + P.phase[k]) % (m + 4);
+    const s = Math.min(u, m), i0 = Math.min(Math.floor(s), m - 1), f = s - i0;
+    const a = pts[i0], b = pts[Math.min(i0 + 1, m)];
+    const x = a.x + (b.x - a.x)*f, y = a.y + (b.y - a.y)*f, z = a.z + (b.z - a.z)*f;
+    P.hp[k*3] = x; P.hp[k*3+1] = y; P.hp[k*3+2] = z;
+    const c = P.col(Math.hypot(x, y, z));
+    P.hc[k*3] = c.x; P.hc[k*3+1] = c.y; P.hc[k*3+2] = c.z;
+  }
+  P.hg.attributes.position.needsUpdate = true; P.hg.attributes.aCol.needsUpdate = true;
+}
+
+/* --- hiệu ứng vùng đối lưu: ô đối lưu với mũi tên lên/xuống --- */
+const convect = (() => {
+  const CELLS = 26, SPOKES = 3, PER = 3, N = CELLS*SPOKES*PER;
+  const shaft = new THREE.CylinderGeometry(0.085, 0.085, 0.6, 8, 1); shaft.translate(0, 0.3, 0);
+  const head = new THREE.ConeGeometry(0.24, 0.4, 10, 1); head.translate(0, 0.8, 0);
+  const geo = mergeGeometries([shaft.toNonIndexed(), head.toNonIndexed()]);
+  const colArr = new Float32Array(N*3);
+  geo.setAttribute('aCol', new THREE.InstancedBufferAttribute(colArr, 3));
+  const mesh = new THREE.InstancedMesh(geo, mk(VS_ARROW, FS_ARROW, 2), N);
+  mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cells = [];
+  const Y = new THREE.Vector3(0, 1, 0);
+  for(let c=0;c<CELLS;c++){
+    const yy = 1 - 2*(c + 0.5)/CELLS, rr = Math.sqrt(1 - yy*yy), th = c*2.399963;
+    const n = new THREE.Vector3(Math.cos(th)*rr, yy, Math.sin(th)*rr);
+    const ref = Math.abs(n.y) < 0.9 ? Y : new THREE.Vector3(1, 0, 0);
+    const t1 = new THREE.Vector3().crossVectors(n, ref).normalize(), t2 = new THREE.Vector3().crossVectors(n, t1);
+    const a0 = Math.random()*TAU, sp = [];
+    for(let s=0;s<SPOKES;s++){ const a = a0 + s*TAU/SPOKES; sp.push(t1.clone().multiplyScalar(Math.cos(a)).add(t2.clone().multiplyScalar(Math.sin(a)))); }
+    cells.push({ n, sp, ph:Math.random() });
+  }
+  const hot = new THREE.Vector3(1.0, 0.78, 0.22), cool = new THREE.Vector3(0.30, 0.60, 1.0);
+  const q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), dir = new THREE.Vector3(), sc = new THREE.Vector3(), tmp = new THREE.Vector3();
+  function update(t){
+    const rb = LAYERS[2].rIn + off[2] + 0.045, rt = LAYERS[2].rOut + off[2] - 0.045, w = 0.15;
+    const L1 = rt - rb, L = 2*(L1 + w);
+    const len = 0.105; sc.set(len, len, len);
+    let idx = 0;
+    for(const cell of cells){
+      for(let s=0;s<SPOKES;s++){
+        for(let k=0;k<PER;k++){
+          const u = ((t*0.11 + cell.ph + k/PER) % 1 + 1) % 1;
+          let d = u*L, S, R, dS, dR, T;
+          if(d < L1){ S = 0; R = rb + d; dS = 0; dR = 1; T = 1; }
+          else if((d -= L1) < w){ S = d; R = rt; dS = 1; dR = 0; T = 1 - d/w; }
+          else if((d -= w) < L1){ S = w; R = rt - d; dS = 0; dR = -1; T = 0; }
+          else { d -= L1; S = w - d; R = rb; dS = -1; dR = 0; T = d/w; }
+          const e = cell.sp[s];
+          dir.copy(cell.n).multiplyScalar(dR).addScaledVector(e, dS).normalize();
+          pos.copy(cell.n).multiplyScalar(R).addScaledVector(e, S).addScaledVector(dir, -len*0.5);
+          q.setFromUnitVectors(Y, dir);
+          m4.compose(pos, q, sc); mesh.setMatrixAt(idx, m4);
+          tmp.copy(cool).lerp(hot, T);
+          colArr[idx*3] = tmp.x; colArr[idx*3+1] = tmp.y; colArr[idx*3+2] = tmp.z;
+          idx++;
+        }
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true; geo.attributes.aCol.needsUpdate = true;
+  }
+  ly[2].fx.push(mesh); world.add(mesh);
+  return { update };
+})();
+
+/* --- hiệu ứng sắc quyển: gai sắc quyển + tai lửa --- */
+function loopTube(a, b, h, radius, color, seed, alpha, layer){
+  const pts = [], K = 28;
+  for(let i=0;i<=K;i++){
+    const t = i/K;
+    const d = a.clone().multiplyScalar(1 - t).addScaledVector(b, t).normalize();
+    pts.push(d.multiplyScalar(1.03 + h*Math.pow(Math.sin(Math.PI*t), 0.85)));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const g = new THREE.TubeGeometry(curve, 56, radius, 6, false);
+  const m = mk(VS_LOOP, FS_LOOP, layer, { uColor:{ value:new THREE.Vector3(color[0], color[1], color[2]) }, uSeed:{ value:seed }, uAlpha:{ value:alpha } },
+    Object.assign({ side:THREE.DoubleSide }, ADD));
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 6;
+  return mesh;
+}
+{
+  const NS = 1500;
+  const cone = new THREE.ConeGeometry(0.0034, 1, 5, 1, true); cone.translate(0, 0.5, 0);
+  const ph = new Float32Array(NS);
+  cone.setAttribute('aPhase', new THREE.InstancedBufferAttribute(ph, 1));
+  const mesh = new THREE.InstancedMesh(cone, mk(VS_SPICULE, FS_SPICULE, 4, {}, Object.assign({ side:THREE.DoubleSide }, ADD)), NS);
+  const Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3();
+  for(let i=0;i<NS;i++){
+    const d = randUnit(), len = 0.028 + 0.042*Math.random();
+    q.setFromUnitVectors(Y, d); sc.set(1, len, 1);
+    m4.compose(d.clone().multiplyScalar(1.028), q, sc); mesh.setMatrixAt(i, m4);
+    ph[i] = Math.random();
+  }
+  mesh.frustumCulled = false; mesh.renderOrder = 6;
+  ly[4].fx.push(mesh); world.add(mesh);
+  // tai lửa
+  const p1 = loopTube(dirLL(0.10, 3.84), dirLL(0.10, 4.16), 0.20, 0.0105, [1.0, 0.28, 0.36], 0.0, 0.95, 4);
+  const p2 = loopTube(dirLL(-0.30, 5.07), dirLL(-0.28, 5.33), 0.15, 0.0095, [1.0, 0.32, 0.40], 2.1, 0.95, 4);
+  const p3 = loopTube(dirLL(0.45, 5.9), dirLL(0.42, 6.12), 0.11, 0.0085, [1.0, 0.30, 0.38], 4.0, 0.95, 4);
+  ly[4].fx.push(p1, p2, p3); world.add(p1, p2, p3);
+}
+
+/* --- hiệu ứng nhật hoa: quầng sáng, tia, vòng cung --- */
+const GLOW_H = 5.2;
+const glow = (() => {
+  const m = mk(VS_GLOW, FS_GLOW, 5, { uShift:{ value:0 }, uHalfSize:{ value:GLOW_H } }, ADD);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(GLOW_H*2, GLOW_H*2), m);
+  mesh.frustumCulled = false; mesh.renderOrder = 8;
+  ly[5].fx.push(mesh); scene.add(mesh);     // billboard: đặt ở scene, không xoay theo world
+  return mesh;
+})();
+{
+  const pos = [], uv = [], seed = [], idx = [];
+  const NSTR = 54, SEG = 9;
+  let base = 0;
+  for(let k=0;k<NSTR;k++){
+    const polar = Math.random() < 0.3;
+    const lat = polar ? (Math.random() < 0.5 ? -1 : 1)*(1.15 + Math.random()*0.35) : (Math.random() - 0.5)*1.25;
+    const lon = Math.random()*TAU;
+    const dir = dirLL(lat, lon);
+    const rOut = polar ? 1.7 + Math.random()*0.5 : 2.0 + Math.random()*1.5;
+    const w = (polar ? 0.03 : 0.09) + Math.random()*0.04, sd = Math.random();
+    const ref = Math.abs(dir.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const s1 = new THREE.Vector3().crossVectors(dir, ref).normalize(), s2 = new THREE.Vector3().crossVectors(dir, s1).normalize();
+    [s1, s2].forEach(side => {
+      for(let j=0;j<=SEG;j++){
+        const t = j/SEG, r = 1.07 + (rOut - 1.07)*t, ww = w*(1 - 0.85*t);
+        const c = dir.clone().multiplyScalar(r);
+        const a = c.clone().addScaledVector(side, ww), b = c.clone().addScaledVector(side, -ww);
+        pos.push(a.x, a.y, a.z, b.x, b.y, b.z); uv.push(t, 1, t, -1); seed.push(sd, sd);
+        if(j < SEG){ const i0 = base + j*2; idx.push(i0, i0+1, i0+2, i0+1, i0+3, i0+2); }
+      }
+      base += (SEG + 1)*2;
+    });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 1));
+  g.setIndex(idx);
+  const mesh = new THREE.Mesh(g, mk(VS_STREAM, FS_STREAM, 5, {}, Object.assign({ side:THREE.DoubleSide }, ADD)));
+  mesh.frustumCulled = false; mesh.renderOrder = 6;
+  ly[5].fx.push(mesh); world.add(mesh);
+  // vòng cung nối các cặp vết đen
+  REGIONS.forEach((r, ri) => {
+    [0.03, 0.05, 0.075, 0.10].forEach((dl, j) => {
+      const a = dirLL(r.lat + 0.004*j, r.lon - dl), b = dirLL(r.lat - 0.012 + 0.004*j, r.lon + dl);
+      const h = dl*1.5 + 0.012;
+      const t = loopTube(a, b, h, 0.0062, [1.0, 0.80, 0.52], ri*1.7 + j*0.9, 0.95, 5);
+      ly[5].fx.push(t); world.add(t);
+    });
+  });
+}
+
+/* ============================================================
+   CẬP NHẬT BỐ CỤC THEO TRẠNG THÁI
+   ============================================================ */
+const cutActive = () => U.uCutOn.value > 0.5;
+function applyLayout(){
+  for(let i=0;i<NL;i++) off[i] = (expAmt/100)*MAXGAP*i;
+  const exploded = expAmt > 0.5, cutOn = cutActive();
+  for(const {m, layer} of offsetMats) m.uniforms.uOffset.value = off[layer];
+  for(const L of ly){
+    const i = L.i, d = L.d, vis = state.vis[i];
+    const show = vis && (!L.internal || cutOn || exploded);
+    if(L.outer){ L.outer.visible = show; L.outer.scale.setScalar(d.rOut + off[i]); }
+    if(L.inner){ L.inner.visible = show && exploded; L.inner.scale.setScalar(Math.max(d.rIn + off[i], 0.001)); }
+    for(const f of L.fx) f.visible = show;
+  }
+  glow.material.uniforms.uShift.value = off[5];
+  // cap
+  const rin = capU.uRin.value, rout = capU.uRout.value, cv = capU.uVis.value;
+  for(let i=0;i<NL;i++){ rin[i] = LAYERS[i].rIn + off[i]; rout[i] = LAYERS[i].rOut + off[i]; cv[i] = state.vis[i] ? 1 : 0; }
+  const th = U.uTheta.value, p0 = U.uPhi0.value;
+  capA.visible = capB.visible = cutOn;
+  capF.visible = cutOn && state.half;
+  capA.rotation.y = -p0; capB.rotation.y = -(p0 + th);
+}
+
+/* ============================================================
+   CHỌN LỚP (picking giải tích – tôn trọng vùng bị cắt)
+   ============================================================ */
+function inCutXZ(x, z){ let a = Math.atan2(z, x) - U.uPhi0.value; a -= TAU*Math.floor(a/TAU); return a < U.uTheta.value; }
+function inCutJS(p){ if(!cutActive()) return false; if(U.uHalf.value > 0.5 && p.y <= 0) return false; return inCutXZ(p.x, p.z); }
+function layerAtRadius(r){
+  let found = -1;
+  for(let i=0;i<5;i++) if(state.vis[i] && r >= LAYERS[i].rIn + off[i] && r <= LAYERS[i].rOut + off[i]) found = i;
+  return found;
+}
+const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3();
+function pickLayer(cx, cy){
+  const rc = canvas.getBoundingClientRect();
+  const nx = ((cx - rc.left)/rc.width)*2 - 1, ny = -((cy - rc.top)/rc.height)*2 + 1;
+  camera.updateMatrixWorld();
+  _o.copy(camera.position);
+  _d.set(nx, ny, 0.5).unproject(camera).sub(_o).normalize();
+  const hits = [];
+  const exploded = expAmt > 0.5, cutOn = cutActive();
+  const b = _o.dot(_d), c0 = _o.dot(_o);
+  for(let i=0;i<5;i++){
+    if(!state.vis[i]) continue;
+    if(LAYERS[i].grp === 'in' && !cutOn && !exploded) continue;
+    const rO = LAYERS[i].rOut + off[i];
+    let disc = b*b - (c0 - rO*rO);
+    if(disc >= 0){
+      const s = Math.sqrt(disc), t1 = -b - s;
+      if(t1 > 0){
+        _p.copy(_o).addScaledVector(_d, t1);
+        if(!inCutJS(_p)){
+          let ok = true;
+          if(i === 4){ const mu = Math.abs(_p.clone().normalize().dot(_d)); if(mu > 0.5) ok = false; }   // sắc quyển: chỉ chọn vùng sát rìa
+          if(ok) hits.push({ t:t1, layer:i });
+        }
+      }
+    }
+    if(exploded && i >= 1){
+      const rI = LAYERS[i].rIn + off[i];
+      disc = b*b - (c0 - rI*rI);
+      if(disc >= 0){
+        const t2 = -b + Math.sqrt(disc);
+        if(t2 > 0){ _p.copy(_o).addScaledVector(_d, t2); if(!inCutJS(_p)) hits.push({ t:t2, layer:i }); }
+      }
+    }
+  }
+  if(cutOn){
+    const planes = [U.uPhi0.value, U.uPhi0.value + U.uTheta.value];
+    for(const ph of planes){
+      const ux = Math.cos(ph), uz = Math.sin(ph), nxp = -Math.sin(ph), nzp = Math.cos(ph);
+      const den = _d.x*nxp + _d.z*nzp;
+      if(Math.abs(den) > 1e-6){
+        const t = -(_o.x*nxp + _o.z*nzp)/den;
+        if(t > 0){
+          _p.copy(_o).addScaledVector(_d, t);
+          if(_p.x*ux + _p.z*uz >= 0 && !(U.uHalf.value > 0.5 && _p.y < 0)){
+            const L = layerAtRadius(_p.length()); if(L >= 0) hits.push({ t, layer:L });
+          }
+        }
+      }
+    }
+    if(state.half && Math.abs(_d.y) > 1e-6){
+      const t = -_o.y/_d.y;
+      if(t > 0){ _p.copy(_o).addScaledVector(_d, t); if(inCutXZ(_p.x, _p.z)){ const L = layerAtRadius(_p.length()); if(L >= 0) hits.push({ t, layer:L }); } }
+    }
+  }
+  hits.sort((a, c) => a.t - c.t);
+  if(hits.length) return hits[0].layer;
+  // nhật hoa: tia đi sát ngoài đĩa
+  if(state.vis[5]){
+    const tc = -b;
+    if(tc > 0){
+      _p.copy(_o).addScaledVector(_d, tc);
+      const dm = _p.length();
+      if(dm >= LAYERS[4].rOut + off[4] - 0.01 && dm <= 3.2 + off[5]) return 5;
+    }
+  }
+  return -1;
+}
+
+/* ============================================================
+   NHÃN 3D
+   ============================================================ */
+const labelsEl = document.getElementById('labels'), leaders = document.getElementById('leaders');
+const chips = [], lines = [], dots = [];
+LAYERS.forEach((d, i) => {
+  const chip = document.createElement('div'); chip.className = 'chip'; chip.style.setProperty('--c', d.color); chip.textContent = d.name;
+  chip.addEventListener('click', () => toggleSel(i));
+  labelsEl.appendChild(chip); chips.push(chip);
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); const dt = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dt.setAttribute('r', 3);
+  leaders.appendChild(ln); leaders.appendChild(dt); lines.push(ln); dots.push(dt);
+});
+function isSolid(p){
+  if(inCutJS(p)) return false;
+  const r = p.length();
+  for(let i=0;i<5;i++) if(state.vis[i] && r >= LAYERS[i].rIn + off[i] && r <= LAYERS[i].rOut + off[i]) return true;
+  return false;
+}
+const _a = new THREE.Vector3(), _r = new THREE.Vector3(), _s = new THREE.Vector3();
+function updateLabels(){
+  if(!state.labels){ labelsEl.style.display = 'none'; return; }
+  labelsEl.style.display = 'block';
+  const W = stage.clientWidth, H = stage.clientHeight;
+  camera.updateMatrixWorld();
+  _r.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+  const cutOn = cutActive(), exploded = expAmt > 0.5;
+  const items = [];
+  for(let i=0;i<NL;i++){
+    const d = LAYERS[i];
+    let ok = state.vis[i];
+    if(ok && d.grp === 'in' && !cutOn && !exploded) ok = false;
+    if(ok && d.grp === 'in' && !cutOn) ok = false;
+    let sx = 0, sy = 0;
+    if(ok){
+      const rm = (d.rIn + d.rOut)/2 + off[i];
+      if(cutOn){
+        const phim = U.uPhi0.value + U.uTheta.value/2, ph = state.half ? phim : U.uPhi0.value;
+        _a.set(Math.cos(ph)*rm, 0, Math.sin(ph)*rm);
+        for(let s=0;s<=60 && ok;s++){            // kiểm tra bị che khuất
+          const t = (s/60)*0.97; _s.copy(camera.position).lerp(_a, t);
+          if(isSolid(_s)) ok = false;
+        }
+      } else _a.copy(_r).multiplyScalar(rm);
+    }
+    if(ok){
+      _s.copy(_a).project(camera);
+      if(_s.z > 1 || _s.z < -1) ok = false;
+      sx = (_s.x*0.5 + 0.5)*W; sy = (-_s.y*0.5 + 0.5)*H;
+    }
+    items.push({ i, ok, sx, sy });
+  }
+  // cột nhãn ở bên phải đĩa Mặt Trời
+  let Rv = 1.1;
+  for(let i=0;i<5;i++) if(state.vis[i]) Rv = Math.max(Rv, LAYERS[i].rOut + off[i]);
+  if(state.vis[5]) Rv = Math.max(Rv, 1.6 + off[5]*0.6);
+  _s.copy(_r).multiplyScalar(Rv + 0.12).project(camera);
+  const cx0 = (new THREE.Vector3(0, 0, 0)).project(camera);
+  let colX = (_s.x*0.5 + 0.5)*W + 14;
+  const cxs = (cx0.x*0.5 + 0.5)*W;
+  colX = Math.max(colX, cxs + 60);
+  const vis = items.filter(it => it.ok).sort((a, c) => a.sy - c.sy);
+  let prev = -1e9;
+  for(const it of vis){ it.cy = Math.max(it.sy, prev + 27); prev = it.cy; }
+  if(vis.length){
+    const over = vis[vis.length-1].cy - (H - 24);
+    if(over > 0) vis.forEach(it => it.cy -= over);
+    if(vis[0].cy < 24){ const sh = 24 - vis[0].cy; vis.forEach(it => it.cy += sh); }
+  }
+  for(const it of items){
+    const chip = chips[it.i], ln = lines[it.i], dt = dots[it.i];
+    if(!it.ok){ chip.style.display = 'none'; ln.style.display = 'none'; dt.style.display = 'none'; continue; }
+    chip.style.display = 'block';
+    const cw = chip.offsetWidth || 110;
+    const x = Math.min(colX, W - cw - 8);
+    chip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (it.cy - 14).toFixed(1) + 'px)';
+    chip.classList.toggle('sel', state.sel === it.i);
+    ln.style.display = ''; dt.style.display = '';
+    ln.setAttribute('x1', it.sx.toFixed(1)); ln.setAttribute('y1', it.sy.toFixed(1));
+    ln.setAttribute('x2', (x - 1).toFixed(1)); ln.setAttribute('y2', it.cy.toFixed(1));
+    ln.classList.toggle('sel', state.sel === it.i);
+    dt.setAttribute('cx', it.sx.toFixed(1)); dt.setAttribute('cy', it.sy.toFixed(1));
+  }
+}
+
+/* ============================================================
+   GIAO DIỆN
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const toastEl = $('#toast'); let toastT = 0;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 3200); }
+
+const listWrap = $('#listWrap');
+const eyeSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="o"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></g><g class="x"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 1.5 12S5.5 19 12 19a9.8 9.8 0 0 0 4.1-.9"/></g></svg>';
+const rows = [];
+[['in', 'Cấu trúc bên trong', '3 vùng'], ['atm', 'Khí quyển Mặt Trời', '3 lớp']].forEach(([g, title, cnt]) => {
+  const h = document.createElement('div'); h.className = 'grp'; h.innerHTML = '<span>' + title + '</span><i>' + cnt + '</i>';
+  const ul = document.createElement('ul'); ul.id = 'list' + (g === 'in' ? '' : 'Atm'); ul.style.cssText = 'list-style:none;display:flex;flex-direction:column;gap:4px';
+  LAYERS.forEach((d, i) => {
+    if(d.grp !== g) return;
+    const li = document.createElement('li'); li.className = 'row'; li.style.setProperty('--c', d.color);
+    li.innerHTML = '<span class="n">' + (i+1) + '</span><span class="t"><b>' + d.name + '</b><small>' + d.en + ' · ' + d.short + '</small></span><button class="eye" title="Ẩn / hiện lớp" aria-label="Ẩn hoặc hiện ' + d.name + '">' + eyeSVG + '</button>';
+    li.addEventListener('click', e => { if(e.target.closest('.eye')) return; toggleSel(i); });
+    li.addEventListener('mouseenter', () => { state.hover = i; syncList(); });
+    li.addEventListener('mouseleave', () => { state.hover = -1; syncList(); });
+    li.querySelector('.eye').addEventListener('click', e => { e.stopPropagation(); state.vis[i] = !state.vis[i]; syncList(); });
+    ul.appendChild(li); rows[i] = li;
+  });
+  listWrap.appendChild(h); listWrap.appendChild(ul);
+});
+function syncList(){
+  rows.forEach((li, i) => {
+    li.classList.toggle('sel', state.sel === i); li.classList.toggle('hid', !state.vis[i]); li.classList.toggle('hover', state.hover === i);
+  });
+}
+
+function deriveMode(){ return state.exp > 3 ? 'explode' : (state.cut > 3 ? 'slice' : 'whole'); }
+function syncControls(){
+  const m = deriveMode();
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#rCut').value = state.cut; $('#rExp').value = state.exp;
+  $('#vCut').textContent = Math.round(state.cut) + '°'; $('#vExp').textContent = Math.round(state.exp) + '%';
+  $('#cHalf').checked = state.half;
+  const sl = $('#swLabels'), sm = $('#swMotion');
+  sl.classList.toggle('on', state.labels); sl.setAttribute('aria-checked', state.labels);
+  sm.classList.toggle('on', state.motion); sm.setAttribute('aria-checked', state.motion);
+}
+function setMode(m){
+  if(m === 'whole'){ state.cut = 0; state.exp = 0; }
+  else if(m === 'slice'){ if(state.cut < 5) state.cut = 90; state.exp = 0; }
+  else { if(state.cut < 5) state.cut = 90; if(state.exp < 5) state.exp = 60; }
+  syncControls();
+}
+document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+$('#rCut').addEventListener('input', e => { state.cut = +e.target.value; syncControls(); });
+$('#rExp').addEventListener('input', e => { state.exp = +e.target.value; syncControls(); });
+$('#cHalf').addEventListener('change', e => { state.half = e.target.checked; });
+function bindSwitch(id, key){
+  const el = $(id);
+  const fn = () => { state[key] = !state[key]; syncControls(); };
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); fn(); } });
+}
+bindSwitch('#swLabels', 'labels'); bindSwitch('#swMotion', 'motion');
+
+const infoEl = $('#info'), rightEl = $('#right');
+function radBar(sel){
+  const seg = [[0, 0.25], [0.25, 0.713], [0.713, 1.0]];
+  const bar = seg.map(([a, b], i) => '<i class="' + (sel === i ? 'on' : '') + '" style="width:' + ((b - a)*100).toFixed(1) + '%;background:' + LAYERS[i].color + ';color:' + LAYERS[i].color + '"></i>').join('');
+  return '<div class="radbar"><div class="bar">' + bar + '</div><div class="ax"><span>0</span><span>0,25</span><span>0,713</span><span>1,0 R☉</span></div>' +
+    '<div class="cap">Thang bán kính thực của 3 vùng bên trong. Khí quyển nằm ngoài 1,0 R☉ và không vẽ theo tỷ lệ.</div></div>';
+}
+function showInfo(i){
+  if(i < 0){
+    infoEl.innerHTML = '<div class="card empty" style="--c:#5cd0ff"><span class="tag">Thông tin lớp</span><h2>Chọn một vùng cấu tạo<small>Nhấn vào mô hình, nhãn hoặc danh sách bên trái</small></h2>' +
+      '<p>Mặt Trời gồm <b>3 vùng bên trong</b> (không nhìn thấy trực tiếp) và <b>3 lớp khí quyển</b> (phần ta quan sát được). Thứ tự từ trong ra ngoài:</p>' +
+      '<ul class="order">' + LAYERS.map((d, k) => '<li><span class="s">' + (d.grp === 'in' ? 'BÊN TRONG' : 'KHÍ QUYỂN') + '</span><span class="dot" style="background:' + d.color + '"></span>' + (k+1) + '. ' + d.name + '</li>').join('') + '</ul>' +
+      radBar(-1) +
+      '<div class="note"><b>Lưu ý tỷ lệ.</b> Độ dày quang quyển, sắc quyển và độ lan của nhật hoa được phóng đại để quan sát (tỷ lệ minh họa).</div>' +
+      '<div class="note"><b>Mẹo.</b> Dùng “Cắt lớp” để nhìn vào bên trong, “Tách lớp” để kéo các lớp ra theo bán kính; chọn một lớp để làm nổi bật nó.</div></div>';
+    rightEl.classList.remove('show');
+    return;
+  }
+  const d = LAYERS[i];
+  const tag = d.grp === 'in' ? 'Vùng bên trong · ' + (i+1) + '/3' : 'Khí quyển · ' + (i-2) + '/3';
+  infoEl.innerHTML = '<div class="card" style="--c:' + d.color + '"><span class="tag">' + tag + '</span>' +
+    '<h2>' + d.name + '<small>' + d.en.toUpperCase() + '</small></h2>' +
+    (d.grp === 'in' ? radBar(i) : '') +
+    '<dl><dt>Vị trí trong cấu trúc</dt><dd>' + d.pos + '</dd>' +
+    '<dt>Đặc điểm vật lí</dt><dd>' + d.phys + '</dd>' +
+    '<dt>Cơ chế truyền năng lượng / hiện tượng đặc trưng</dt><dd>' + d.mech + '</dd>' +
+    '<dt>Nhiệt độ gần đúng</dt><dd class="temp">' + d.temp + '</dd></dl>' +
+    '<div class="note">' + d.scaleNote + '</div><div class="note">' + d.fx + '</div></div>';
+  rightEl.classList.add('show');
+  rightEl.scrollTop = 0;
+}
+function setSel(i){
+  if(i >= 0){
+    if(!state.vis[i]) state.vis[i] = true;
+    if(LAYERS[i].grp === 'in' && deriveMode() === 'whole'){ setMode('slice'); toast('Lớp này nằm bên trong – đã chuyển sang chế độ cắt lớp để quan sát.'); }
+  }
+  state.sel = i; U.uSel.value = i; syncList(); showInfo(i);
+}
+function toggleSel(i){ setSel(state.sel === i ? -1 : i); }
+
+function resetAll(){
+  state.cut = 0; state.exp = 0; state.half = true; state.labels = true; state.motion = true; state.vis.fill(true);
+  state.sel = -1; state.hover = -1; U.uSel.value = -1;
+  syncControls(); syncList(); showInfo(-1);
+  camera.position.copy(HOME); controls.target.set(0, 0, 0); controls.update();
+}
+$('#reset').addEventListener('click', resetAll);
+window.addEventListener('keydown', e => { if(e.key === 'Escape') setSel(-1); });
+
+/* nhấn chọn / di chuột */
+let down = null, moveQ = false, lastMove = null;
+canvas.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, t:performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  if(!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y, dt = performance.now() - down.t; down = null;
+  if(dx*dx + dy*dy < 25 && dt < 700){ const i = pickLayer(e.clientX, e.clientY); setSel(i >= 0 && i === state.sel ? -1 : i); }
+});
+canvas.addEventListener('pointermove', e => {
+  if(e.buttons) return;
+  lastMove = { x:e.clientX, y:e.clientY };
+  if(moveQ) return; moveQ = true;
+  requestAnimationFrame(() => {
+    moveQ = false; if(!lastMove) return;
+    const i = pickLayer(lastMove.x, lastMove.y);
+    canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+    if(i !== state.hover){ state.hover = i; syncList(); }
+  });
+});
+canvas.addEventListener('pointerleave', () => { lastMove = null; state.hover = -1; syncList(); });
+
+/* ============================================================
+   VÒNG LẶP
+   ============================================================ */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if(w < 2 || h < 2) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  U.uPS.value = h*renderer.getPixelRatio()/(2*Math.tan(camera.fov*DEG/2));
+}
+new ResizeObserver(resize).observe(stage); window.addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if(state.motion) tAnim += dt;
+  tUI += dt;
+  U.uTime.value = tAnim; U.uPulse.value = 0.5 + 0.5*Math.sin(tUI*3.2);
+  const k = 1 - Math.exp(-dt*6);
+  cutAmt += (state.cut - cutAmt)*k; expAmt += (state.exp - expAmt)*k;
+  if(Math.abs(state.cut - cutAmt) < 0.05) cutAmt = state.cut;
+  if(Math.abs(state.exp - expAmt) < 0.05) expAmt = state.exp;
+  const theta = cutAmt*DEG;
+  U.uCutOn.value = theta > 0.6*DEG ? 1 : 0;
+  U.uTheta.value = theta; U.uPhi0.value = PHI_C - theta/2; U.uHalf.value = state.half ? 1 : 0;
+  applyLayout();
+  updatePhotons(tAnim); convect.update(tAnim);
+  glow.quaternion.copy(camera.quaternion);
+  controls.update();
+  renderer.render(scene, camera);
+  updateLabels();
+}
+
+syncControls(); syncList(); showInfo(-1);
+applyLayout(); updatePhotons(0); convect.update(0);
+window.__sunReady = true;
+window.__sun = { state, LAYERS, setMode, setSel, pickLayer, resetAll, camera, controls, U, applyLayout };
+requestAnimationFrame(() => { resize(); document.getElementById('loader').classList.add('done'); frame(); });
+</script>
+</body>
+</html>

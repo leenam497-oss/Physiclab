@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 17: Khái niệm điện trường (Điện phổ) – 3D</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--yellow:#ffd43b;--red:#ff5468;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none;cursor:default}
+.hint{margin:9px 2px 0;color:var(--muted);font-size:12px}.hint b{color:#cfe6f7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.yel{color:var(--yellow)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select{width:100%;background:#0b1525;border:1px solid #30415c;border-radius:9px;color:var(--text);padding:10px}
+.sec{color:#7fe6f2;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin:16px 0 8px}.sec:first-child{margin-top:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.on{background:linear-gradient(100deg,#13a87a,#0b7f5f);border-color:#20c897}.btn.sel{outline:2px solid var(--cyan)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.crow{display:grid;grid-template-columns:auto 44px 1fr;gap:9px;align-items:center;margin-bottom:9px;background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:8px 10px}.crow .nm{font-weight:800;display:flex;align-items:center;gap:6px;font-size:13px}.crow input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
+.sign{border:0;border-radius:8px;height:30px;font-weight:900;font-size:18px;cursor:pointer;color:#fff}.sign.p{background:#d92b44}.sign.n{background:#2c6fe6}
+.qv{font-size:12px;color:#aebdd2;display:flex;justify-content:space-between;gap:8px}.qv output{color:#fff;font-weight:800}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.right-section{padding:16px 18px;border-bottom:1px solid var(--line)}.right-section:last-child{border-bottom:0}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+.src{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.6px;border-radius:12px;padding:2px 8px;margin-right:6px;vertical-align:middle}.src.sgk{background:#0a4a2f;color:#6ff0b8;border:1px solid #138a5c}.src.add{background:#4a3a0a;color:#ffd97a;border:1px solid #8a6d13}.src.ai{background:#33204f;color:#d3b3ff;border:1px solid #6a3fb0}
+details{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:9px 12px;margin:8px 0}summary{cursor:pointer;font-weight:700;color:#d8e6f8;font-size:13px}details p,details li{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:8px}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52}.ok{color:var(--green)}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO · V3 (3D)</small><h1>VẬT LÍ 11 · BÀI 17: KHÁI NIỆM ĐIỆN TRƯỜNG</h1><p>III. Điện phổ — Hình 17.6 và Hình 17.7 (Kết nối tri thức)</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>
+<b style="display:inline;color:#fff">Kéo</b> quả cầu hoặc điểm đo q₀ (chấm vàng) để di chuyển trong bể · <b style="display:inline;color:#fff">Nhấn</b> vào quả cầu để đổi dấu điện tích · <b style="display:inline;color:#fff">Kéo nền</b> để xoay cảnh 3D · <b style="display:inline;color:#fff">Cuộn chuột / chụm hai ngón</b> để thu phóng. Tab 01: khuấy đều hạt, bật nguồn rồi quan sát điện phổ hình thành. Tab 02: xem đường sức điện (có chiều) trong mặt phẳng hoặc trong không gian.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Thí nghiệm điện phổ</button><button class="tab" data-t="t2">02 · Đường sức điện</button><button class="tab" data-t="t3">03 · Nhiệm vụ khám phá</button></nav>
+<section id="t1"></section>
+<section id="t2" class="hidden"></section>
+<section id="t3" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Câu 1 – Nhận xét về đặc điểm của điện phổ</h2><span class="tag">SGK · HÌNH 17.6</span></div>
+<div class="right-section"><p><span class="src sgk">SGK</span>Quan sát Hình 17.6 (điện phổ của một điện tích; hai điện tích cùng dấu; hai điện tích trái dấu) và đưa ra nhận xét. Hãy thực hiện ở <b>Tab 01</b>: chọn từng bố trí, khuấy đều hạt, bật nguồn rồi quan sát.</p>
+<details><summary>a) Vùng có điện trường mạnh hơn</summary><p>Ở gần điện tích hơn các hạt xếp dày và định hướng rất rõ. Dùng điểm đo q₀ ở Tab 01: kéo q₀ lại gần quả cầu thì cường độ điện trường E tăng.</p></details>
+<details><summary>b) Vùng có điện trường yếu hơn</summary><p>Ở xa điện tích: các hạt xếp thưa và định hướng yếu dần. Kéo q₀ ra xa quả cầu thì E giảm.</p></details>
+<details><summary>c) Điện trường của một điện tích và của nhiều điện tích</summary><p>Một điện tích: các hạt xếp thành những tia thẳng toả ra (hoặc hướng vào) quả cầu. Hai điện tích: các đường hạt là những đường cong; hai quả cầu cùng dấu thì các đường cong đẩy ra xa nhau, hai quả cầu trái dấu thì các đường nối từ quả cầu này sang quả cầu kia.</p></details>
+<details><summary>d) Vùng gần điện tích dương và gần điện tích âm</summary><p>Hai vùng này có hình dạng điện phổ giống nhau (hạt dày, xếp thành tia). Điện phổ chỉ cho thấy <i>phương</i> của điện trường, không cho biết <i>chiều</i>: muốn biết chiều phải xem đường sức có mũi tên (Tab 02): đi ra từ điện tích dương, đi vào điện tích âm.</p></details></div></div>
+<aside class="panel"><div class="panelhead"><h2>Câu 2 – Vẽ đường sức điện</h2><span class="tag">SGK · HÌNH 17.7</span></div>
+<div class="right-section"><p><span class="src sgk">SGK</span>Từ Hình 17.7 và các nhận xét trên, vẽ đường sức điện của một điện tích âm; của hai điện tích âm Q₁ = Q₂ &lt; 0 đặt gần nhau.</p>
+<p><span class="src ai">GỢI Ý</span>Hãy dự đoán và vẽ ra giấy trước, rồi sang <b>Tab 02</b>, bấm “Một điện tích âm” hoặc “Hai điện tích âm” để đối chiếu hình và chiều mũi tên.</p>
+<details><summary>Xem nhận xét sau khi đối chiếu</summary><ul><li>Một điện tích âm: các tia thẳng, mũi tên hướng <b>vào</b> điện tích.</li><li>Hai điện tích âm bằng nhau: mũi tên hướng vào từng điện tích; các đường cong đẩy ra xa nhau (hình giống 17.7b nhưng ngược chiều); ở điểm giữa E = 0.</li></ul></details></div>
+<div class="right-section"><h3>Phân biệt nội dung</h3><p><span class="src sgk">SGK</span>Thí nghiệm bể dầu + hạt cách điện mịn + quả cầu kim loại tích điện; Hình 17.6, 17.7; câu hỏi 1, 2.</p><p><span class="src add">BỔ SUNG</span>Hình 3D tương tác; điểm đo q₀ (điện tích thử dương) và bảng ghi E; đường sức trong không gian; bật/tắt nguồn.</p><p><span class="src ai">AI</span>Các gợi ý, nhận xét ở trên là gợi ý của mô phỏng, không phải trích SGK.</p></div>
+<div class="right-section"><h3>Giả thiết và giới hạn của mô hình</h3><ul><li>Mỗi quả cầu coi như điện tích điểm đặt tại mặt dầu; điện trường là tổng (chồng chất) điện trường của từng điện tích, E = k|Q|/r² với k = 9·10⁹ N·m²/C².</li><li>Hạt bị phân cực và quay dọc theo phương của E tại chỗ; xu hướng quay mạnh ở nơi E mạnh. Chuyển động nhiệt và dòng dầu làm hạt lệch khỏi phương của E ở nơi E yếu.</li><li>Bỏ qua ảnh hưởng của dầu, của thành bể và của các hạt lên điện trường; bỏ qua sự dịch chuyển của hạt (chỉ mô hình hóa sự định hướng).</li><li>Điện tích thử q₀ chỉ là công cụ “đọc” E tại một điểm, không phải dụng cụ trong SGK.</li></ul></div></aside></div></section>
+</main><footer>PhysicsLab · Bài 17 – Khái niệm điện trường · Điện phổ (Kết nối tri thức) · Đồ họa 3D tự xây dựng bằng Canvas, không cần thư viện ngoài</footer>
+<script>
+'use strict';
+/* =====================================================================
+   PHYSICSLAB – BÀI 17: KHÁI NIỆM ĐIỆN TRƯỜNG – ĐIỆN PHỔ (V3: 3D)
+   Đơn vị: khoảng cách cm trong cảnh 3D; điện tích nC; điện trường N/C.
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const K=9e9;                    // hằng số Coulomb (N·m²/C²)
+const R=12, DEPTH=2.2, WALLH=0.5, RS=0.9, RP=0.4;   // bán kính bể, độ sâu, thành bể, bán kính quả cầu, bán kính điểm đo (cm)
+const TWO_PI=Math.PI*2;
+const E_REF=K*10e-9/(0.06*0.06);    // E do điện tích 10 nC tại 6 cm: dùng làm mốc chuẩn hóa tốc độ định hướng hạt
+
+/* ------------------------- MÔ HÌNH VẬT LÍ ------------------------- */
+/* Điện trường tại (x,y,z) cm do các điện tích điểm ch=[{x,y,z,q(nC)}] – nguyên lí chồng chất:
+   E = Σ k·q·(r−r_i)/|r−r_i|³ ; trả về [Ex,Ey,Ez] (N/C). */
+function fieldAt(ch,x,y,z){
+  let ex=0,ey=0,ez=0;
+  for(const c of ch){
+    const dx=(x-c.x)*0.01, dy=(y-c.y)*0.01, dz=(z-(c.z||0))*0.01;   // đổi cm → m
+    const r2=dx*dx+dy*dy+dz*dz, r=Math.sqrt(r2);
+    if(r<1e-4) continue;
+    const f=K*c.q*1e-9/(r2*r);
+    ex+=f*dx; ey+=f*dy; ez+=f*dz;
+  }
+  return [ex,ey,ez];
+}
+/* Bản không cấp phát bộ nhớ, dùng cho mặt phẳng z=0 (cập nhật hàng nghìn hạt mỗi khung hình) */
+function fieldXY(ch,x,y,o){
+  let ex=0,ey=0;
+  for(let k=0;k<ch.length;k++){
+    const c=ch[k], dx=(x-c.x)*0.01, dy=(y-c.y)*0.01, r2=dx*dx+dy*dy;
+    if(r2<1e-8) continue;
+    const f=K*c.q*1e-9/(r2*Math.sqrt(r2));
+    ex+=f*dx; ey+=f*dy;
+  }
+  o[0]=ex; o[1]=ey;
+}
+function wrapHalf(a){ a=(a+Math.PI/2)%Math.PI; if(a<0)a+=Math.PI; return a-Math.PI/2; }   // đưa góc về [-π/2, π/2)
+function dirAt(ch,p,sgn){            // vectơ đơn vị theo chiều E (sgn=+1) hoặc ngược chiều E (sgn=-1)
+  const e=fieldAt(ch,p[0],p[1],p[2]), m=Math.hypot(e[0],e[1],e[2]);
+  if(m<1e-3) return null;
+  return [sgn*e[0]/m,sgn*e[1]/m,sgn*e[2]/m,m];
+}
+/* Vẽ một đường sức: tích phân Runge–Kutta bậc 4 theo hướng của E (tiếp tuyến với đường sức tại mỗi điểm trùng phương E). */
+function traceLine(ch,p0,sgn,space,gap){
+  const h=0.2, maxN=2200, rmax=space?1.3*R:1.25*R;
+  const pts=[p0.slice()], arrows=[];
+  let p=p0.slice(), s=0, nextA=gap*0.5, prev=null;
+  for(let i=0;i<maxN;i++){
+    const k1=dirAt(ch,p,sgn); if(!k1) break;
+    if(prev && k1[0]*prev[0]+k1[1]*prev[1]+k1[2]*prev[2]<0) break;     // gặp điểm E=0 (hướng đảo chiều) thì dừng
+    prev=k1;
+    const k2=dirAt(ch,[p[0]+h/2*k1[0],p[1]+h/2*k1[1],p[2]+h/2*k1[2]],sgn); if(!k2) break;
+    const k3=dirAt(ch,[p[0]+h/2*k2[0],p[1]+h/2*k2[1],p[2]+h/2*k2[2]],sgn); if(!k3) break;
+    const k4=dirAt(ch,[p[0]+h*k3[0],p[1]+h*k3[1],p[2]+h*k3[2]],sgn); if(!k4) break;
+    const t=[0,1,2].map(j=>(k1[j]+2*k2[j]+2*k3[j]+k4[j])/6), tm=Math.hypot(t[0],t[1],t[2])||1;
+    p=[p[0]+h*t[0]/tm,p[1]+h*t[1]/tm,p[2]+h*t[2]/tm]; s+=h;
+    pts.push(p.slice());
+    if(s>=nextA){ arrows.push({p:p.slice(),d:[sgn*t[0]/tm,sgn*t[1]/tm,sgn*t[2]/tm]}); nextA+=gap; }
+    const rr=space?Math.hypot(p[0],p[1],p[2]):Math.hypot(p[0],p[1]);
+    if(rr>rmax) break;
+    let hit=false; for(const c of ch){ if(Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-(c.z||0))<RS){hit=true;break;} }
+    if(hit) break;
+  }
+  return {pts,arrows,end:p};
+}
+function fmtE(e){ if(!(e>=1)) return e<1e-6?'0 N/C':e.toFixed(2)+' N/C'; if(e>=1000) return (e/1000).toFixed(1)+' ×10³ N/C'; return e.toFixed(0)+' N/C'; }
+
+/* ------------------------- CÁC BỐ TRÍ CÓ SẴN (Hình 17.6, 17.7) ------------------------- */
+const PRESETS={
+  one:  {name:'Một điện tích dương',   ch:[[0,0,+1,10],null]},
+  oneN: {name:'Một điện tích âm',      ch:[[0,0,-1,10],null]},
+  same: {name:'Hai điện tích dương',   ch:[[-4.5,0,+1,10],[4.5,0,+1,10]]},
+  sameN:{name:'Hai điện tích âm',      ch:[[-4.5,0,-1,10],[4.5,0,-1,10]]},
+  opp:  {name:'Hai điện tích trái dấu',ch:[[-4.5,0,+1,10],[4.5,0,-1,10]]}
+};
+
+/* ------------------------- CẢNH 3D ------------------------- */
+class Scene{
+  constructor(p,mode,startPreset){
+    this.p=p; this.mode=mode; this.cv=null; this.ctx=null;
+    this.ch=[{on:true,x:0,y:0,s:1,m:10},{on:false,x:4.5,y:0,s:-1,m:10}];
+    this.probe={x:0,y:6.5};
+    this.power=true; this.paused=false; this.showSeeds=(mode==='seeds');
+    this.lineMode='plane'; this.records=[]; this.linesDirty=true; this.lines=[]; this.arrows=[];
+    this.N=3600; this.sx=new Float32Array(this.N); this.sy=new Float32Array(this.N); this.sth=new Float32Array(this.N);
+    this.px1=new Float32Array(this.N); this.py1=new Float32Array(this.N); this.px2=new Float32Array(this.N); this.py2=new Float32Array(this.N); this.sb=new Uint8Array(this.N);
+    this.W=0; this.H=0; this.dpr=1; this.ptrs=new Map(); this.drag=null; this.startPreset=startPreset;
+    this.resetCam(); this.applyPreset(startPreset); this.stir();
+    this.target=[0,0,-0.8]; this.lastE=[0,0,0,0];
+  }
+  attach(cv){ this.cv=cv; this.ctx=cv.getContext('2d'); this.bindPointer(); }
+  resetCam(){ this.yaw=-Math.PI/2+0.45; this.pitch=0.62; this.dist=36; }
+  topView(){ this.pitch=1.553; this.yaw=-Math.PI/2; }
+  tiltView(){ this.pitch=0.62; this.yaw=-Math.PI/2+0.45; this.dist=36; }
+  active(){ return this.ch.filter(c=>c.on).map(c=>({x:c.x,y:c.y,z:0,q:c.s*c.m})); }
+  applyPreset(k){
+    const d=PRESETS[k]; if(!d) return;
+    for(let i=0;i<2;i++){ const a=d.ch[i]; if(a){ Object.assign(this.ch[i],{on:true,x:a[0],y:a[1],s:a[2],m:a[3]}); } else this.ch[i].on=false; }
+    this.probe={x:0,y:6.5}; this.linesDirty=true; this.records=[];
+    if(this.sth) this.relocateAll();
+  }
+  /* ----- hạt cách điện lơ lửng trên mặt dầu ----- */
+  insideCharge(x,y,m){ for(const c of this.ch){ if(c.on && Math.hypot(x-c.x,y-c.y)<RS+m) return true; } return false; }
+  respawn(i){ for(let t=0;t<40;t++){ const r=Math.sqrt(Math.random())*(R-0.35), a=Math.random()*TWO_PI, x=r*Math.cos(a), y=r*Math.sin(a); if(!this.insideCharge(x,y,0.25)){ this.sx[i]=x; this.sy[i]=y; return; } } }
+  stir(){ for(let i=0;i<this.N;i++){ this.respawn(i); this.sth[i]=Math.random()*Math.PI-Math.PI/2; } }   // khuấy đều: hạt phân bố đều, hướng ngẫu nhiên
+  relocateAll(){ for(let i=0;i<this.N;i++) if(this.insideCharge(this.sx[i],this.sy[i],0.25)) this.respawn(i); }
+  /* Định hướng hạt: hạt phân cực nên có xu hướng nằm dọc theo phương của E.
+     θ' = −γ·sin2(θ−φ) (φ: phương của E), γ = G0·(E/E_REF)² ; cộng thêm nhiễu (chuyển động nhiệt/khuấy) hệ số D. */
+  update(dt){
+    if(this.mode==='lines' && this.linesDirty){ this.buildLines(); this.linesDirty=false; }
+    if(this.paused||!this.showSeeds) return;
+    const ch=this.active(), on=this.power && ch.length>0, D=0.4, G0=4, o=[0,0], sq=Math.sqrt(2*D*dt);
+    for(let i=0;i<this.N;i++){
+      let th=this.sth[i]+(Math.random()+Math.random()+Math.random()-1.5)*2*sq;
+      if(on){
+        fieldXY(ch,this.sx[i],this.sy[i],o);
+        const em=Math.hypot(o[0],o[1]), g=G0*(em/E_REF)*(em/E_REF), phi=Math.atan2(o[1],o[0]);
+        th-=wrapHalf(th-phi)*(1-Math.exp(-2*g*dt));     // nghiệm chính xác của quá trình hồi phục trong khoảng dt (ổn định số)
+      }
+      this.sth[i]=wrapHalf(th);
+    }
+  }
+  /* ----- đường sức điện ----- */
+  buildLines(){
+    const ch=this.active(); this.lines=[]; this.arrows=[]; if(!ch.length) return;
+    const space=this.lineMode==='space', anyPos=ch.some(c=>c.q>0), allSame=ch.length>1&&ch.every(c=>c.q>0)||ch.length>1&&ch.every(c=>c.q<0);
+    ch.forEach(c=>{
+      const sgn=c.q>0?1:-1, mag=Math.abs(c.q); let dirs=[];
+      if(space){ const M=Math.max(6,Math.round(3.2*mag)); for(let k=0;k<M;k++){ const z=1-2*(k+0.5)/M, rr=Math.sqrt(1-z*z), a=k*2.399963; dirs.push([rr*Math.cos(a),rr*Math.sin(a),z]); } }
+      else { const n=2*Math.max(3,Math.round(0.8*mag)), off=allSame?0.5:0; for(let k=0;k<n;k++){ const a=TWO_PI*(k+off)/n; dirs.push([Math.cos(a),Math.sin(a),0]); } }
+      dirs.forEach(u=>{
+        const p0=[c.x+u[0]*RS*1.03,c.y+u[1]*RS*1.03,u[2]*RS*1.03];
+        const L=traceLine(ch,p0,sgn,space,5);
+        if(sgn<0 && anyPos){ const e=L.end; if(ch.some(o=>o.q>0&&Math.hypot(e[0]-o.x,e[1]-o.y,e[2]-o.z)<RS*1.05)) return; }  // tránh vẽ trùng đường đã vẽ từ điện tích dương
+        this.lines.push(L.pts); for(const a of L.arrows) this.arrows.push(a);
+      });
+    });
+  }
+  /* ----- camera ----- */
+  setupCam(){
+    const cp=Math.cos(this.pitch), sp=Math.sin(this.pitch), t=this.target;
+    const C=[t[0]+this.dist*Math.cos(this.yaw)*cp, t[1]+this.dist*Math.sin(this.yaw)*cp, t[2]+this.dist*sp];
+    let f=[t[0]-C[0],t[1]-C[1],t[2]-C[2]]; const fl=Math.hypot(f[0],f[1],f[2]); f=f.map(v=>v/fl);
+    let r=[f[1],-f[0],0]; const rl=Math.hypot(r[0],r[1])||1; r=[r[0]/rl,r[1]/rl,0];
+    const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+    this.C=C; this.f=f; this.r=r; this.u=u; this.focal=this.H*1.25; this.cx=this.W/2; this.cy=this.H/2;
+  }
+  proj(x,y,z,o){
+    const C=this.C,f=this.f,r=this.r,u=this.u, vx=x-C[0],vy=y-C[1],vz=z-C[2];
+    const zc=vx*f[0]+vy*f[1]+vz*f[2], k=this.focal/zc;
+    o[0]=this.cx+k*(vx*r[0]+vy*r[1]+vz*r[2]); o[1]=this.cy-k*(vx*u[0]+vy*u[1]+vz*u[2]); o[2]=zc; return o;
+  }
+  P(x,y,z){ return this.proj(x,y,z,[0,0,0]); }
+  groundPoint(sx,sy){     // giao của tia nhìn qua điểm (sx,sy) với mặt dầu z=0
+    this.setupCam();
+    const f=this.f,r=this.r,u=this.u,a=(sx-this.cx)/this.focal,b=(sy-this.cy)/this.focal;
+    const d=[f[0]+a*r[0]-b*u[0],f[1]+a*r[1]-b*u[1],f[2]+a*r[2]-b*u[2]];
+    if(d[2]>-1e-6) return null; const t=-this.C[2]/d[2]; if(t<=0) return null;
+    return [this.C[0]+t*d[0],this.C[1]+t*d[1]];
+  }
+  /* ----- tương tác bằng chuột / cảm ứng ----- */
+  mouse(e){ const b=this.cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; }
+  pick(sx,sy){
+    if(!this.W) return null; this.setupCam(); let best=null,bd=1e9;
+    this.ch.forEach((c,i)=>{ if(!c.on) return; const o=this.P(c.x,c.y,0), rad=Math.max(this.focal*RS/o[2]+4,14), d=Math.hypot(sx-o[0],sy-o[1]); if(d<rad&&d<bd){bd=d;best={kind:'ch',i,x0:c.x,y0:c.y};} });
+    const o=this.P(this.probe.x,this.probe.y,0), rad=Math.max(this.focal*RP/o[2]+6,13), d=Math.hypot(sx-o[0],sy-o[1]);
+    if(d<rad&&d<bd-0.001){ best={kind:'probe',x0:this.probe.x,y0:this.probe.y}; }
+    return best;
+  }
+  moveCharge(i,x,y){
+    const c=this.ch[i], maxr=R-RS-0.15; let r=Math.hypot(x,y); if(r>maxr){x*=maxr/r;y*=maxr/r;}
+    this.ch.forEach((o,j)=>{ if(j!==i&&o.on){ const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),mn=2*RS+0.2; if(d<mn){ const k=d>1e-6?mn/d:1; x=o.x+(d>1e-6?dx*k:mn); y=o.y+(d>1e-6?dy*k:0); } } });
+    c.x=x; c.y=y; this.relocateAll(); this.linesDirty=true;
+  }
+  moveProbe(x,y){
+    const maxr=R-0.3; let r=Math.hypot(x,y); if(r>maxr){x*=maxr/r;y*=maxr/r;}
+    for(const c of this.ch){ if(!c.on) continue; const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy),mn=RS+RP+0.1; if(d<mn){ x=c.x+(d>1e-6?dx/d:1)*mn; y=c.y+(d>1e-6?dy/d:0); } }
+    this.probe.x=x; this.probe.y=y;
+  }
+  bindPointer(){
+    const cv=this.cv;
+    cv.addEventListener('pointerdown',e=>{
+      cv.setPointerCapture(e.pointerId); const pt=this.mouse(e); this.ptrs.set(e.pointerId,pt);
+      if(this.ptrs.size===2){ this.drag=null; const [a,b]=[...this.ptrs.values()]; this.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:this.dist}; return; }
+      const hit=this.pick(pt.x,pt.y);
+      if(hit){ const g=this.groundPoint(pt.x,pt.y); this.drag={kind:hit.kind,i:hit.i,ox:g?hit.x0-g[0]:0,oy:g?hit.y0-g[1]:0,moved:false,sx:pt.x,sy:pt.y}; cv.style.cursor='grabbing'; }
+      else this.drag={kind:'cam',lx:pt.x,ly:pt.y};
+    });
+    cv.addEventListener('pointermove',e=>{
+      const pt=this.mouse(e);
+      if(this.ptrs.has(e.pointerId)) this.ptrs.set(e.pointerId,pt);
+      if(this.ptrs.size===2&&this.pinch){ const [a,b]=[...this.ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y); this.dist=Math.min(90,Math.max(14,this.pinch.dist*this.pinch.d/Math.max(d,1))); return; }
+      const dr=this.drag;
+      if(!dr){ if(e.pointerType==='mouse') cv.style.cursor=this.pick(pt.x,pt.y)?'grab':'default'; return; }
+      if(dr.kind==='cam'){ this.yaw-=(pt.x-dr.lx)*0.008; this.pitch=Math.min(1.553,Math.max(0.09,this.pitch+(pt.y-dr.ly)*0.006)); dr.lx=pt.x; dr.ly=pt.y; return; }
+      if(Math.hypot(pt.x-dr.sx,pt.y-dr.sy)>4) dr.moved=true;
+      if(!dr.moved) return;
+      const g=this.groundPoint(pt.x,pt.y); if(!g) return;
+      if(dr.kind==='ch') this.moveCharge(dr.i,g[0]+dr.ox,g[1]+dr.oy); else this.moveProbe(g[0]+dr.ox,g[1]+dr.oy);
+    });
+    const end=e=>{
+      this.ptrs.delete(e.pointerId); if(this.ptrs.size<2) this.pinch=null;
+      const dr=this.drag;
+      if(dr&&dr.kind==='ch'&&!dr.moved&&this.ptrs.size===0){ this.ch[dr.i].s*=-1; this.linesDirty=true; }   // nhấn (không kéo) để đổi dấu điện tích
+      if(this.ptrs.size===0){ this.drag=null; cv.style.cursor='default'; }
+    };
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    cv.addEventListener('wheel',e=>{ e.preventDefault(); this.dist=Math.min(90,Math.max(14,this.dist*Math.exp(e.deltaY*0.001))); },{passive:false});
+  }
+  /* ----- dựng hình ----- */
+  fit(){
+    const b=this.cv.getBoundingClientRect(); const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(b.width<2){ this.W=0; return; }
+    if(Math.abs(b.width-this.W)>0.5||Math.abs(b.height-this.H)>0.5||dpr!==this.dpr){ this.W=b.width; this.H=b.height; this.dpr=dpr; this.cv.width=Math.round(b.width*dpr); this.cv.height=Math.round(b.height*dpr); }
+  }
+  quad(a,b,c,d,fill){ const x=this.ctx; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.lineTo(c[0],c[1]); x.lineTo(d[0],d[1]); x.closePath(); x.fillStyle=fill; x.fill(); }
+  disc(rad,z,fill,stroke){
+    const x=this.ctx, o=[0,0,0]; x.beginPath();
+    for(let k=0;k<=72;k++){ const a=TWO_PI*k/72; this.proj(rad*Math.cos(a),rad*Math.sin(a),z,o); k?x.lineTo(o[0],o[1]):x.moveTo(o[0],o[1]); }
+    x.closePath(); if(fill){x.fillStyle=fill;x.fill();} if(stroke){x.strokeStyle=stroke;x.lineWidth=1.2;x.stroke();}
+  }
+  wallPass(front){
+    const SEG=72, C=this.C;
+    for(let k=0;k<SEG;k++){
+      const a0=TWO_PI*k/SEG,a1=TWO_PI*(k+1)/SEG,am=(a0+a1)/2, mx=R*Math.cos(am),my=R*Math.sin(am);
+      const facing=Math.cos(am)*(C[0]-mx)+Math.sin(am)*(C[1]-my);
+      if((facing>0)!==front) continue;
+      const x0=R*Math.cos(a0),y0=R*Math.sin(a0),x1=R*Math.cos(a1),y1=R*Math.sin(a1);
+      this.quad(this.P(x0,y0,-DEPTH),this.P(x1,y1,-DEPTH),this.P(x1,y1,0),this.P(x0,y0,0),front?'rgba(190,130,30,.30)':'rgba(190,130,30,.22)');
+      this.quad(this.P(x0,y0,-DEPTH),this.P(x1,y1,-DEPTH),this.P(x1,y1,WALLH),this.P(x0,y0,WALLH),front?'rgba(170,215,255,.13)':'rgba(170,215,255,.08)');
+    }
+  }
+  sphere(c,i){
+    const ctx=this.ctx, o=this.P(c.x,c.y,0), rad=this.focal*RS/o[2], b=this.P(c.x,c.y,-DEPTH);
+    ctx.strokeStyle='#5d6c84'; ctx.lineWidth=Math.max(2,rad*0.3); ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(o[0],o[1]); ctx.stroke();
+    const charged=this.power||this.mode==='lines', pos=c.s>0;
+    let cols=['#eef3fa','#8d9bb0','#39465a'], halo=null;
+    if(charged){ cols=pos?['#ffc4c4','#ff3d52','#7a0016']:['#bcd7ff','#3a82ff','#0a1f6b']; halo=pos?'255,70,90':'70,140,255'; }
+    if(halo){ const g=ctx.createRadialGradient(o[0],o[1],rad*0.8,o[0],o[1],rad*2.6); g.addColorStop(0,'rgba('+halo+',.38)'); g.addColorStop(1,'rgba('+halo+',0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o[0],o[1],rad*2.6,0,TWO_PI); ctx.fill(); }
+    const g=ctx.createRadialGradient(o[0]-rad*0.35,o[1]-rad*0.4,rad*0.1,o[0],o[1],rad*1.05); g.addColorStop(0,cols[0]); g.addColorStop(0.45,cols[1]); g.addColorStop(1,cols[2]);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o[0],o[1],rad,0,TWO_PI); ctx.fill();
+    if(charged){ ctx.fillStyle='rgba(255,255,255,.95)'; ctx.font='900 '+Math.max(10,rad*1.2)+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(pos?'+':'−',o[0],o[1]+rad*0.04); }
+  }
+  arrow2D(x0,y0,dx,dy,len,hs,col,lw){
+    const ctx=this.ctx, m=Math.hypot(dx,dy)||1, ux=dx/m, uy=dy/m, x1=x0+ux*len, y1=y0+uy*len;
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=lw; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1-ux*hs*0.6,y1-uy*hs*0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-ux*hs-uy*hs*0.5,y1-uy*hs+ux*hs*0.5); ctx.lineTo(x1-ux*hs+uy*hs*0.5,y1-uy*hs-ux*hs*0.5); ctx.closePath(); ctx.fill();
+  }
+  probeDraw(){
+    const ctx=this.ctx, pr=this.probe, o=this.P(pr.x,pr.y,0), rad=Math.max(3,this.focal*RP/o[2]);
+    if(this.lastE[3]>1){
+      const e=this.lastE, q=this.P(pr.x+e[0]/e[3]*3.2,pr.y+e[1]/e[3]*3.2,0);
+      this.arrow2D(o[0],o[1],q[0]-o[0],q[1]-o[1],Math.hypot(q[0]-o[0],q[1]-o[1]),Math.max(7,rad*1.6),'#ffd43b',Math.max(2,rad*0.5));
+    }
+    const g=ctx.createRadialGradient(o[0]-rad*0.3,o[1]-rad*0.3,1,o[0],o[1],rad); g.addColorStop(0,'#fff3a8'); g.addColorStop(1,'#e0a800');
+    ctx.fillStyle=g; ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(o[0],o[1],rad,0,TWO_PI); ctx.fill(); ctx.stroke();
+  }
+  render(){
+    this.fit(); if(!this.W) return;
+    const ctx=this.ctx,W=this.W,H=this.H; ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#0e1a2e'); bg.addColorStop(1,'#09111f'); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    this.setupCam(); const zf=-DEPTH-0.1;
+    ctx.strokeStyle='rgba(120,165,220,.11)'; ctx.lineWidth=1;
+    for(let i=-5;i<=5;i++){ let a=this.P(i*4,-22,zf),b=this.P(i*4,22,zf); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); a=this.P(-22,i*4,zf); b=this.P(22,i*4,zf); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+    this.disc(R+1.6,zf,'rgba(0,0,0,.35)'); this.disc(R,-DEPTH,'#13213a'); this.wallPass(false);
+    this.disc(R,0,'rgba(112,78,20,.90)','rgba(255,205,110,.45)');
+    const act=this.ch.map((c,i)=>({c,i})).filter(o=>o.c.on);
+    /* các vật cần sắp xếp theo độ sâu (xa vẽ trước) */
+    const items=[];
+    act.forEach(o=>items.push({t:'s',d:this.P(o.c.x,o.c.y,0)[2],o}));
+    items.push({t:'p',d:this.P(this.probe.x,this.probe.y,0)[2]});
+    if(this.mode==='lines'){
+      this.lines.forEach((pts,li)=>{ for(let a=0;a<pts.length-1;a+=9){ const b=Math.min(pts.length-1,a+9), m=pts[(a+b)>>1]; items.push({t:'c',d:this.P(m[0],m[1],m[2]+0.02)[2],li,a,b}); } });
+      this.arrows.forEach(ar=>items.push({t:'a',d:this.P(ar.p[0],ar.p[1],ar.p[2])[2],ar}));
+    }
+    items.sort((p,q)=>q.d-p.d);
+    const sd=items.filter(i=>i.t==='s'||i.t==='p').map(i=>i.d), nb=sd.length;
+    /* chiếu các hạt, gán nhóm theo độ sâu so với các quả cầu để che khuất đúng */
+    const o1=[0,0,0],o2=[0,0,0], L=0.5;
+    if(this.showSeeds){
+      for(let i=0;i<this.N;i++){
+        const cx=Math.cos(this.sth[i])*L/2, cy=Math.sin(this.sth[i])*L/2, x=this.sx[i], y=this.sy[i];
+        this.proj(x-cx,y-cy,0.02,o1); this.proj(x+cx,y+cy,0.02,o2);
+        this.px1[i]=o1[0]; this.py1[i]=o1[1]; this.px2[i]=o2[0]; this.py2[i]=o2[1];
+        const s=(o1[2]+o2[2])/2; let b=0; while(b<nb&&s<=sd[b]) b++; this.sb[i]=b;
+      }
+    }
+    const lwS=Math.max(0.9,this.focal*0.055/this.dist);
+    const flush=b=>{
+      if(!this.showSeeds) return; ctx.beginPath();
+      for(let i=0;i<this.N;i++){ if(this.sb[i]===b){ ctx.moveTo(this.px1[i],this.py1[i]); ctx.lineTo(this.px2[i],this.py2[i]); } }
+      ctx.strokeStyle='rgba(247,237,204,.92)'; ctx.lineWidth=lwS; ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    };
+    let j=0; const sphereItemsDrawn=[];
+    for(const it of items){
+      if(it.t==='s'||it.t==='p'){ flush(j); j++; }
+      if(it.t==='s') this.sphere(it.o.c,it.o.i);
+      else if(it.t==='p') this.probeDraw();
+      else if(it.t==='c'){
+        const pts=this.lines[it.li], q=[0,0,0]; ctx.beginPath();
+        for(let k=it.a;k<=it.b;k++){ this.proj(pts[k][0],pts[k][1],pts[k][2]+0.02,q); k===it.a?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]); }
+        const al=this.lineMode==='space'?Math.min(1,Math.max(0.25,0.95-Math.max(-0.5,Math.min(1,(it.d-this.dist)/14))*0.45)):0.92;
+        ctx.strokeStyle='rgba(94,231,255,'+al.toFixed(2)+')'; ctx.lineWidth=this.lineMode==='space'?1.5:1.8; ctx.stroke();
+      } else if(it.t==='a'){
+        const a=it.ar, s0=this.P(a.p[0],a.p[1],a.p[2]+0.02), s1=this.P(a.p[0]+a.d[0]*0.3,a.p[1]+a.d[1]*0.3,a.p[2]+a.d[2]*0.3+0.02), sz=Math.max(5,this.focal*0.34/s0[2]);
+        const dx=s1[0]-s0[0], dy=s1[1]-s0[1], m=Math.hypot(dx,dy)||1, ux=dx/m, uy=dy/m;
+        ctx.fillStyle='#bdf4ff'; ctx.beginPath(); ctx.moveTo(s0[0]+ux*sz*0.7,s0[1]+uy*sz*0.7); ctx.lineTo(s0[0]-ux*sz*0.5-uy*sz*0.45,s0[1]-uy*sz*0.5+ux*sz*0.45); ctx.lineTo(s0[0]-ux*sz*0.5+uy*sz*0.45,s0[1]-uy*sz*0.5-ux*sz*0.45); ctx.closePath(); ctx.fill();
+      }
+    }
+    flush(nb);
+    this.wallPass(true);
+    ctx.strokeStyle='rgba(200,230,255,.45)'; ctx.lineWidth=1.3; this.disc(R,WALLH,null,'rgba(200,230,255,.45)');
+    /* nhãn */
+    const small=W<520; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.font='700 '+(small?10:12)+'px Arial';
+    act.forEach(o=>{ const q=o.c.s*o.c.m, p=this.P(o.c.x,o.c.y,0), rad=this.focal*RS/p[2], t='Q'+(o.i?'₂':'₁')+(small?'':' = '+(q>0?'+':'−')+Math.abs(q)+' nC'), w=ctx.measureText(t).width+12;
+      ctx.fillStyle='rgba(8,14,25,.78)'; ctx.fillRect(p[0]-w/2,p[1]-rad*1.9-15,w,19); ctx.fillStyle='#fff'; ctx.fillText(t,p[0],p[1]-rad*1.9-1); });
+    const pp=this.P(this.probe.x,this.probe.y,0); ctx.fillStyle='rgba(8,14,25,.78)'; ctx.fillRect(pp[0]-14,pp[1]+9,28,17); ctx.fillStyle='#ffd43b'; ctx.fillText('q₀',pp[0],pp[1]+22);
+    if(small) return;
+    ctx.textAlign='left'; ctx.font='11px Arial'; ctx.fillStyle='#aebdd2'; ctx.fillText('● điện tích dương',12,H-34); ctx.fillStyle='#ff6b7d'; ctx.fillText('●',12,H-34);
+    ctx.fillStyle='#aebdd2'; ctx.fillText('● điện tích âm',12,H-20); ctx.fillStyle='#5b95ff'; ctx.fillText('●',12,H-20);
+    ctx.fillStyle='#aebdd2'; ctx.fillText('● q₀: điểm đo (điện tích thử dương)',12,H-6); ctx.fillStyle='#ffd43b'; ctx.fillText('●',12,H-6);
+  }
+  /* điện trường tại điểm đo – tính từ mô hình */
+  measure(){
+    const ch=this.active(), pr=this.probe;
+    if(!ch.length||(this.mode==='seeds'&&!this.power)){ this.lastE=[0,0,0,0]; return this.lastE; }
+    const e=fieldAt(ch,pr.x,pr.y,0), m=Math.hypot(e[0],e[1],e[2]); this.lastE=[e[0],e[1],e[2],m]; return this.lastE;
+  }
+}
+
+/* ------------------------- GIAO DIỆN ------------------------- */
+function tabHTML(p,mode){
+  const seeds=mode==='seeds';
+  const presetBtns=Object.keys(PRESETS).map(k=>'<button class="btn secondary" data-pre="'+k+'">'+PRESETS[k].name+'</button>').join('');
+  const slot=i=>'<div class="crow"><label class="nm"><input type="checkbox" id="'+p+'_on'+i+'"> Q'+(i?'₂':'₁')+'</label><button class="sign p" id="'+p+'_sg'+i+'" title="Đổi dấu">+</button><div><div class="qv"><span>Độ lớn |Q'+(i?'₂':'₁')+'|</span><output id="'+p+'_mv'+i+'">10 nC</output></div><input type="range" id="'+p+'_m'+i+'" min="2" max="20" step="1" value="10"></div></div>';
+  return '<div class="grid"><div class="panel"><div class="panelhead"><h2>'+(seeds?'Thí nghiệm quan sát điện phổ (Hình 17.6)':'Đường sức điện (Hình 17.7)')+'</h2><span class="tag">KÉO · NHẤN · XOAY 3D</span></div>'
+  +'<div class="stage"><canvas id="'+p+'_cv" aria-label="Cảnh 3D"></canvas><div class="hint"><b>Kéo</b> quả cầu / q₀ để di chuyển · <b>Nhấn</b> quả cầu để đổi dấu · <b>Kéo nền</b> để xoay · <b>Cuộn</b> để thu phóng</div></div>'
+  +'<div class="stats"><div class="stat"><span>'+(seeds?'Nguồn tích điện':'Chế độ hiển thị')+'</span><strong class="cyan" id="'+p+'_st1">—</strong></div><div class="stat"><span>'+(seeds?'Số quả cầu':'Số đường sức vẽ')+'</span><strong id="'+p+'_st2">—</strong></div><div class="stat"><span>E tại điểm đo q₀</span><strong class="yel" id="'+p+'_st3">—</strong></div></div>'
+  +'<div class="explain"><b>Hiện tượng</b><span id="'+p+'_exp"></span></div></div>'
+  +'<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">ĐIỀU KHIỂN</span></div><div class="controls">'
+  +'<div class="sec">Bố trí quả cầu</div><div class="btnrow">'+presetBtns+'</div>'
+  +'<div class="sec">Quả cầu tích điện</div>'+slot(0)+slot(1)
+  +(seeds?'<div class="sec">Thao tác thí nghiệm</div><div class="btnrow"><button class="btn" id="'+p+'_stir">🌀 Khuấy đều hạt</button><button class="btn on" id="'+p+'_pow">⚡ Nguồn: BẬT</button><button class="btn secondary" id="'+p+'_pause">⏸ Tạm dừng</button></div>'
+  :'<div class="sec">Hiển thị</div><div class="control"><select id="'+p+'_mode"><option value="plane">Đường sức trong mặt phẳng (như Hình 17.7)</option><option value="space">Đường sức trong không gian 3D</option></select></div><div class="btnrow"><button class="btn secondary" id="'+p+'_seeds">Hiện hạt điện phổ: TẮT</button></div>')
+  +'<div class="sec">Góc nhìn</div><div class="btnrow"><button class="btn secondary" id="'+p+'_top">Nhìn từ trên</button><button class="btn secondary" id="'+p+'_tilt">Góc nghiêng</button><button class="btn secondary" id="'+p+'_reset">↺ Đặt lại</button></div>'
+  +'<div class="sec">Đo điện trường tại q₀</div><div class="readouts"><div class="readout"><small>Vị trí q₀ (x ; y) cm</small><strong id="'+p+'_pos">—</strong></div><div class="readout"><small>Cường độ điện trường E</small><strong id="'+p+'_E" class="yel">—</strong></div><div class="readout"><small>Hướng của E (so với Ox)</small><strong id="'+p+'_ang">—</strong></div><div class="readout"><small>Khoảng cách tới quả cầu gần nhất</small><strong id="'+p+'_dn">—</strong></div></div>'
+  +'<div class="btnrow" style="margin-top:10px"><button class="btn" id="'+p+'_rec">＋ Ghi điểm đo</button><button class="btn secondary" id="'+p+'_clr">Xóa bảng</button></div>'
+  +'<table><thead><tr><th>#</th><th>x (cm)</th><th>y (cm)</th><th>E (×10³ N/C)</th></tr></thead><tbody id="'+p+'_tb"><tr><td colspan="4" style="color:#73839d">Chưa có điểm đo</td></tr></tbody></table>'
+  +'<div class="note">'+(seeds?'Hạt cách điện bị phân cực và nằm dọc theo phương của điện trường tại chỗ. Điện phổ chỉ cho thấy phương của điện trường, chưa cho biết chiều.':'Mũi tên chỉ chiều của điện trường (chiều lực điện tác dụng lên điện tích thử dương). Số đường sức vẽ tỉ lệ với độ lớn điện tích.')+' Điểm đo q₀ là mô hình bổ sung để đọc E.</div>'
+  +'</div></aside></div>';
+}
+function describe(s){
+  const a=s.ch.filter(c=>c.on), seeds=s.mode==='seeds';
+  if(!a.length) return 'Chưa có quả cầu nào trong bể. Đánh dấu Q₁ hoặc Q₂ ở bảng điều khiển, hoặc chọn một bố trí có sẵn.';
+  if(seeds&&!s.power) return 'Nguồn đang tắt: các quả cầu chưa tích điện, chưa có điện trường nên các hạt nằm hỗn loạn, không tạo thành đường nào. Bật nguồn để quan sát điện phổ hình thành.';
+  if(a.length===1){
+    const pos=a[0].s>0;
+    return seeds?('Một điện tích '+(pos?'dương':'âm')+': các hạt xếp thành những tia thẳng toả ra từ quả cầu theo mọi hướng; hạt định hướng rõ và dày ở gần quả cầu, thưa và yếu dần khi ra xa. Điện phổ của điện tích âm có hình dạng giống điện tích dương: điện phổ chỉ cho phương của điện trường, không cho chiều.')
+      :('Một điện tích '+(pos?'dương':'âm')+': đường sức là những tia thẳng, mũi tên hướng '+(pos?'ra xa khỏi':'vào')+' điện tích. Càng gần điện tích, đường sức càng dày (điện trường mạnh hơn).');
+  }
+  const same=a[0].s===a[1].s, eq=a[0].m===a[1].m;
+  if(same) return seeds?('Hai điện tích cùng dấu: các đường hạt là những đường cong đẩy ra xa nhau, không có đường nào nối hai quả cầu.'+(eq?' Ở điểm chính giữa hai quả cầu E = 0 nên hạt ở đó không định hướng.':''))
+    :('Hai điện tích '+(a[0].s>0?'dương':'âm')+': đường sức cong, '+(a[0].s>0?'đi ra từ':'đi vào')+' từng điện tích và đẩy ra xa nhau, không có đường sức nào nối hai điện tích.'+(eq?' Ở điểm chính giữa E = 0.':''));
+  return seeds?('Hai điện tích trái dấu: các đường hạt nối từ quả cầu này sang quả cầu kia và dày nhất ở khoảng giữa hai quả cầu.'+(eq?'':' Vì |Q₁| ≠ |Q₂| nên một phần các đường hạt đi ra xa.'))
+    :('Hai điện tích trái dấu: đường sức đi ra từ điện tích dương và đi vào điện tích âm; dày nhất ở khoảng giữa.'+(eq?'':' Vì |Q₁| ≠ |Q₂| nên một số đường sức đi ra (hoặc đến từ) xa vô cùng.'));
+}
+function bindTab(p,s){
+  const seeds=s.mode==='seeds';
+  const root=$(p==='a'?'t1':'t2'); root.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{ s.applyPreset(b.dataset.pre); syncSlots(); });
+  const syncSlots=()=>{ s.ch.forEach((c,i)=>{ $(p+'_on'+i).checked=c.on; const g=$(p+'_sg'+i); g.textContent=c.s>0?'+':'−'; g.className='sign '+(c.s>0?'p':'n'); $(p+'_m'+i).value=c.m; $(p+'_mv'+i).textContent=c.m+' nC'; }); };
+  s.syncSlots=syncSlots;
+  s.ch.forEach((c,i)=>{
+    $(p+'_on'+i).onchange=e=>{ c.on=e.target.checked; if(c.on){ const o=s.ch[1-i]; if(o.on&&Math.hypot(c.x-o.x,c.y-o.y)<2*RS+0.2){ c.x=-o.x||-4.5; c.y=-o.y; } if(!o.on){c.x=0;c.y=0;} } s.relocateAll(); s.linesDirty=true; };
+    $(p+'_sg'+i).onclick=()=>{ c.s*=-1; s.linesDirty=true; };
+    $(p+'_m'+i).oninput=e=>{ c.m=+e.target.value; s.linesDirty=true; };
+  });
+  $(p+'_top').onclick=()=>s.topView(); $(p+'_tilt').onclick=()=>s.tiltView();
+  $(p+'_reset').onclick=()=>{ s.power=true; s.paused=false; s.lineMode='plane'; s.showSeeds=seeds; s.resetCam(); s.applyPreset(s.startPreset); s.stir(); s.records=[]; syncSlots(); if(!seeds){ $(p+'_mode').value='plane'; } };
+  $(p+'_rec').onclick=()=>{ const e=s.measure(); if(s.records.length>=8) s.records.shift(); s.records.push({x:s.probe.x,y:s.probe.y,E:e[3]}); };
+  $(p+'_clr').onclick=()=>{ s.records=[]; };
+  if(seeds){
+    $(p+'_stir').onclick=()=>s.stir();
+    $(p+'_pow').onclick=()=>{ s.power=!s.power; };
+    $(p+'_pause').onclick=()=>{ s.paused=!s.paused; };
+  } else {
+    $(p+'_mode').onchange=e=>{ s.lineMode=e.target.value; s.linesDirty=true; };
+    $(p+'_seeds').onclick=()=>{ s.showSeeds=!s.showSeeds; };
+  }
+  syncSlots();
+}
+function updateUI(p,s){
+  const seeds=s.mode==='seeds', e=s.measure(), act=s.active();
+  $(p+'_exp').textContent=describe(s);
+  if(seeds){ $(p+'_st1').textContent=s.power?'BẬT':'TẮT'; $(p+'_st2').textContent=act.length;
+    const pw=$(p+'_pow'); pw.textContent='⚡ Nguồn: '+(s.power?'BẬT':'TẮT'); pw.className='btn '+(s.power?'on':'secondary');
+    $(p+'_pause').textContent=s.paused?'▶ Tiếp tục':'⏸ Tạm dừng'; }
+  else { $(p+'_st1').textContent=s.lineMode==='space'?'Không gian':'Mặt phẳng'; $(p+'_st2').textContent=s.lines.length; $(p+'_seeds').textContent='Hiện hạt điện phổ: '+(s.showSeeds?'BẬT':'TẮT'); }
+  const ok=e[3]>1;
+  $(p+'_st3').textContent=ok?fmtE(e[3]):(act.length&&(!seeds||s.power)?'E = 0':'—');
+  $(p+'_pos').textContent=s.probe.x.toFixed(1)+' ; '+s.probe.y.toFixed(1);
+  $(p+'_E').textContent=ok?fmtE(e[3]):(act.length&&(!seeds||s.power)?'0 N/C':'—');
+  $(p+'_ang').textContent=ok?(Math.atan2(e[1],e[0])*180/Math.PI).toFixed(0)+'°':'—';
+  let dn=null; act.forEach(c=>{ const d=Math.hypot(s.probe.x-c.x,s.probe.y-c.y); if(dn===null||d<dn) dn=d; });
+  $(p+'_dn').textContent=dn===null?'—':dn.toFixed(1)+' cm';
+  const key=JSON.stringify(s.records);
+  if(s._rk!==key){ s._rk=key; $(p+'_tb').innerHTML=s.records.length?s.records.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.x.toFixed(1)+'</td><td>'+r.y.toFixed(1)+'</td><td>'+(r.E/1000).toFixed(2)+'</td></tr>').join(''):'<tr><td colspan="4" style="color:#73839d">Chưa có điểm đo</td></tr>'; }
+}
+
+/* ------------------------- KHỞI TẠO ------------------------- */
+$('t1').innerHTML=tabHTML('a','seeds'); $('t2').innerHTML=tabHTML('b','lines');
+const scA=new Scene('a','seeds','one'), scB=new Scene('b','lines','opp');
+scA.attach($('a_cv')); scB.attach($('b_cv')); bindTab('a',scA); bindTab('b',scB);
+const SCENES=[['a',scA],['b',scB]];
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x==b);$(x.dataset.t).classList.toggle('hidden',x!=b)})});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,Math.max(0.001,(t-last)/1000)); last=t;
+  for(const [p,s] of SCENES){ if(s.cv.offsetParent===null) continue; s.update(dt); s.render(); updateUI(p,s); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

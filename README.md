@@ -26,18 +26,14 @@
    cd /Applications/FREELANCE/Mo-phong-hoa-hoc
    ```
 
-2. **Cài đặt dependencies** (dùng npm hoặc yarn)
+2. **Cài đặt dependencies** (dùng npm)
    ```bash
    npm install
-   # hoặc
-   yarn
    ```
 
 3. **Chạy development server**
    ```bash
    npm run dev
-   # hoặc
-   yarn dev
    ```
 
    Ứng dụng sẽ tự động mở tại `http://localhost:3000`
@@ -124,7 +120,7 @@ Mo-phong-hoa-hoc/
 - TailwindCSS được cấu hình với các theme màu tùy chỉnh
 - Tất cả components là functional components sử dụng React hooks
 - Ứng dụng responsive hoàn toàn và thân thiện với mobile
-- Sử dụng `yarn dev` hoặc `npm run dev` để chạy (không phải `yarn start`)
+- Sử dụng `npm run dev` để chạy (không phải `npm start`)
 
 ## 🤝 Contributing
 

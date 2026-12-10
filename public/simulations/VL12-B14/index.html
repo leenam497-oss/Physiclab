@@ -83,15 +83,14 @@ const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
    1. MÔ HÌNH VẬT LÍ – CẢM ỨNG TỪ B (đơn vị quy ước: μ0 = 1, I = 1)
    Chỉ dùng để xác định PHƯƠNG – CHIỀU của B và mức mạnh/yếu tương đối.
    ===================================================================== */
-const MU=1/(4*PI);
-/* (a) Nam châm: phân bố từ hóa đều dọc thân = chuỗi mômen từ m_i hướng từ cực Nam sang cực Bắc.
-   Thế vectơ A = μ0/4π · m×r /(r²+ε²)^{3/2}  →  B = ∇×A  (nên div B = 0 chính xác, đường sức khép kín):
-   B = μ0/4π { [3 r (m·r) − 3 m r²]/(r²+ε²)^{5/2} + 2 m/(r²+ε²)^{3/2} }   (ε→0: lưỡng cực lí tưởng) */
-function makeChainField(d,eps2){const n=d.length;return function(x,y,z,o){let bx=0,by=0,bz=0;
- for(let i=0;i<n;i+=6){const rx=x-d[i],ry=y-d[i+1],rz=z-d[i+2],mx=d[i+3],my=d[i+4],mz=d[i+5];
-  const r2=rx*rx+ry*ry+rz*rz,s=r2+eps2,s15=1/(s*Math.sqrt(s)),a=3*s15/s,mr=mx*rx+my*ry+mz*rz;
-  bx+=a*(rx*mr-mx*r2)+2*mx*s15;by+=a*(ry*mr-my*r2)+2*my*s15;bz+=a*(rz*mr-mz*r2)+2*mz*s15;}
- o[0]=bx*MU;o[1]=by*MU;o[2]=bz*MU;};}
+/* (a) Mặt chữ nhật mang "điện tích từ" đều σ (mặt phẳng vuông góc trục n tại tọa độ c; cạnh a∈[a0,a1], b∈[b0,b1]).
+   H = σ/4π ∫∫ (P−P')/|P−P'|³ dA có nghiệm đóng (s_i = a_i − P_a, t_j = b_j − P_b, X = P_n − c, R² = X²+s²+t², ε_i,ε_j = ±1):
+   H_n = σ/4π Σ ε_iε_j atan(s_i t_j /(X R)),  H_a = σ/4π Σ ε_iε_j asinh(t_j/√(s_i²+X²)),  H_b = σ/4π Σ ε_iε_j asinh(s_i/√(t_j²+X²)). Cộng dồn vào o. */
+function faceField(n,c,a0,a1,b0,b1,sig,x,y,z,o){const P=[x,y,z],ia=(n+1)%3,ib=(n+2)%3;let X=P[n]-c;if(Math.abs(X)<1e-7)X=X<0?-1e-7:1e-7;
+ const s=[a0-P[ia],a1-P[ia]],t=[b0-P[ib],b1-P[ib]];let hn=0,ha=0,hb=0;
+ for(let i=0;i<2;i++)for(let j=0;j<2;j++){const e=(i===j)?1:-1,R=Math.sqrt(X*X+s[i]*s[i]+t[j]*t[j]);
+  hn+=e*Math.atan(s[i]*t[j]/(X*R));ha+=e*Math.asinh(t[j]/Math.max(Math.sqrt(s[i]*s[i]+X*X),1e-9));hb+=e*Math.asinh(s[i]/Math.max(Math.sqrt(t[j]*t[j]+X*X),1e-9));}
+ const k=sig/(4*PI);o[n]+=k*hn;o[ia]+=k*ha;o[ib]+=k*hb;}
 /* (b) Vòng dây tròn bán kính a, trục x, dòng I (ngược chiều kim đồng hồ nhìn từ +x ⇒ B trên trục hướng +x).
    Công thức chính xác qua tích phân elliptic đầy đủ K(k), E(k):
    B_x = μ0I/2π · 1/d1 · [K + (a²−ρ²−u²)/d2² · E],  B_ρ = μ0I/2π · u/(ρ d1) · [−K + (a²+ρ²+u²)/d2² · E]
@@ -133,14 +132,18 @@ function addBar(S,cx,L,T,pol,nseg){const hy=T/2,hz=T/2;
 function buildSource(){
  const type=st.type,s=st.flip?-1:1,S={type,pick:[],mesh:[],labels:[],foot:[],windings:[],axisym:false,seedPlanes:[0],Bref:1,clear:null,occupied:()=>false};
  const F=[0,0,0];
- if(type==='bar'||type==='nsNS'||type==='nsNN'){
-  const T=0.64,parts=[];
+if(type==='bar'||type==='nsNS'||type==='nsNN'){
+  const T=0.64,hT=T/2,parts=[];
   if(type==='bar')parts.push({cx:0,L:3.2,pol:s});else{const Lb=2,h=st.gap/2+Lb/2;parts.push({cx:-h,L:Lb,pol:s},{cx:h,L:Lb,pol:type==='nsNS'?s:-s});}
-  const dips=[];
-  let mtot=0;const cs=0.16,off=[-cs,0,cs];
-  for(const p of parts){const n=Math.max(2,Math.round(p.L/0.16)),dl=p.L/n;for(let i=0;i<n;i++)for(const a of off)for(const b of off){const m=p.pol*dl*cs*cs*20;dips.push(p.cx-p.L/2+dl*(i+.5),a,b,m,0,0);mtot+=m;}addBar(S,p.cx,p.L,T,p.pol,Math.max(4,Math.round(p.L/0.32)));S.foot.push([[p.cx-p.L/2,-T/2],[p.cx+p.L/2,-T/2],[p.cx+p.L/2,T/2],[p.cx-p.L/2,T/2]]);}
-  S.field=makeChainField(Float64Array.from(dips),0.09*0.09);S.axisym=true;S.base=T/2;S.mtot=mtot;
-  S.occupied=(x,y,z)=>parts.some(p=>Math.abs(x-p.cx)<p.L/2+0.08&&Math.abs(y)<T/2+0.1&&Math.abs(z)<T/2+0.1);
+  /* Nam châm từ hóa đều (M = 1 dọc trục, từ cực S sang cực N bên trong thân):  B = H + M trong thân,  B = H bên ngoài.
+     H do "điện tích từ" mặt σ = M·n trên hai mặt đầu (cực N: +σ, cực S: −σ) – công thức đóng của hình chữ nhật mang điện đều. */
+  const sig=1,faces=[];let mtot=0;
+  for(const p of parts){faces.push([p.cx+p.pol*p.L/2,sig],[p.cx-p.pol*p.L/2,-sig]);mtot+=p.pol*sig*T*T*p.L;
+   addBar(S,p.cx,p.L,T,p.pol,Math.max(4,Math.round(p.L/0.32)));S.foot.push([[p.cx-p.L/2,-T/2],[p.cx+p.L/2,-T/2],[p.cx+p.L/2,T/2],[p.cx-p.L/2,T/2]]);}
+  S.field=(x,y,z,o)=>{o[0]=o[1]=o[2]=0;for(const f of faces)faceField(0,f[0],-hT,hT,-hT,hT,f[1],x,y,z,o);
+   if(Math.abs(y)<hT&&Math.abs(z)<hT)for(const p of parts)if(Math.abs(x-p.cx)<p.L/2){o[0]+=p.pol*sig;break;}};
+  S.square=true;S.axisym=true;S.base=T/2;S.mtot=mtot;
+  S.occupied=(x,y,z)=>parts.some(p=>Math.abs(x-p.cx)<p.L/2+0.02&&Math.abs(y)<T/2+0.02&&Math.abs(z)<T/2+0.02);
   if(type==='nsNN'){S.seedPlanes=[-st.gap/2+0.07,st.gap/2-0.07];}
   S.clear=(x,y,z)=>{let m=9;for(const p of parts){const d=Math.hypot(Math.max(Math.abs(x-p.cx)-p.L/2,0),Math.max(Math.abs(y)-T/2,0),Math.max(Math.abs(z)-T/2,0));if(d<m)m=d;}return Math.max(m,0.05);};const xe=parts[0].cx-parts[0].L/2-0.12;S.field(xe,0,0,F);S.Bref=V.len(F);
   S.extent=2.4+(type==='bar'?0:st.gap/2+1);S.rfar=type==='bar'?3.2:(type==='nsNN'?2.3:3.6);S.mag=true;
@@ -151,9 +154,14 @@ function buildSource(){
   for(let i=0;i<=nl;i++)path.push({p:[R,H-2*H*i/nl,0],t:[0,-1,0]});
   for(let i=1;i<nb;i++){const th=-PI*i/nb;path.push({p:[R*Math.cos(th),-H+R*Math.sin(th),0],t:[Math.sin(th),-Math.cos(th),0]});}
   for(let i=0;i<=nl;i++)path.push({p:[-R,-H+2*H*i/nl,0],t:[0,1,0]});
-  const dips=[],o2=[-0.125,0,0.125],cell=0.125;for(let i=0;i<path.length;i++){const q=path[i],N=[-q.t[1],q.t[0]],bend=Math.abs(q.p[1]+H)<1e-9||q.p[1]<-H+1e-9&&Math.abs(q.p[0])<R-1e-9?1:0;
-   for(const a of o2)for(const b of o2){const dsE=ds*(q.p[1]<-H+1e-9&&Math.abs(q.p[0])<R-1e-9?(1+a/R):1),m=s*dsE*cell*cell*20;dips.push(q.p[0]+a*N[0],q.p[1]+a*N[1],b,q.t[0]*m,q.t[1]*m,0);}}
-  S.field=makeChainField(Float64Array.from(dips),0.09*0.09);S.base=H+R+w/2;
+  /* Nam châm chữ U từ hóa đều dọc theo thân (M = 1, tiếp tuyến với đường tâm, từ cực S sang cực N); thân có tiết diện vuông w×w.
+     Vì M song song với mặt bên nên chỉ có "điện tích từ" ở hai mặt đầu hai chân: chân phải (cực S) −σ, chân trái (cực N) +σ.
+     B = H + M trong thân, B = H bên ngoài. */
+  const hw0=w/2,sg=s;
+  S.field=(x,y,z,o)=>{o[0]=o[1]=o[2]=0;faceField(1,H,-hw0,hw0,R-hw0,R+hw0,-sg,x,y,z,o);faceField(1,H,-hw0,hw0,-R-hw0,-R+hw0,sg,x,y,z,o);
+   if(Math.abs(z)<hw0){if(y>=-H){if(y<=H){if(Math.abs(x-R)<hw0)o[1]-=sg;else if(Math.abs(x+R)<hw0)o[1]+=sg;}}
+    else{const rho=Math.hypot(x,y+H);if(rho>R-hw0&&rho<R+hw0){o[0]+=sg*(y+H)/rho;o[1]-=sg*x/rho;}}}};
+  S.base=H+R+w/2;
   // lưới (mesh) tiết diện vuông w×w quét dọc đường tâm
   const hw=w/2,mid=Math.floor(path.length/2),cor=q=>{const N=[-q.t[1],q.t[0],0];return[[q.p[0]+hw*N[0],q.p[1]+hw*N[1],-hw],[q.p[0]+hw*N[0],q.p[1]+hw*N[1],hw],[q.p[0]-hw*N[0],q.p[1]-hw*N[1],hw],[q.p[0]-hw*N[0],q.p[1]-hw*N[1],-hw]];};
   const step=2;
@@ -166,7 +174,7 @@ function buildSource(){
   for(let i=0;i<path.length;i+=3)S.pick.push([path[i].p[0],path[i].p[1],0,w*0.8]);
   S.foot.push([[-R-hw,-0.25],[R+hw,-0.25],[R+hw,0.25],[-R-hw,0.25]]);
   S.occupied=(x,y,z)=>{if(Math.abs(z)>hw+0.1)return false;for(let i=0;i<path.length;i++){const q=path[i];if(Math.hypot(x-q.p[0],y-q.p[1])<hw+0.08)return true;}return false;};
-  S.clear=(x,y,z)=>{let m=9;for(let i=0;i<path.length;i+=2){const q=path[i],d=Math.hypot(x-q.p[0],y-q.p[1],z)-hw;if(d<m)m=d;}return Math.max(m,0.05);};S.field(0,H-0.4,0,F);S.Bref=V.len(F);S.extent=3.2;S.mag=true;
+  S.clear=(x,y,z)=>{let m=9;for(let i=0;i<path.length;i+=2){const q=path[i],d=Math.hypot(x-q.p[0],y-q.p[1],z)-hw;if(d<m)m=d;}return Math.max(m,0.05);};S.field(-R,H+0.12,0,F);S.Bref=V.len(F);S.extent=3.2;S.mag=true;
  }else if(type==='loop'||type==='sole'){
   const R=1.2,us=type==='loop'?[0]:[-1.05,-0.75,-0.45,-0.15,0.15,0.45,0.75,1.05],eps2=0.06*0.06;
   S.field=makeCoilField(R,us,s,eps2);S.axisym=true;S.base=R+0.16;S.us=us;S.R=R;
@@ -187,9 +195,11 @@ function unitB(src,x,y,z,sg,o){src.field(x,y,z,FB);const m=Math.hypot(FB[0],FB[1
 function stepLen(src,x,y,z){let h=0.05+0.03*Math.min(Math.hypot(x,y,z),6);if(src.clear)h=Math.min(h,0.22*src.clear(x,y,z)+0.012);return Math.min(h,0.22);}
 function traceDir(src,seed,sg,maxLen,rmax){const out=[seed[0],seed[1],seed[2]];let x=seed[0],y=seed[1],z=seed[2],trav=0,closed=false,lx=x,ly=y,lz=z,lt=null,dprev=0,px=x,py=y,pz=z;const tv=[0];
  const k1=[0,0,0],k2=[0,0,0],k3=[0,0,0],k4=[0,0,0],t0=[0,0,0];unitB(src,x,y,z,sg,t0);
- for(let it=0;it<6000&&trav<maxLen;it++){const h=stepLen(src,x,y,z);
+ for(let it=0;it<9000&&trav<maxLen;it++){let h=stepLen(src,x,y,z);
   if(unitB(src,x,y,z,sg,k1)===0)break;
-  unitB(src,x+k1[0]*h/2,y+k1[1]*h/2,z+k1[2]*h/2,sg,k2);unitB(src,x+k2[0]*h/2,y+k2[1]*h/2,z+k2[2]*h/2,sg,k3);unitB(src,x+k3[0]*h,y+k3[1]*h,z+k3[2]*h,sg,k4);
+  // bước thích nghi: nếu hướng B đổi nhanh trong một bước (gần điểm không của B, gần cực) thì chia đôi bước
+  for(let tr=0;tr<5;tr++){unitB(src,x+k1[0]*h/2,y+k1[1]*h/2,z+k1[2]*h/2,sg,k2);unitB(src,x+k2[0]*h/2,y+k2[1]*h/2,z+k2[2]*h/2,sg,k3);unitB(src,x+k3[0]*h,y+k3[1]*h,z+k3[2]*h,sg,k4);
+   if(k1[0]*k4[0]+k1[1]*k4[1]+k1[2]*k4[2]>0.995||h<0.006)break;h*=0.5;}
   px=x;py=y;pz=z;x+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);z+=h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);trav+=h;
   if(Math.hypot(x,y,z)>rmax)break;
   // khép kín: đường sức cắt lại mặt phẳng vuông góc B đi qua điểm xuất phát, gần điểm đó
@@ -206,10 +216,10 @@ function mkLine(pts,kind,closed,si){const a=Float32Array.from(pts),n=a.length/3,
 
 /* Hạt giống đường sức cho nguồn đối xứng quanh trục x: chọn các điểm trên mặt phẳng x = xp sao cho
    thông lượng giữa hai đường sức liên tiếp bằng nhau  ⇒  nơi từ trường mạnh, đường sức dày hơn. ψ(ρ)=∫ B_x ρ dρ */
-function axisSeeds(src,xp,K,frac,rfar){const rmax=9,n=2700,d=rmax/n,F=[0,0,0],arr=new Float64Array(n+1);let psi=0,best=0,bi=1;
- for(let i=1;i<=n;i++){const r=(i-.5)*d;src.field(xp,r,0,F);psi+=F[0]*r*d;arr[i]=psi;if(Math.abs(psi)>best){best=Math.abs(psi);bi=i;}}
+function axisSeeds(src,xp,K,frac,rfar,ph){ph=ph||0;const cph=Math.cos(ph),sph=Math.sin(ph);const rmax=9,n=2700,d=rmax/n,F=[0,0,0],arr=new Float64Array(n+1);let psi=0,best=0,bi=1;
+ for(let i=1;i<=n;i++){const r=(i-.5)*d;src.field(xp,r*cph,r*sph,F);psi+=F[0]*r*d;arr[i]=psi;if(Math.abs(psi)>best){best=Math.abs(psi);bi=i;}}
  const sg=Math.sign(arr[bi])||1,seeds=[],hi=best*frac;let lo=Math.abs(arr[Math.min(n,Math.round(rfar/d))]);lo=Math.max(lo,hi*0.18);if(!(lo<hi*0.9))lo=hi*0.05;
- for(let k=0;k<K;k++){const tg=K===1?hi:lo+(hi-lo)*k/(K-1);let i=1;while(i<bi&&sg*arr[i]<tg)i++;const a0=sg*arr[i-1],a1=sg*arr[i],t=a1>a0?(tg-a0)/(a1-a0):0;seeds.push([xp,Math.max((i-1+t)*d-0.5*d,0.02),0]);}
+ for(let k=0;k<K;k++){const tg=K===1?hi:lo+(hi-lo)*k/(K-1);let i=1;while(i<bi&&sg*arr[i]<tg)i++;const a0=sg*arr[i-1],a1=sg*arr[i],t=a1>a0?(tg-a0)/(a1-a0):0;{const rr=Math.max((i-1+t)*d-0.5*d,0.02);seeds.push([xp,rr*cph,rr*sph]);}}
  return seeds;}
 
 function buildLines(){
@@ -221,9 +231,13 @@ function buildLines(){
    for(let q=0;q<=NP;q++){const ph=-st.dir*TAU*q/NP;pts.push(r*Math.cos(ph),y,r*Math.sin(ph));}LINES.push(mkLine(pts,'field',true));}}
  }else if(S.axisym){
   const base=[];
+  if(S.square){ // tiết diện vuông: trường không đối xứng tròn quanh trục ⇒ dựng riêng từng mặt phẳng chứa trục
+   for(let j=0;j<M;j++){const ph=TAU*j/M;for(const xp of S.seedPlanes){const seeds=axisSeeds(S,xp,S.type==='nsNN'?Math.max(2,Math.round(K*0.6)):K,S.seedF||0.96,S.rfar||3.4,ph);
+    for(const sd of seeds){const tr=traceFull(S,sd,9);if(tr.pts.length>9)LINES.push(mkLine(tr.pts,'field',tr.closed));}}}
+  }else
   for(const xp of S.seedPlanes){const seeds=axisSeeds(S,xp,S.type==='nsNN'?Math.max(2,Math.round(K*0.6)):K,S.seedF||0.96,S.rfar||3.4);for(const sd of seeds){const tr=traceFull(S,sd,9);if(tr.pts.length>9)base.push(tr);}}
   const nM=M;
-  for(const tr of base)for(let j=0;j<nM;j++){const ph=TAU*j/nM,c=Math.cos(ph),s=Math.sin(ph),p=[];
+  if(!S.square)for(const tr of base)for(let j=0;j<nM;j++){const ph=TAU*j/nM,c=Math.cos(ph),s=Math.sin(ph),p=[];
    for(let i=0;i<tr.pts.length;i+=3){const y=tr.pts[i+1];p.push(tr.pts[i],y*c,y*s);}LINES.push(mkLine(p,'field',tr.closed));}
  }else{ // nam châm chữ U: các mặt cắt song song z = const; trên mỗi mặt cắt, hạt giống chia đều thông lượng B_x qua mặt phẳng x = 0
   const nz=clamp(M,1,7),NY=700,y0=-3.6,y1=3.6,dy=(y1-y0)/NY,F=[0,0,0];
@@ -408,7 +422,7 @@ function drawHand(){
  for(let i=0;i<3;i++)for(let j=0;j<2;j++){const a0=-pw+2*pw*i/3,a1=-pw+2*pw*(i+1)/3,q0=ph0-pa+pa*j/2,q1=ph0-pa+pa*(j+1)/2;
   const pts=[],cs=[P(q0,a0),P(q0,a1),P(q1,a1),P(q1,a0)];let zz=0;for(const c of cs){proj(c[0],c[1],c[2]);pts.push(P0,P1);zz+=P2/4;}addPoly(pts,SK,'rgba(140,86,62,.45)',1,zz-0.35);}
  // bốn ngón tay khum theo chiều quay quanh trục (theo quy tắc nắm tay phải)
- const fg=[[-0.43,2.0,0.075],[-0.15,2.3,0.08],[0.13,2.15,0.08],[0.4,1.8,0.068]];
+ const fg=[[-0.43,1.8,0.068],[-0.15,2.15,0.08],[0.13,2.3,0.08],[0.4,2.0,0.075]]; // từ cổ tay→ngón cái: út, áp út, giữa, trỏ (ngón trỏ sát ngón cái)
  for(const f of fg){let prev=P(ph0,f[0]*hs);for(let k=1;k<=6;k++){const cur=P(ph0+f[1]*af*k/6,f[0]*hs);cap(prev,cur,f[2]*hs);prev=cur;}}
  // ngón cái choãi theo trục
  {const b=P(ph0-0.25*af,pw+0.02*hs,rh+0.05*hs);let prev=b;for(let k=1;k<=3;k++){const cur=P(ph0-0.25*af,pw+(0.45*k)*hs,rh+0.05*hs-0.02*k*hs);cap(prev,cur,0.1*hs-0.01*k*hs);prev=cur;}
@@ -480,20 +494,20 @@ const TASKS={
 const KNOW={
  1:['Đường sức từ là đường vẽ trong không gian sao cho <b>tiếp tuyến</b> tại mỗi điểm trùng với phương của vectơ cảm ứng từ B; <b>chiều</b> đường sức là chiều của B.','Bên ngoài nam châm, đường sức đi ra từ cực Bắc và đi vào cực Nam; là các đường cong <b>khép kín</b>.','Tại mỗi điểm chỉ vẽ được <b>một</b> đường sức đi qua.','Nơi từ trường mạnh, đường sức vẽ dày hơn; nơi yếu thì thưa hơn.'],
  2:['Đường sức của dòng điện thẳng là những đường tròn đồng tâm, tâm nằm trên dây, trong mặt phẳng vuông góc với dây.','Quy tắc nắm tay phải: ngón cái choãi theo chiều dòng điện, bốn ngón kia khum quanh dây chỉ chiều đường sức.','Gần dây đường sức dày hơn: từ trường mạnh hơn.'],
- 3:['Quy tắc nắm tay phải với dòng điện tròn và ống dây: khum bàn tay sao cho chiều từ cổ tay đến các ngón tay trùng chiều dòng điện; ngón cái choãi ra chỉ chiều đường sức bên trong.','Đường sức bên trong ống dây gần như song song với trục; bên ngoài ống dây giống đường sức của nam châm thẳng.','Đầu ống dây có đường sức đi ra tương ứng cực Bắc, đầu có đường sức đi vào tương ứng cực Nam.'],
+ 3:['Quy tắc nắm tay phải với dòng điện tròn và ống dây: khum bàn tay sao cho chiều từ cổ tay đến các ngón tay trùng chiều dòng điện; ngón cái choãi ra chỉ chiều đường sức bên trong.','Đường sức bên trong ống dây (nhất là gần trục) gần như song song với trục; bên ngoài ống dây giống đường sức của nam châm thẳng.','Đầu ống dây có đường sức đi ra tương ứng cực Bắc, đầu có đường sức đi vào tương ứng cực Nam.'],
  4:['Cực Bắc của kim nam châm thử chỉ theo chiều vectơ B, tức chiều của đường sức.','Dùng quy tắc nắm tay phải theo chiều ngược lại: biết chiều đường sức quanh dây → suy ra chiều dòng điện.']};
 const ASSUME={
- 1:'Nam châm được mô hình hóa bằng phân bố từ hóa đều dọc thân (B tính từ thế vectơ nên đường sức khép kín chính xác). Bỏ qua từ trường Trái Đất, các vật sắt từ xung quanh. Chỉ vẽ một số đường sức đại diện; khoảng cách giữa các đường chọn theo thông lượng bằng nhau nên mật độ đường sức phản ánh độ mạnh của từ trường. Thanh “mạnh/yếu” là mức tương đối (không có đơn vị).',
+ 1:'Nam châm được coi là từ hóa đều dọc theo thân (mô hình lí tưởng) và từ trường được tính chính xác cho mô hình này; bỏ qua từ trường Trái Đất và các vật bằng sắt xung quanh. Chỉ vẽ một số đường sức đại diện, được chọn sao cho nơi từ trường mạnh thì đường sức dày hơn. Thanh “mạnh/yếu” chỉ là mức tương đối (không có đơn vị).',
  2:'Dây dẫn thẳng rất dài (lí tưởng), tiết diện nhỏ, đặt thẳng đứng xuyên qua tấm bìa nằm ngang. Bỏ qua từ trường Trái Đất. Các đường tròn được vẽ ở nhiều độ cao khác nhau vì từ trường không phụ thuộc độ cao.',
- 3:'Vòng dây tròn mảnh; ống dây gồm 8 vòng dây tròn đặt sát nhau (xấp xỉ ống dây ngắn). B của mỗi vòng tính chính xác bằng định luật Biot–Savart. Bỏ qua từ trường Trái Đất.',
+ 3:'Vòng dây tròn mảnh; ống dây gồm 8 vòng dây tròn giống nhau đặt cách đều (ống dây ngắn, nên bên trong ống từ trường chỉ gần đều ở vùng gần trục). Từ trường của mỗi vòng dây được tính chính xác, từ trường của ống dây là tổng từ trường của các vòng. Nam châm thẳng dùng để so sánh được coi là từ hóa đều. Bỏ qua từ trường Trái Đất.',
  4:'Dây dẫn thẳng rất dài, thẳng đứng; kim nam châm thử quay tự do quanh tâm của nó và chỉ chịu tác dụng của từ trường của dòng điện (bỏ qua từ trường Trái Đất).'};
 function explain(){const t=st.tab,ty=st.type,out={h:'Hiện tượng',x:''};
  if(t===1){out.x=ty==='bar'?'Ở ngoài nam châm, đường sức đi ra từ cực Bắc (N) và đi vào cực Nam (S); trong lòng nam châm đường sức đi từ S sang N nên đường sức là những đường cong <b>khép kín</b>. Gần hai cực đường sức dày → từ trường mạnh; ra xa đường sức thưa → từ trường yếu.':
   ty==='nsNS'?'Hai cực <b>khác tên</b> đối nhau: đường sức đi ra từ cực N của nam châm này và đi thẳng vào cực S của nam châm kia, gần như nối liền hai cực; giữa hai cực đường sức dày và song song.':
   ty==='nsNN'?'Hai cực <b>cùng tên</b> đối nhau: các đường sức không nối hai cực với nhau mà cong ra ngoài rồi quay về cực kia của chính nam châm; ở chính giữa, đường sức hướng ra xa trục.':
-  'Giữa hai cực của nam châm chữ U, đường sức xấp xỉ <b>song song và cách đều nhau</b>, đi từ cực N sang cực S: từ trường ở đó gần như <b>đều</b>. Bên ngoài, đường sức cong ra như nam châm thẳng.';}
+  'Ở khoảng giữa hai cực của nam châm chữ U (gần hai đầu nhánh), các đường sức xấp xỉ <b>song song và cách đều nhau</b>, đi từ cực N sang cực S: từ trường ở vùng đó gần như <b>đều</b>. Càng xa hai cực, từ trường càng yếu; ở bên ngoài đường sức cong ra như nam châm thẳng.';}
  else if(t===2){out.x=st.dir>0?'Dòng điện hướng <b>lên</b>: đường sức là các đường tròn đồng tâm quanh dây, chiều <b>ngược chiều kim đồng hồ</b> khi nhìn từ trên xuống. Quy tắc nắm tay phải: ngón cái chỉ lên (chiều dòng điện), bốn ngón khum chỉ chiều đường sức. Càng gần dây, đường sức càng dày.':'Dòng điện hướng <b>xuống</b>: các đường tròn đồng tâm quanh dây có chiều <b>cùng chiều kim đồng hồ</b> khi nhìn từ trên xuống. Chiều dòng điện đổi thì chiều đường sức đổi theo.';}
- else if(t===3){out.x=ty==='bar'?'Đường sức bên ngoài ống dây có dạng giống đường sức của nam châm thẳng. Hãy chuyển qua “Ống dây” để so sánh.':ty==='loop'?'Qua tâm vòng dây, đường sức vuông góc với mặt phẳng vòng dây. Quy tắc nắm tay phải: các ngón khum theo chiều dòng điện, ngón cái chỉ chiều đường sức. Đầu có đường sức đi ra tương ứng cực Bắc (N).':'Bên trong ống dây đường sức gần như song song với trục; bên ngoài cong ra và khép kín, giống nam châm thẳng. Đầu có đường sức đi ra là cực Bắc (N), đầu có đường sức đi vào là cực Nam (S).';}
+ else if(t===3){out.x=ty==='bar'?'Đường sức bên ngoài ống dây có dạng giống đường sức của nam châm thẳng. Hãy chuyển qua “Ống dây” để so sánh.':ty==='loop'?'Qua tâm vòng dây, đường sức vuông góc với mặt phẳng vòng dây. Quy tắc nắm tay phải: các ngón khum theo chiều dòng điện, ngón cái chỉ chiều đường sức. Đầu có đường sức đi ra tương ứng cực Bắc (N).':'Bên trong ống dây (nhất là gần trục) đường sức gần như song song với trục; bên ngoài cong ra và khép kín, giống nam châm thẳng. Đầu có đường sức đi ra là cực Bắc (N), đầu có đường sức đi vào là cực Nam (S).';}
  else{out.h='Nhiệm vụ';out.x='Dây dẫn thẳng đứng có dòng điện chạy qua (chưa biết chiều). Kim nam châm thử đặt trên mặt phẳng nằm ngang vuông góc với dây. Quan sát chiều của kim khi cân bằng, rồi suy ra chiều dòng điện (giống Hình 14.11).';}
  $('exh').textContent=out.h;$('ex').innerHTML=out.x;}
 
@@ -501,7 +515,7 @@ function fillText(){$('tasks').innerHTML=TASKS[st.tab].map(s=>'<li>'+s+'</li>').
 function buildTabs(){$('tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="tab${k==st.tab?' active':''}" data-t="${k}">${TABS[k].n}</button>`).join('');
  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>gotoTab(+b.dataset.t));}
 function buildSeg(){const ts=TABS[st.tab].types;$('g_type').classList.toggle('hidden',ts.length<2);$('seg').innerHTML=ts.map(t=>`<button data-ty="${t[0]}" class="${t[0]===st.type?'active':''}">${t[1]}</button>`).join('');
- document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{st.type=b.dataset.ty;st.flip=false;st.yaw=0;defaultKM();resetObjects();rebuild(true);syncUI();});}
+ document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{st.type=b.dataset.ty;st.flip=false;st.dir=1;st.yaw=0;defaultKM();resetObjects();rebuild(true);syncUI();});}
 function isMagnet(){return['bar','nsNS','nsNN','U'].includes(st.type);}
 function syncUI(){const ty=st.type,t=st.tab,mag=isMagnet(),coil=ty==='loop'||ty==='sole',wire=ty==='wire';
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('active',b.dataset.ty===ty));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',+b.dataset.t===t));
@@ -515,10 +529,10 @@ function syncUI(){const ty=st.type,t=st.tab,mag=isMagnet(),coil=ty==='loop'||ty=
  fillText();}
 function defaultsFor(){const ty=st.type;
  if(ty==='bar'||ty==='nsNS'||ty==='nsNN'){st.pos=[0,0.32,0];probe.p=[ty==='bar'?2.3:0,0.32,ty==='bar'?0.8:1.5];}
- else if(ty==='U'){st.pos=[0,2.1+0.0,0];probe.p=[0,2.9,1.5];}
+ else if(ty==='U'){st.pos=[0,2.1+0.0,0];probe.p=[0,2.1+0.85,0];}
  else if(ty==='loop'||ty==='sole'){st.pos=[0,1.36,0];probe.p=[0,1.36,0];}
  else if(ty==='wire'){st.pos=[0,0,0];probe.p=[1.4,CARD_Y+0.12,0.5];}
- if(ty==='nsNS'||ty==='nsNN')probe.p=[0,0.32,1.5];
+ if(ty==='nsNS')probe.p=[0,0.32,0.55];if(ty==='nsNN')probe.p=[0,0.32,0.9];
  if(st.tab===3&&ty==='bar'){st.pos=[0,0.32,0];probe.p=[2.3,0.32,0.8];}}
 function camFor(){const ty=st.type;cam.yaw=0.6;cam.pitch=0.42;
  if(ty==='wire'){cam.target=[0,1.5,0];cam.dist=10.5;cam.pitch=0.5;}else if(ty==='U'){cam.target=[0,1.8,0];cam.dist=8;cam.pitch=0.3;cam.yaw=0.3;}
@@ -593,6 +607,18 @@ function selfTest(){
  {const S0=(()=>{const keep=[st.type,st.flip];st.type='bar';st.flip=false;const s=buildSource();st.type=keep[0];st.flip=keep[1];return s;})();
   const mtot=S0.mtot;for(const r of[30,60,120]){S0.field(r,0,0,o);const ax=o[0];S0.field(0,r,0,o);const eq=o[0];
    pr('3-Nam châm: trường xa, trục','r='+r,2*mtot/(4*PI*r**3),ax,1e-2);pr('3-Nam châm: trường xa, xích đạo (B ngược m)','r='+r,-mtot/(4*PI*r**3),eq,1e-2);}}
+ // Bộ 3b: mặt chữ nhật mang điện từ đều: công thức đóng so với tích phân số hai lớp (độc lập)
+ for(const[x,y,z]of[[0.3,0.2,0.5],[-0.4,0.9,-0.3],[1.2,-0.4,0.1]]){const h=0.32,a=[0,0,0];faceField(0,0,-h,h,-h,h,1,x,y,z,a);let nx=0,ny=0,nz=0;const N=400,d=2*h/N;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const yy=-h+(i+.5)*d,zz=-h+(j+.5)*d,rx=x,ry=y-yy,rz=z-zz,r3=Math.pow(rx*rx+ry*ry+rz*rz,1.5)/(d*d);nx+=rx/r3;ny+=ry/r3;nz+=rz/r3;}
+  pr('3b-Mặt mang điện từ đều (H)','('+x+','+y+','+z+')',Math.hypot(nx,ny,nz)/(4*PI),Math.hypot(a[0],a[1],a[2]),2e-3);}
+ // Bộ 3c: nam châm thẳng từ hóa đều ≡ dòng điện mặt K = M×n (Ampère). Tính B bằng Biot–Savart số, so với mô hình tại điểm trong thân, sát thân và xa thân
+ {const S0=(()=>{const keep=[st.type,st.flip];st.type='bar';st.flip=false;const s=buildSource();st.type=keep[0];st.flip=keep[1];return s;})();
+  const Lb=3.2,h=0.32,nx=200,nt=32,dx=Lb/nx,dt=2*h/nt,srcs=[];
+  for(let i=0;i<nx;i++)for(let j=0;j<nt;j++){const X=-Lb/2+(i+.5)*dx,t=-h+(j+.5)*dt;srcs.push([X,h,t,0,0,1],[X,-h,t,0,0,-1],[X,t,h,0,-1,0],[X,t,-h,0,1,0]);}
+  for(const[x,y,z]of[[0,0.1,0.05],[1.0,0.42,0.1],[0,0.45,0.45],[1.7,0.2,0.1],[2.5,0.6,0.3],[-1.2,-0.8,0.5],[0,2,0]]){let bx=0,by=0,bz=0;
+   for(const q of srcs){const rx=x-q[0],ry=y-q[1],rz=z-q[2],r3=Math.pow(rx*rx+ry*ry+rz*rz,1.5),k=dx*dt/(4*PI)/r3;bx+=k*(q[4]*rz-q[5]*ry);by+=k*(q[5]*rx-q[3]*rz);bz+=k*(q[3]*ry-q[4]*rx);}
+   S0.field(x,y,z,o);const ref=Math.hypot(bx,by,bz);pr('3c-Nam châm thẳng vs dòng điện mặt (Ampère)','('+x+','+y+','+z+')',ref,Math.hypot(o[0],o[1],o[2]),0.02);
+   const cs=(o[0]*bx+o[1]*by+o[2]*bz)/(Math.hypot(o[0],o[1],o[2])*ref);pr('3c-… cos góc giữa hai vectơ B','('+x+','+y+','+z+')',1,cs,1e-3);}}
  // Bộ 4: div B = 0 (sai phân trung tâm), tính trên |B|/h·0,1: so với 0
  const kinds=['bar','nsNS','nsNN','U','loop','sole'],kinds5=kinds.concat(['wire']);const keep=[st.type,st.flip,st.gap];
  for(const k of kinds){st.type=k;st.flip=false;const s=buildSource(),h=1e-4;let md=0;
@@ -601,7 +627,7 @@ function selfTest(){
   R.push({g:'4-div B = 0',name:k,theory:0,sim:md,err:md,ok:md<2e-5});}
  // Bộ 5: đường sức – tiếp tuyến ∥ B (góc lớn nhất) và độ khép kín
  for(const k of kinds5){st.type=k;st.flip=false;st.gap=0.9;st.dir=1;SRC=buildSource();buildLines();let maxA=0,closed=0,tot=0;
-  for(const L of LINES.filter((_,i)=>i%5===0)){tot++;if(L.closed)closed++;for(let i=0;i<L.n-1;i++){const dx=L.pts[3*i+3]-L.pts[3*i],dy=L.pts[3*i+4]-L.pts[3*i+1],dz=L.pts[3*i+5]-L.pts[3*i+2];if(Math.hypot(dx,dy,dz)<0.05||L.ins[i]||L.ins[i+1]||SRC.mag&&SRC.clear(L.pts[3*i],L.pts[3*i+1],L.pts[3*i+2])<0.2)continue; /* bỏ qua đoạn trong thân và lớp dày 0,2 sát bề mặt nam châm (nhiễu do mạng mômen rời rạc) */ const t=V.norm([dx,dy,dz]);SRC.field(L.pts[3*i]+dx/2,L.pts[3*i+1]+dy/2,L.pts[3*i+2]+dz/2,o);const b=V.norm(o);maxA=Math.max(maxA,Math.acos(clamp(V.dot(t,b),-1,1))*180/PI);}}
+  for(const L of LINES.filter((_,i)=>i%5===0)){tot++;if(L.closed)closed++;for(let i=0;i<L.n-1;i++){const dx=L.pts[3*i+3]-L.pts[3*i],dy=L.pts[3*i+4]-L.pts[3*i+1],dz=L.pts[3*i+5]-L.pts[3*i+2];if(Math.hypot(dx,dy,dz)<0.05||L.ins[i]||L.ins[i+1])continue; const t=V.norm([dx,dy,dz]);SRC.field(L.pts[3*i]+dx/2,L.pts[3*i+1]+dy/2,L.pts[3*i+2]+dz/2,o);const b=V.norm(o);maxA=Math.max(maxA,Math.acos(clamp(V.dot(t,b),-1,1))*180/PI);}}
   R.push({g:'5-Đường sức: góc lệch tiếp tuyến–B lớn nhất (độ)',name:k,theory:0,sim:maxA,err:maxA,ok:maxA<4});
   R.push({g:'5b-Đường sức khép kín (tỉ lệ)',name:k,theory:1,sim:closed/Math.max(tot,1),err:1-closed/Math.max(tot,1),ok:closed/Math.max(tot,1)>=0.9});}
  st.type=keep[0];st.flip=keep[1];st.gap=keep[2];
@@ -640,6 +666,8 @@ function interactionTest(){
  gotoTab(2);alignProbe();const Bw1=fieldWorld(probe.p);$('bDir').click();const Bw2=fieldWorld(probe.p);T('Đảo chiều dòng điện thẳng làm B đảo chiều',V.dot(V.norm(Bw1),V.norm(Bw2))<-0.99);
  // 9) vận dụng: đáp án đúng/sai
  gotoTab(4);const dq=st.quiz.dir;$('qUp').click();const okA=$('fb').className.includes(dq>0?'ok':'no');$('qDown').click();const okB=$('fb').className.includes(dq<0?'ok':'no');T('Tab vận dụng: chấm đúng/sai',okA&&okB);
+ // 9b) đảo chiều dòng điện rồi đổi loại nguồn: chiều dòng điện hiển thị (st.dir) phải khớp chiều B thật ở tâm
+ gotoTab(3);$('bDir').click();document.querySelectorAll('#seg button')[1].click();{const Bc=fieldWorld(toWorld([0,0,0]));const ax=rotY([1,0,0],st.yaw);T('Đổi loại nguồn sau khi đảo dòng điện: chiều hiển thị khớp B',Math.sign(V.dot(Bc,ax))===st.dir,'dir='+st.dir+', Bx='+fmt(V.dot(Bc,ax),3));}
  // 10) thay đổi liên tục tham số
  gotoTab(3);for(let i=0;i<30;i++){st.K=2+i%10;st.M=1+i%12;st.type=['loop','sole','bar'][i%3];rebuild(true);drawScene();}T('Thay đổi liên tục tham số/loại nguồn không lỗi',true);
  // 11) thời gian dựng đường sức

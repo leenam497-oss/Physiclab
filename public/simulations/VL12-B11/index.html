@@ -207,7 +207,7 @@ function labHTML(P,o){
 }
 const liveSliders=(P,withN)=>`${withN?sld(P,'n','Lượng khí n'):''}${sld(P,'p','Áp suất p')}${sld(P,'V','Thể tích V')}${sld(P,'T','Nhiệt độ T')}`;
 const recBtns=P=>`<div class="btnrow"><button class="btn" id="${P}_rec">＋ Ghi số liệu</button><button class="btn secondary" id="${P}_clr">Xóa bảng</button><button class="btn secondary" id="${P}_rst">↺ Đặt lại</button></div>`;
-const ASSUME=`<div class="note"><b>Giả thiết của mô hình:</b> khí lí tưởng, lượng khí xác định không rò rỉ; quá trình đủ chậm nên nhiệt độ khí luôn bằng nhiệt độ do bếp đặt. Các giá trị p, V, T được tính từ phương trình pV = nRT; các phân tử vẽ trong bình chỉ để minh họa chuyển động nhiệt (không dùng để tính p). Áp kế có giới hạn đo, pít-tông dừng lại khi p chạm giới hạn đó.</div>`;
+const ASSUME=`<div class="note"><b>Giả thiết của mô hình:</b> khí lí tưởng, lượng khí xác định không rò rỉ; quá trình đủ chậm nên nhiệt độ khí luôn bằng nhiệt độ do bếp đặt. Các giá trị p, V, T được tính từ phương trình pV = nRT; các phân tử vẽ trong bình chỉ để minh họa chuyển động nhiệt (không dùng để tính p). Do giới hạn của dụng cụ (áp kế, bình chịu áp), pít-tông dừng lại khi p chạm giá trị lớn nhất cho phép.</div>`;
 
 /* ===================== LỚP LAB CHUNG ===================== */
 class Lab{
@@ -296,7 +296,9 @@ class Lab{
       sp={xlab:'T (K)',ylab:`V (${u})`,xmin:0,xmax:Tm,xt:100,ymin:0,ymax:Vm,yt:Vm/4,legend:[{color:'#00c5df',text:`đường đẳng áp p = ${fmt(s.p/1e5,2)}×10⁵ Pa`}]};}
     else{for(let i=0;i<=120;i++){const T=Tm*i/120,p=nR*T/s.V;if(p<=c.pmax)cu.push([T,p/1e5]);}
       sp={xlab:'T (K)',ylab:'p (×10⁵ Pa)',xmin:0,xmax:Tm,xt:100,ymin:0,ymax:pm,yt:pm/5,legend:[{color:'#00c5df',text:`đường đẳng tích V = ${fmt(s.V/vk,0)} ${u}`}]};}
-    sp.curves=[{pts:cu,color:'#00c5df',w:2}];
+    if(k==='pV')sp.curves=[{pts:cu,color:'#00c5df',w:2}];
+    else{sp.curves=[{pts:cu.filter(q=>q[0]<=c.Tmin),color:'#00c5df',w:1.6,dash:[4,4]},{pts:cu.filter(q=>q[0]>=c.Tmin),color:'#00c5df',w:2}];   // T < Tmin: phần kéo dài (ngoại suy) của đường biểu diễn
+      sp.legend.push({color:'rgba(0,197,223,.5)',text:'nét đứt: phần kéo dài, chưa khảo sát'});}
     sp.trail=this.trail.map(f);
     sp.pts=this.rows.map((r,i)=>{const a=f(r);return {x:a[0],y:a[1],color:'#ffd24d',text:String(i+1)};});
     const a=f(s);sp.cur={x:a[0],y:a[1]};
@@ -520,7 +522,9 @@ class Lab2 extends Lab{
     const V1p=p1*V1/p2;                    // trạng thái trung gian (1'): T1, p2 (đẳng nhiệt)
     let err='';
     if(p2>this.cfg.pmax)err=`p₂ = ${fmt(p2/1e5,2)}×10⁵ Pa vượt giới hạn áp kế (10×10⁵ Pa). Hãy tăng V₂ hoặc giảm T₂.`;
+    else if(p2<this.cfg.pmin)err=`p₂ = ${fmt(p2/1e5,2)}×10⁵ Pa nhỏ hơn giới hạn dưới của áp kế (0,1×10⁵ Pa). Hãy giảm V₂ hoặc tăng T₂.`;
     else if(V1p<this.cfg.Vmin)err=`V₁′ = ${fmt(V1p/1e-6,1)} cm³ nhỏ hơn thể tích tối thiểu của bình (10 cm³). Hãy tăng V₂ hoặc giảm T₂.`;
+    else if(V1p>this.cfg.Vmax)err=`V₁′ = ${fmt(V1p/1e-6,1)} cm³ lớn hơn thể tích tối đa của bình (200 cm³). Hãy giảm V₂ hoặc tăng T₂.`;
     this.pred=err?{err}:{p2,V1p,V2,T2,p1,V1,T1};
     this.target=err?null:{p:p2};
     this.changed();

@@ -1,0 +1,24 @@
+import { motion, useReducedMotion } from 'framer-motion';
+
+/**
+ * Hiện dần + trượt nhẹ khi phần tử vào viewport.
+ * Tự tắt hiệu ứng nếu người dùng bật "giảm chuyển động".
+ */
+const Reveal = ({ children, delay = 0, y = 24, className = '', as = 'div' }) => {
+    const reduce = useReducedMotion()
+    const Tag = motion[as] || motion.div
+
+    return (
+        <Tag
+            className={className}
+            initial={reduce ? false : { opacity: 0, y }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+        >
+            {children}
+        </Tag>
+    )
+}
+
+export default Reveal

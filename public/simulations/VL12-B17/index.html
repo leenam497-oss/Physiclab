@@ -141,7 +141,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:
   <div class="readout"><small>I₀ = E₀/R</small><strong id="rI0">—</strong></div><div class="readout"><small>I = I₀/√2 (hiệu dụng)</small><strong id="rIe">—</strong></div>
   <div class="readout" style="grid-column:span 2"><small>Pha ban đầu của e: φ₀ = α₀ − π/2</small><strong id="rPh">—</strong></div>
  </div>
- <div class="note" id="note">Mô hình lí tưởng: từ trường đều; khung quay đều với tốc độ góc ω; bỏ qua điện trở của khung dây và hiện tượng tự cảm nên i = e/R. Φ được tính cho một vòng dây, suất điện động của N vòng là e = −N·dΦ/dt.</div>
+ <div class="note" id="note">Mô hình lí tưởng: từ trường đều; khung quay đều với tốc độ góc ω; bỏ qua điện trở của khung dây và hiện tượng tự cảm nên i = e/R. Φ được tính cho một vòng dây, suất điện động của N vòng là e = −N·dΦ/dt. Nút ⏸ đóng băng thời gian (ảnh chụp của khung đang quay); nếu kéo khung rồi thả khi đang dừng thì khung thật sự đứng yên và e = 0.</div>
 </div></aside>
 </div></main>
 <footer>PhysicsLab · Bài 17 – Máy phát điện xoay chiều (Kết nối tri thức, Vật lí 12)</footer>
@@ -195,15 +195,19 @@ const PRESETS=[
  {N:50,B:0.8,S:250,f:25,a0:210,R:8,speed:0.02}];
 const prm=Object.assign({},PRESETS[0]);
 let P=null;
-const sim={om:0,t:0,alpha:Math.PI/2,run:true,dragging:false,dragTarget:0,phi:0,e:0,eS:0,dphi:0,hist:[],flow:0,brk:false,acc:0,
+const sim={still:false,open:false,om:0,t:0,alpha:Math.PI/2,run:true,dragging:false,dragTarget:0,phi:0,e:0,eS:0,dphi:0,hist:[],flow:0,brk:false,acc:0,
  showLines:true,showLab:true,showTan:true};
 const mkP=()=>Phys.make({N:prm.N,B:prm.B,S:prm.S*1e-4,f:prm.f,a0:prm.a0*DEG,R:prm.R});
 
 function clearTrace(){sim.hist=[];sim.brk=true;}
+/* Đồng bộ lại thời gian để luôn có α = ωt + α₀ khi khung quay đều
+   (cần sau khi kéo tay hoặc đổi tần số f; chỉ dịch t ít hơn T/2) */
+function resync(){const d=wrapPi(sim.alpha-(P.w*sim.t+P.a0))/P.w;if(Math.abs(d)<1e-12)return;sim.t+=d;
+ if(d<0)sim.hist=sim.hist.filter(h=>h.t<=sim.t);sim.brk=true;}
 function rebuild(){ // đổi thông số: tính lại mốc Φ để không sinh e giả
- P=mkP();sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;clearTrace();}
+ P=mkP();resync();sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;clearTrace();}
 function resetSim(){P=mkP();sim.t=0;sim.alpha=prm.a0*DEG;sim.run=true;sim.dragging=false;sim.acc=0;sim.flow=0;
- sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;sim.hist=[];sim.brk=false;}
+ sim.still=false;sim.phi=Phys.flux(P,sim.alpha);sim.e=Phys.emfInst(P,sim.alpha);sim.eS=sim.e;sim.dphi=-sim.e/P.N;sim.hist=[];sim.brk=false;}
 function pushSample(){sim.hist.push({t:sim.t,phi:sim.phi,e:sim.eS,i:sim.eS/P.R,a:sim.alpha,brk:sim.brk});sim.brk=false;
  if(sim.hist.length>6000)sim.hist=sim.hist.slice(-3500);}
 function stepRun(dt){ // một bước thời gian: khung quay thêm ω·dt, e tính từ độ biến thiên từ thông
@@ -215,13 +219,14 @@ function stepDrag(dt){ // khung do tay kéo: tốc độ quay do tay quyết đ�
  const dphi=(phi1-sim.phi)/dt,e=-P.N*dphi;sim.eS=sim.eS*0.6+e*0.4;sim.dphi=sim.dphi*0.6+dphi*0.4;sim.e=e;sim.om=sim.om*0.6+((a1-sim.alpha)/dt)*0.4;
  sim.alpha=a1;sim.phi=phi1;sim.t+=dt;pushSample();}
 function setAlphaDeg(deg){ // đặt khung vào vị trí (tạm dừng, đóng băng thời gian)
- let a=deg*DEG;a+=TAU*Math.round((sim.alpha-a)/TAU);sim.alpha=a;sim.phi=Phys.flux(P,a);sim.run=false;sim.dragging=false;sim.brk=true;}
+ let a=deg*DEG;a+=TAU*Math.round((sim.alpha-a)/TAU);sim.alpha=a;sim.phi=Phys.flux(P,a);sim.run=false;sim.dragging=false;sim.still=false;sim.brk=true;}
 /* Giá trị hiển thị: chạy/kéo tay → đo từ ΔΦ/Δt; tạm dừng → giá trị tức thời nếu khung quay đều với ω đã chọn */
 function readout(){
  const a=sim.alpha,phi=sim.phi;let e,dphi;
  if(sim.dragging||sim.run){e=sim.eS;dphi=sim.dphi;}
- else{e=Phys.emfInst(P,a);dphi=-e/P.N;}
- return {a:a,phi:phi,dphi:dphi,e:e,i:e/P.R};}
+ else if(sim.still){e=0;dphi=0;}            // khung đứng yên: Φ không đổi → e = 0
+ else{e=Phys.emfInst(P,a);dphi=-e/P.N;}     // ảnh chụp tức thời của khung đang quay đều
+ return {a:a,phi:phi,dphi:dphi,e:e,i:sim.open?0:e/P.R};}  // mạch hở (dây đứt) → i = 0
 
 /* ---------- Camera 2.5D (phối cảnh, quay quanh trục đứng) ---------- */
 class Cam{
@@ -378,7 +383,7 @@ function drawFrame(S,a,o){
    const segs=[];
    if(o.gap&&i===3){segs.push([c[3],pt(g,-h)]);segs.push([pt(-g,-h),c[0]]);}else segs.push([c[i],c[(i+1)%4]]);
    for(const s of segs){S.line(s[0],s[1],'#d9822f',5.2,{part:'frame'});S.line(s[0],s[1],'#ffcf99',1.6,{part:'frame',bias:-0.02});}}}
- if(o.labels){const off=0.17;[['M',-hw-off,-hh-off],['N',-hw-off,hh+off],['P',hw+off,hh+off],['Q',hw+off,-hh-off]].forEach(l=>S.txt(pt(l[1],l[2]),l[0],{sz:15,col:'#ffd9a8'}));}
+ if(o.labels){const off=0.17;[['M',-hw-off,-hh-off],['N',hw+off,-hh-off],['P',hw+off,hh+off],['Q',-hw-off,hh+off]].forEach(l=>S.txt(pt(l[1],l[2]),l[0],{sz:15,col:'#ffd9a8'}));}
  return {pt:pt,cor:cor,hw:hw,hh:hh};}
 
 function legendLine(ctx,x,y,col,text,dash){ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+26,y);ctx.stroke();ctx.setLineDash([]);
@@ -431,13 +436,13 @@ function overlay1(ctx,V){
  legendLine(ctx,16,64,'#ffa24a','Đường sức xuyên qua khung ngược chiều n (Φ < 0)');
  legendLine(ctx,16,84,'#ffe27a','Chấm vàng: dòng điện cảm ứng (chiều dương theo n)',[2,4]);
  drawMiniCircuit(ctx,738,452,246,134,'MẠCH KÍN: i = e / R');
- ctx.fillStyle='rgba(8,14,25,.7)';const t=sim.dragging?'✋ Đang kéo khung dây':(sim.run?'▶ Khung quay đều với ω = '+num(P.w,2)+' rad/s':'⏸ Tạm dừng (đóng băng thời gian)');
+ ctx.fillStyle='rgba(8,14,25,.7)';const t=sim.dragging?'✋ Đang kéo khung dây':(sim.run?'▶ Khung quay đều với ω = '+num(P.w,2)+' rad/s':(sim.still?'■ Khung đứng yên: e = 0':'⏸ Tạm dừng (đóng băng thời gian)'));
  ctx.font='700 13px Inter,Segoe UI,Arial,sans-serif';const w=ctx.measureText(t).width+22;ctx.beginPath();ctx.roundRect?ctx.roundRect(1000-16-w,14,w,28,14):ctx.rect(1000-16-w,14,w,28);ctx.fill();
  ctx.fillStyle=sim.dragging?'#ffe27a':(sim.run?'#35e0a1':'#9fb2cc');ctx.textAlign='right';ctx.fillText(t,1000-27,29);
  if(!sim.dragging&&V.hover==='frame'){ctx.fillStyle='#ffe27a';ctx.textAlign='center';ctx.fillText('Giữ chuột và kéo để quay khung',500,580);}}
 
 /* =====================  TAB 2: MÁY PHÁT ĐIỆN (CẮT LỚP)  ===================== */
-const ui2={v:'A',cut:1,exp:0,wire:'ring'};
+const ui2={v:'A',cut:1,exp:0,wire:'ring',wA:0,broken:false};
 const INFO={
  frame:['Rôto – khung dây dẫn (phần ứng)','Khung dây quay quanh trục trong từ trường của stato. Từ thông qua khung biến thiên điều hoà nên trong khung xuất hiện suất điện động cảm ứng e = −N·dΦ/dt. Bạn có thể kéo trực tiếp khung dây để quay.'],
  magN:['Stato – nam châm (phần cảm), cực N','Nam châm đặt cố định, tạo ra từ trường. Vectơ B ở khoảng giữa hai cực hướng từ cực N sang cực S.'],
@@ -495,13 +500,13 @@ function buildScene2A(S,V){
   flowDots(S,[[0,y2,brz+0.1]].concat(w2.slice(1)).concat(w1.slice().reverse().slice(0,3)).concat([[0,y1,brz+0.1]]),sim.flow,mag,'#ffe27a');
   if(mag>0.03){S.txt([0.55,y2-0.18,brz+0.3],(rd.i>=0?'+':'−'),{sz:15,col:rd.i>=0?'#ff8a8a':'#8ab4ff',dx:30});}
  }else{ // nối trực tiếp: dây bị xoắn
-  const ya=-hh+yo,yb=-1.5,tw=a/TAU;
+  const ya=-hh+yo,yb=-1.5,tw=(a-ui2.wA)/TAU,brk=ui2.broken; // số vòng xoắn tính từ lúc nối dây
   for(let k=0;k<2;k++){const pts=[];for(let i=0;i<=48;i++){const s=i/48,ang=a*(1-s)+(k?Math.PI:0)+(k?-Math.PI/2:-Math.PI/2)*0;
     const r=0.13;const th=ang+Math.PI/2;pts.push([r*Math.cos(th),ya+(yb-ya)*s,r*Math.sin(th)]);}
    S.path(pts,k?'#e9a15a':'#c9d2e0',3,{part:'wire'});
-   const e=pts[48];S.path([e,[(k?1:-1)*0.5,FLOORY+0.1,0.8],k?Rb:Ra],'#c9d2e0',3,{part:'wire'});}
+   const e=pts[48];if(brk)S.path([e,[(k?1:-1)*0.35,FLOORY+0.05,0.35]],'#c9d2e0',3,{part:'wire'});else S.path([e,[(k?1:-1)*0.5,FLOORY+0.1,0.8],k?Rb:Ra],'#c9d2e0',3,{part:'wire'});}
   S.box(Rt,hR,0,C_PART,{part:'load'});
-  S.txt([0,-1.62-0.28,0.9],Math.abs(tw)<0.75?'Dây bắt đầu bị xoắn…':'Dây bị xoắn '+num(Math.abs(tw),1)+' vòng → sẽ đứt!',{sz:13,col:Math.abs(tw)<0.75?'#ffe27a':'#ff7a7a'});
+  S.txt([0,-1.62-0.28,0.9],brk?'Dây đã đứt → mạch hở: e vẫn có nhưng i = 0':(Math.abs(tw)<0.75?'Dây bắt đầu bị xoắn…':'Dây bị xoắn '+num(Math.abs(tw),1)+' vòng → sẽ đứt!'),{sz:13,col:(brk||Math.abs(tw)>=0.75)?'#ff7a7a':'#ffe27a'});
   flowDots(S,pathA,sim.flow,mag,'#ffe27a');}
  S.txt([-3.0-ex*0.9,1.5,0],'Stato (nam châm)',{sz:13,col:'#ffd0d0'});S.txt([0,1.82+yo,0],'Rôto (khung dây)',{sz:13,col:'#ffd9a8'});
  S.txt([0,-0.0,0],'',{});
@@ -686,7 +691,7 @@ function bindControls(){
  Object.keys(map).forEach(id=>$(id).addEventListener('input',()=>{prm[map[id][0]]=parseFloat($(id).value);syncControls();
   if(map[id][0]==='a0'){resetSim();}else rebuild();updateStatic();setRunBtn();}));
  $('pV').addEventListener('change',()=>{prm.speed=parseFloat($('pV').value);});
- $('bRun').onclick=()=>{sim.run=!sim.run;sim.brk=true;sim.acc=0;setRunBtn();};
+ $('bRun').onclick=()=>{sim.run=!sim.run;if(sim.run){sim.still=false;resync();}sim.brk=true;sim.acc=0;setRunBtn();};
  $('bReset').onclick=()=>{resetSim();setRunBtn();};
  $('bView').onclick=()=>{cam1.reset();cam2.reset();};
  document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{setAlphaDeg(+b.dataset.pos);setRunBtn();});
@@ -699,7 +704,7 @@ function bindControls(){
  segs.forEach(b=>b.onclick=()=>{segs.forEach(x=>x.classList.toggle('active',x===b));ui2.v=b.dataset.v;sel2=null;showInfo(null);setVariant();});
  $('cut').oninput=()=>{ui2.cut=$('cut').value/100;$('cutO').textContent=$('cut').value+'%';};
  $('exp').oninput=()=>{ui2.exp=$('exp').value/100;$('expO').textContent=$('exp').value+'%';};
- $('wire').onchange=()=>{ui2.wire=$('wire').value;};
+ $('wire').onchange=()=>{ui2.wire=$('wire').value;ui2.wA=sim.alpha;ui2.broken=false;};
  $('cutO').textContent=$('cut').value+'%';$('expO').textContent=$('exp').value+'%';
  // tab 3
  $('vtRun').onclick=()=>{vtPresets();VT.sel=Math.min(VT.sel,VT.rows.length-1);vtRender();};
@@ -725,6 +730,8 @@ function switchTab(id){
 function gauge(el,v,mode){const x=clamp(v,-1,1);if(mode==='turn'){el.style.left='0';el.style.width=(clamp(v,0,1)*100)+'%';el.style.background='#00c5df';return;}
  el.style.width=Math.abs(x)*50+'%';el.style.left=(x>=0?50:50+x*50)+'%';el.style.background=x>=0?'#ffcf4a':'#7fa7ff';}
 function whyText(rd){
+ if(!sim.run&&!sim.dragging&&sim.still)return ['Khung đang đứng yên','Góc α không đổi nên từ thông Φ = '+num(rd.phi*1e3,3)+' mWb không biến thiên: dΦ/dt = 0 ⇒ e = 0, i = 0. Có từ thông nhưng không có biến thiên từ thông thì không có suất điện động cảm ứng. Bấm “▶ Quay đều” hoặc kéo khung để tạo ra e.'];
+ if(sim.open)return ['Dây nối đã đứt → mạch hở','Khung vẫn quay nên vẫn có suất điện động e = '+num(rd.e,2)+' V, nhưng mạch ngoài hở nên i = 0. Đây là lí do phải dùng vành khuyên và chổi quét.'];
  if(sim.dragging&&Math.abs(sim.om)<0.3)return ['Khung đang đứng yên (hoặc quay rất chậm)','dΦ/dt ≈ 0 nên e ≈ 0 dù từ thông có thể rất lớn. Muốn có suất điện động, từ thông phải biến thiên — hãy kéo khung quay nhanh hơn rồi quan sát e.'];
  const c=Math.cos(rd.a),s=Math.sin(rd.a);
  if(Math.abs(c)<0.05)return ['Mặt phẳng khung song song với B (α = 90° hoặc 270°)','Φ = 0 nhưng Φ đang biến thiên nhanh nhất (tiếp tuyến dốc nhất), nên |e| đạt cực đại: e = ±E₀ = ±NBSω = ±'+num(P.E0,2)+' V.'];
@@ -739,24 +746,29 @@ function updateUI(){
  $('cI').textContent=num(rd.i,3)+' A';$('cI2').textContent='I₀ = '+num(P.I0,3)+' A';
  gauge($('gA'),m/360,'turn');gauge($('gP'),rd.phi/P.Phi0);gauge($('gE'),rd.e/P.E0);gauge($('gI'),rd.i/P.I0);
  $('sT').textContent=num(sim.t,sim.t<10?3:2)+' s';$('sR').textContent=num((sim.alpha-prm.a0*DEG)/TAU,2)+' vòng';
- $('sM').textContent=sim.dragging?'✋ Kéo tay':(sim.run?'▶ Quay đều':'⏸ Tạm dừng');
- const w=whyText(rd),h='<b>'+w[0]+'</b>'+w[1];if(h!==lastWhy){$('why1').innerHTML=h;lastWhy=h;}}
+ $('sM').textContent=sim.dragging?'✋ Kéo tay':(sim.run?'▶ Quay đều':(sim.still?'■ Đứng yên':'⏸ Tạm dừng'));
+ const w=whyText(rd),snap=!sim.run&&!sim.dragging&&!sim.still&&!sim.open,h='<b>'+w[0]+'</b>'+w[1]+(snap?'<br><i style="color:#9fb2cc">Đang tạm dừng: các giá trị là ảnh chụp tức thời của khung đang quay đều với ω = '+num(P.w,2)+' rad/s (như từng vị trí ở Hình 17.2).</i>':'');if(h!==lastWhy){$('why1').innerHTML=h;lastWhy=h;}}
 function speedWarn(ctx){if(prm.f*prm.speed>3&&sim.run){ctx.fillStyle='#ff9a8a';ctx.font='700 12.5px Inter,Segoe UI,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
  ctx.fillText('⚠ Khung quay '+num(prm.f*prm.speed,0)+' vòng/s: quá nhanh để quan sát. Hãy chọn tốc độ phát chậm hơn.',16,580);}}
 
+function dragEnd(){ // thả tay: đang chạy → tiếp tục quay đều (đồng bộ α = ωt + α₀); đang dừng → khung đứng yên, e = 0
+ sim.dragging=false;sim.alpha=sim.dragTarget;sim.phi=Phys.flux(P,sim.alpha);sim.brk=true;sim.acc=0;
+ if(sim.run)resync();else sim.still=true;}
 function framePlaneY(V,p){ // độ cao của điểm trên mặt phẳng khung dây mà con trỏ đang nắm → kéo khung bám sát con trỏ
  const a=sim.alpha,c=Math.cos(a),s=Math.sin(a),q0=V.cam.planePoint(p[0],p[1],0),q1=V.cam.planePoint(p[0],p[1],1);if(!q0||!q1)return 0;
  const f0=q0[0]*c+q0[2]*s,f1=q1[0]*c+q1[2]*s;if(Math.abs(f1-f0)<1e-6)return 0;return clamp(-f0/(f1-f0),-1.2,1.2);}
 const cam1=new Cam(-0.5,0.28,13.5,1400,300),cam2=new Cam(-0.4,0.40,15.5,1500,282);
 const V1=new View('cv1',cam1,(S,V)=>{Scene.sel=null;buildScene1(S,V);},{overlay:(c,V)=>{overlay1(c,V);speedWarn(c);},
- drag:{parts:['frame'],planeY:(p)=>framePlaneY(V1,p),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:()=>{sim.dragging=false;sim.alpha=sim.dragTarget;sim.phi=Phys.flux(P,sim.alpha);sim.brk=true;sim.acc=0;}}});
+ drag:{parts:['frame'],planeY:(p)=>framePlaneY(V1,p),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:dragEnd}});
 const V2=new View('cv2',cam2,(S,V)=>{Scene.sel=sel2;(ui2.v==='A'?buildScene2A:buildScene2B)(S,V);},{overlay:(c,V)=>{overlay2(c,V);speedWarn(c);},
  click:p=>{sel2=p;showInfo(p);},
- drag:{parts:['frame','ring','shaft'],planeY:(p,part)=>ui2.v==='B'?(part==='rotor'?ui2.exp*1.0+0.6:0):(part==='frame'?framePlaneY(V2,p):0),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:()=>{sim.dragging=false;sim.alpha=sim.dragTarget;sim.phi=Phys.flux(P,sim.alpha);sim.brk=true;sim.acc=0;}}});
+ drag:{parts:['frame','ring','shaft'],planeY:(p,part)=>ui2.v==='B'?(part==='rotor'?ui2.exp*1.0+0.6:0):(part==='frame'?framePlaneY(V2,p):0),start:()=>{sim.dragging=true;sim.dragTarget=sim.alpha;sim.eS=sim.e;sim.brk=true;},move:d=>{sim.dragTarget+=d;},end:dragEnd}});
 let lastT=performance.now();
 function loop(now){
  const dtR=Math.min(0.05,Math.max(0,(now-lastT)/1000));lastT=now;
  if(curTab!=='t4'){
+  if(ui2.wire==='direct'&&Math.abs(sim.alpha-ui2.wA)/TAU>=3)ui2.broken=true;
+  sim.open=curTab==='t2'&&ui2.v==='A'&&ui2.wire==='direct'&&ui2.broken;
   if(sim.dragging)stepDrag(dtR);
   else if(sim.run){sim.acc+=dtR*prm.speed;const dts=P.T/400;let n=0;while(sim.acc>=dts&&n<3000){stepRun(dts);sim.acc-=dts;n++;}if(n>=3000)sim.acc=0;}
   const rd=readout();sim.flow+=clamp(rd.i/P.I0,-1.2,1.2)*0.45*dtR;

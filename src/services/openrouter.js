@@ -1,5 +1,8 @@
 const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
+import { buildSystemPrompt } from './chatContext';
+
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+const REQUEST_TIMEOUT_MS = 60000; // model miễn phí có thể mất 30–40 giây để trả lời
 
 class OpenRouterService {
     constructor() {
@@ -9,6 +12,8 @@ class OpenRouterService {
     }
 
     async sendMessage(messages, systemPrompt = null) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         if (!this.apiKey) {
             throw new Error('OpenRouter API key not configured');
         }
@@ -30,6 +35,7 @@ class OpenRouterService {
         try {
             const response = await fetch(`${this.baseUrl}/chat/completions`, {
                 method: 'POST',
+                signal: controller.signal,
                 headers: {
                     'Authorization': `Bearer ${this.apiKey}`,
                     'Content-Type': 'application/json',
@@ -49,7 +55,9 @@ class OpenRouterService {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(`OpenRouter API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                const err = new Error(`OpenRouter API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                err.status = response.status;
+                throw err;
             }
 
             const data = await response.json();
@@ -61,27 +69,20 @@ class OpenRouterService {
             return data.choices[0].message.content;
         } catch (error) {
             console.error('OpenRouter API Error:', error);
+            if (error.name === 'AbortError') {
+                const timeoutError = new Error('OpenRouter request timed out');
+                timeoutError.code = 'TIMEOUT';
+                throw timeoutError;
+            }
             throw error;
+        } finally {
+            clearTimeout(timer);
         }
     }
 
-    getSystemPrompt() {
-        return `Bạn là trợ lý AI thông minh của PhysicsLab - một nền tảng học vật lý tương tác. Nhiệm vụ của bạn là:
-
-1. Giúp người dùng hiểu các khái niệm vật lý phức tạp một cách đơn giản và dễ hiểu
-2. Giải thích về các mô phỏng  có sẵn trong PhysicsLab:
-   - Cấu Trúc Mặt Trời: Khám phá các lớp của Mặt Trời từ lõi đến vành nhật hoa
-   - Lực và chuyển động (PHET): Khảo sát tác dụng của lực lên chuyển động, mối quan hệ giữa lực – khối lượng – gia tốc (Định luật Newton)
-   - Lực hấp dẫn (PHET): Tìm hiểu lực hấp dẫn và chuyển động quỹ đạo của các vật
-   - Sự nổi (PHET): Minh họa lực đẩy Ác-si-mét và điều kiện vật nổi, chìm, lơ lửng
-3. Trả lời câu hỏi về:
-   - Thiên văn học và vũ trụ học
-   - Cơ học cổ điển và hiện đại
-   - Điện từ học
-   - Vật lý hạt nhân và lượng tử
-   - Cách sử dụng các tính năng của PhysicsLab
-
-Hãy trả lời bằng tiếng Việt, sử dụng ngôn ngữ thân thiện, dễ hiểu và khuyến khích người dùng khám phá các mô phỏng 3D. Khi có thể, hãy gợi ý người dùng thử các mô phỏng cụ thể để hiểu rõ hơn về chủ đề đang thảo luận.`;
+    // Prompt ngắn gọn: quy tắc + ngữ cảnh bài đang mở + (nếu cần) danh mục nội dung thật. Xem chatContext.js
+    getSystemPrompt(context = null, userText = '') {
+        return buildSystemPrompt(context, userText);
     }
 }
 

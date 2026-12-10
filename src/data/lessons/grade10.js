@@ -1,5 +1,5 @@
 // ============================================================
-// DANH SÁCH BÀI HỌC LỚP 10  (hiện đang trống)
+// DANH SÁCH BÀI HỌC LỚP 10
 //
 // CÁCH THÊM BÀI MỚI:
 //  1. Tạo thư mục  public/simulations/VL10-B01/  và đặt file mô phỏng là index.html
@@ -9,7 +9,10 @@
 // Giải thích các trường:
 //   id           : mã bài, KHÔNG được trùng (ví dụ VL10-B01)
 //   lessonNumber : số bài hiển thị trên danh mục (Bài 1, Bài 2, Bài 4... có thể nhảy cách)
-//   title        : tên bài
+//   title        : tên chung của bài
+//   name         : (tùy chọn) tên bài thật, hiển thị trên thẻ nếu có
+//   dimension    : (tùy chọn) '2d' | '2.5d' | '3d' - chỉ điền khi chắc chắn
+//   visible      : (tùy chọn) false để ẩn bài
 //   description  : tên chương / chủ đề
 //   icon         : biểu tượng - nhập tên trong dòng import (Atom, Zap, Flame, Droplet, FlaskConical, TestTube)
 //   iframeUrl    : đường dẫn tới file mô phỏng
@@ -24,7 +27,10 @@
 //       iframeUrl: '/simulations/VL10-B01/index.html',
 //   },
 // ============================================================
+import { Scale } from 'lucide-react'
 
-const grade10 = []
+const grade10 = [
+    { id: 'VL10-B13', lessonNumber: 13, title: 'Vật lý lớp 10', icon: Scale, name: 'Tổng hợp và phân tích lực. Cân bằng lực', dimension: '2.5d', description: 'Chương 3. Động lực học', iframeUrl: '/simulations/VL10-B13/index.html' },
+]
 
 export default grade10

@@ -1,22 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
-  Atom,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  Droplet,
-  Flame,
-  FlaskConical,
   GraduationCap,
+  LayoutGrid,
   Maximize,
   Minimize,
-  TestTube,
-  Zap,
 } from 'lucide-react';
 
+import LessonLibrary from '../components/explore/LessonLibrary';
 import MoleculeViewer from '../components/MoleculeViewer';
 import { GRADES } from '../data/lessons';
+import { lessonContext, setSimState, useChatContext } from '../services/chatContext';
+import { hasSimState, sanitizeSimState, SIM_STATE_REQUEST_TYPE } from '../services/simState';
 
 const SIDEBAR_KEY = 'physicslab.explore.sidebarCollapsed'
 
@@ -28,6 +26,9 @@ const Explore = () => {
     // Lớp trống đang được chọn xem (để hiện thông báo ở vùng chính)
     const [emptyGrade, setEmptyGrade] = useState(null)
     const [fullscreen, setFullscreen] = useState(false)
+    // 'library' = lưới thẻ chọn bài; 'viewer' = sidebar + vùng xem thí nghiệm
+    const [view, setView] = useState('library')
+    const [iframeLoading, setIframeLoading] = useState(true)
     const [collapsed, setCollapsed] = useState(() => {
         try {
             const saved = localStorage.getItem(SIDEBAR_KEY)
@@ -75,8 +76,17 @@ const Explore = () => {
     }
 
     const selectLesson = (lesson) => {
+        if (lesson.id !== selectedExperiment?.id) setIframeLoading(true)
         setSelectedExperiment(lesson)
         setEmptyGrade(null)
+    }
+
+    const openFromLibrary = (lesson) => {
+        selectLesson(lesson)
+        // mở nhóm lớp của bài vừa chọn trên sidebar
+        const g = GRADES.find((x) => x.lessons.some((l) => l.id === lesson.id))
+        if (g) setOpenGrades((prev) => ({ ...prev, [g.id]: true }))
+        setView('viewer')
     }
 
     const showTooltip = (e, experiment) => {
@@ -85,18 +95,47 @@ const Explore = () => {
         setTooltip({
             top: rect.top + rect.height / 2,
             left: rect.right + 10,
-            title: `Bài ${experiment.lessonNumber}: ${experiment.title}`,
+            title: `Bài ${experiment.lessonNumber}: ${(experiment.name || experiment.title)}`,
             description: experiment.description,
         })
     }
 
+    // Báo cho chatbot biết bài đang mở (chỉ khi đang ở chế độ xem bài)
+    const openGrade = selectedExperiment && GRADES.find((g) => g.lessons.some((l) => l.id === selectedExperiment.id))
+    useChatContext(view === 'viewer' && !emptyGrade ? lessonContext(selectedExperiment, openGrade) : null)
+
+    // Nhận trạng thái sống từ mô phỏng (postMessage) cho chatbot. Chỉ nhận từ đúng iframe đang mở,
+    // cùng origin; dữ liệu được làm sạch (services/simState.js). Xóa khi đổi bài hoặc đóng mô phỏng.
+    const iframeRef = useRef(null)
+    const simLessonId = view === 'viewer' && !emptyGrade ? selectedExperiment?.id : null
+    useEffect(() => {
+        setSimState(null)
+        if (!simLessonId || !hasSimState(simLessonId)) return undefined
+        const onMessage = (e) => {
+            const win = iframeRef.current?.contentWindow
+            if (!win || e.source !== win || e.origin !== window.location.origin) return
+            const st = sanitizeSimState(e.data, simLessonId)
+            if (st) setSimState(st)
+        }
+        window.addEventListener('message', onMessage)
+        return () => {
+            window.removeEventListener('message', onMessage)
+            setSimState(null)
+        }
+    }, [simLessonId])
+
     const HeaderIcon = selectedExperiment && !emptyGrade ? selectedExperiment.icon : null
 
+    if (view === 'library') {
+        return (
+            <div className="h-app">
+                <LessonLibrary onOpen={openFromLibrary} />
+            </div>
+        )
+    }
+
     return (
-        <div
-            className={`bg-slate-50 flex ${fullscreen ? 'fixed inset-0 z-[60]' : ''}`}
-            style={fullscreen ? undefined : { height: 'calc(100vh - 64px)' }}
-        >
+        <div className={`bg-slate-50 flex ${fullscreen ? 'fixed inset-0 z-[60]' : 'h-app'}`}>
             {/* Sidebar - Danh mục bài học theo lớp */}
             <aside
                 className={`${fullscreen ? 'hidden' : ''} ${collapsed ? 'w-16' : 'w-[260px]'} flex-shrink-0 bg-white border-r border-slate-200 flex flex-col transition-[width] duration-300 ease-in-out overflow-hidden`}
@@ -173,7 +212,7 @@ const Explore = () => {
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <h3 className={`text-sm font-semibold leading-snug ${active ? 'text-primary-900' : 'text-gray-900'}`}>
-                                                                Bài {experiment.lessonNumber}: {experiment.title}
+                                                                Bài {experiment.lessonNumber}: {experiment.name || experiment.title}
                                                             </h3>
                                                             <p className="text-xs text-gray-600 leading-snug">
                                                                 {experiment.description}
@@ -229,6 +268,14 @@ const Explore = () => {
                 <div className="bg-white border-b border-slate-200 px-4 py-2 flex-shrink-0">
                     <div className="flex items-center justify-between space-x-3">
                         <div className="flex items-center space-x-3 min-w-0">
+                            <button
+                                onClick={() => setView('library')}
+                                aria-label="Quay lại thư viện thí nghiệm"
+                                className="flex-shrink-0 flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 text-sm font-semibold text-gray-700 hover:bg-primary-50 hover:text-primary-700 hover:border-primary-300 transition-colors"
+                            >
+                                <LayoutGrid className="w-4 h-4" />
+                                <span className="hidden sm:inline">Thư viện</span>
+                            </button>
                             <div className="text-primary-600">
                                 {HeaderIcon && <HeaderIcon className="w-5 h-5" />}
                             </div>
@@ -237,7 +284,7 @@ const Explore = () => {
                                     {emptyGrade
                                         ? emptyGrade.label
                                         : selectedExperiment
-                                            ? `Bài ${selectedExperiment.lessonNumber}: ${selectedExperiment.title}`
+                                            ? `Bài ${selectedExperiment.lessonNumber}: ${selectedExperiment.name || selectedExperiment.title}`
                                             : 'Chưa có bài học'}
                                 </h1>
                                 <p className="text-xs text-gray-600 truncate">
@@ -276,13 +323,27 @@ const Explore = () => {
                             />
                         </div>
                     ) : (
-                        <iframe
-                            src={selectedExperiment.iframeUrl}
-                            className="w-full h-full rounded-lg shadow-lg"
-                            style={{ border: 'none' }}
-                            allowFullScreen
-                            title={selectedExperiment.title}
-                        />
+                        <div className="relative w-full h-full">
+                            {iframeLoading && (
+                                <div className="skeleton absolute inset-0 rounded-lg flex items-center justify-center text-sm font-medium text-gray-500" role="status">
+                                    Đang tải thí nghiệm…
+                                </div>
+                            )}
+                            <iframe
+                                key={selectedExperiment.id}
+                                ref={iframeRef}
+                                src={selectedExperiment.iframeUrl}
+                                className="w-full h-full rounded-lg shadow-lg"
+                                style={{ border: 'none' }}
+                                allowFullScreen
+                                onLoad={() => {
+                                    setIframeLoading(false)
+                                    // hỏi trạng thái hiện tại (mô phỏng không hỗ trợ sẽ bỏ qua)
+                                    try { iframeRef.current?.contentWindow?.postMessage({ type: SIM_STATE_REQUEST_TYPE }, window.location.origin) } catch { /* bỏ qua */ }
+                                }}
+                                title={selectedExperiment.title}
+                            />
+                        </div>
                     )}
                 </div>
             </main>

@@ -144,4 +144,95 @@ $('eb').onclick=()=>{const a=+$('e1').value,b=+$('e2').value,c=+$('e3').value;if
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x==b));['exp','iso','ex'].forEach(i=>$(i).classList.toggle('hidden',i!=b.dataset.t));if(b.dataset.t=='iso')gr2()});
 $('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
 setV(3);tab();
+</script><script>
+/* PHYSICSLAB · CẦU NỐI TRẠNG THÁI (chỉ đọc)
+   Gửi trạng thái đang hiển thị lên trang cha bằng postMessage (giao thức physicslab:state, phiên bản 1)
+   để chatbot biết học sinh đang làm gì. Khối này KHÔNG đổi công thức, giao diện hay thao tác của mô phỏng:
+   chỉ đọc biến/phần tử có sẵn và lắng nghe sự kiện ở pha nổi bọt (sau khi mô phỏng đã xử lí xong).
+   Nếu chạy độc lập (không nằm trong iframe) hoặc trang cha không nhận, mô phỏng vẫn hoạt động bình thường. */
+(function(){
+ if(window.parent===window||!location.origin||location.origin==='null')return;
+ var ORIGIN=location.origin,ID='VL12-B9',EV=[],lastJson='',lastSend=0,timer=null,prevN=0,prevTab=1,v0=0,dr1=false,dr2=false;
+ var g=function(i){return document.getElementById(i)};
+ function rd(x,d){x=+x;return isFinite(x)?+x.toFixed(d):null}
+ function num(s){var m=/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i.exec(s||'');return m?+m[0]:null}
+ function val(i){var s=g(i).value;if(s==='')return null;var x=+s;return isFinite(x)?x:null}
+ function tab(){return !g('exp').classList.contains('hidden')?1:!g('iso').classList.contains('hidden')?2:3}
+ function snap(){
+  var t=tab(),d={};
+  if(t===1){
+   var p=Phys.p(V),cc=g('concl'),b=cc.querySelector('b'),m=/lệch lớn nhất\s*([\d.]+)%/.exec(cc.textContent);
+   d={V:rd(V,2),p:rd(p,3),pV:rd(p*V,3),n:rows.length,
+      rows:rows.map(function(q){return[rd(q.V,2),rd(q.p,3),rd(q.p*q.V,3)]}),
+      graph:g('gm').value,trail:trail.length,
+      mean:(rows.length>=3&&b)?num(b.textContent):null,maxDev:(rows.length>=3&&m)?+m[1]:null};
+  }else if(t===2){
+   var m2=/p₂\/p₁ = ([\d.]+)/.exec(g('iEx').textContent);
+   d={V:rd(V,2),T2:T2,p1:rd(Phys.p(V,300),3),p2:rd(Phys.p(V,T2),3),ratio:m2?+m2[1]:null};
+  }else{
+   var c=/\(([^·)]+)·([^)]+)\)\/(\S+)\s*=\s*([-\d.eE+]+)\s*L/.exec(g('eo').textContent);
+   d={inputs:{p1:val('e1'),V1:val('e2'),p2:val('e3')},
+      calc:c?{p1:+c[1],V1:+c[2],p2:+c[3],V2:+c[4]}:null};
+  }
+  return{type:'physicslab:state',version:1,lessonId:ID,ts:Date.now(),tab:t,data:d,events:EV.slice()};
+ }
+ function post(force){
+  try{
+   var m=snap(),j=JSON.stringify([m.tab,m.data,m.events]);
+   if(!force&&j===lastJson)return;
+   lastJson=j;lastSend=Date.now();
+   window.parent.postMessage(m,ORIGIN);
+  }catch(e){}
+ }
+ function sched(){
+  if(timer)return;
+  timer=setTimeout(function(){timer=null;post(false)},Math.max(30,250-(Date.now()-lastSend)));
+ }
+ function ev(name,v){
+  var o={e:name,t:Date.now(),tab:tab()},l=EV[EV.length-1];
+  if(v!=null)o.v=v;
+  if((name==='change_volume'||name==='change_temperature')&&l&&l.e===name&&l.tab===o.tab&&o.t-l.t<1200)EV[EV.length-1]=o;
+  else{EV.push(o);if(EV.length>5)EV.shift()}
+ }
+ document.addEventListener('click',function(e){
+  try{
+   var b=e.target.closest&&e.target.closest('button');if(!b)return;
+   if(b.id==='rec'){if(rows.length>prevN)ev('record_data',rd(rows[rows.length-1].V,2))}
+   else if(b.id==='clr')ev('clear_table');
+   else if(b.id==='rst')ev('reset');
+   else if(b.id==='eb')ev('submit_exercise');
+   else if(b.classList.contains('tab')){var t=tab();if(t!==prevTab){ev('change_tab',t);prevTab=t}}
+   prevN=rows.length;sched();
+  }catch(x){}
+ });
+ document.addEventListener('input',function(e){
+  try{
+   if(e.target.id==='vs')ev('change_volume',rd(V,2));
+   else if(e.target.id==='t2')ev('change_temperature',T2);
+   sched();
+  }catch(x){}
+ });
+ document.addEventListener('change',function(e){try{if(e.target.id==='gm')ev('change_graph');sched()}catch(x){}});
+ document.addEventListener('pointerdown',function(e){
+  try{
+   if(e.target.id==='c1'){dr1=(typeof drag!=='undefined'&&drag!==null);v0=V}
+   else if(e.target.id==='g2')dr2=true;
+   sched();
+  }catch(x){}
+ });
+ document.addEventListener('pointermove',function(){if(dr1||dr2)sched()});
+ function up(){
+  try{
+   if(dr1&&V!==v0)ev('change_volume',rd(V,2));
+   else if(dr2)ev('change_volume',rd(V,2));
+   dr1=dr2=false;sched();
+  }catch(x){}
+ }
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+ window.addEventListener('message',function(e){
+  if(e.source!==window.parent||e.origin!==ORIGIN)return;
+  if(e.data&&e.data.type==='physicslab:request-state')post(true);
+ });
+ post(true);
+})();
 </script></body></html>

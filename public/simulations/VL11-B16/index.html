@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhysicsLab – Bài 16: Lực tương tác giữa hai điện tích</title><style>
+:root{--bg:#080e19;--line:#26344b;--text:#edf4ff;--muted:#91a2bc;--cyan:#00c5df;--green:#28d49a;--red:#ff5d6c;--yellow:#ffd25a;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#10283a 0,transparent 34%),radial-gradient(ellipse at 100% 100%,#251a2c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1322ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(14px,3vw,42px)}
+.head{max-width:1600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand small{color:var(--cyan);font-weight:800;letter-spacing:1.5px;font-size:11px}.brand h1{font-size:clamp(18px,2.3vw,27px);margin:2px 0 0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);background:#18243a;color:var(--text);border-radius:24px;padding:9px 15px;font-weight:700;cursor:pointer}.pill.active{background:linear-gradient(100deg,#00aeca,#087eae);border-color:transparent}
+main{max-width:1600px;margin:auto;padding:22px clamp(12px,2.8vw,40px) 40px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.tab{background:#111b2d;border:1px solid var(--line);color:#aebdd2;border-radius:11px;padding:11px 17px;font-weight:750;cursor:pointer}.tab.active{background:#073b53;border-color:#00b9d6;color:#eaffff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31,#101827);border:1px solid #26354b;border-radius:17px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 19px;border-bottom:1px solid var(--line)}.panelhead h2{margin:0;font-size:17px}.tag{font-size:10px;letter-spacing:.8px;color:#66e4f0;background:#063849;border:1px solid #07566b;border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}.tag.add{color:#ffe08a;background:#3d3210;border-color:#6b5716}
+.stage{padding:14px;background:#0b1424}.stage canvas{display:block;width:100%;aspect-ratio:1000/560;border:1px solid #24324a;border-radius:12px;background:#0d1729;touch-action:none;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px}.stat{background:#101a2b;border:1px solid #202e44;border-radius:11px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.cyan{color:var(--cyan)}.red{color:var(--red)}.yellow{color:var(--yellow)}.green{color:var(--green)}
+.explain{margin:0 14px 15px;border:1px solid #15364c;border-left:4px solid var(--cyan);background:#0d1c2c;padding:12px 14px;border-radius:9px;color:#d8e6f8;font-size:13px}.explain b{color:var(--cyan);display:block;margin-bottom:4px}
+.controls{padding:17px 19px}.control{margin-bottom:15px}.control label{display:flex;justify-content:space-between;gap:12px;color:#aebdd2;font-size:13px;margin-bottom:7px}.control output{color:#f2f7ff;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:9px}.btn{background:linear-gradient(100deg,#087fbd,#075d9b);border:1px solid #0a8bc4;color:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;font-size:13px}.btn.secondary{background:#202b3e;border-color:#35445c;color:#e1eaf7}.btn.on{outline:2px solid var(--cyan)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.readout{background:#0d1728;border:1px solid #26354b;border-radius:10px;padding:10px}.readout small{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;margin-top:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.right-section{padding:16px 18px;border-bottom:1px solid var(--line)}.right-section:last-child{border-bottom:0}.right-section h3{font-size:15px;margin:0 0 9px}.right-section p,.right-section li{color:#aebdd2;font-size:13px;line-height:1.55}.right-section ul{padding-left:19px;margin:7px 0}
+.note{background:#10273a;border:1px solid #174762;border-radius:9px;padding:10px 11px;color:#b8d6e9;font-size:12px;margin-top:11px}
+.task{list-style:none;padding:0!important}.task li{padding:4px 0 4px 26px;position:relative}.task li:before{content:"○";position:absolute;left:3px;color:#5d6f8b}.task li.done:before{content:"✓";color:var(--green);font-weight:900}.task li.done{color:#d9fff0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}th,td{border:1px solid #26354b;padding:5px;text-align:center}th{background:#0c3a52}.ok{color:var(--green)}
+.hidden{display:none!important}footer{text-align:center;color:#73839d;font-size:11px;padding:20px}
+.wide{margin-top:18px}.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px}.trio canvas{width:100%;aspect-ratio:480/320;background:#0d1729;border:1px solid #24324a;border-radius:10px;display:block}.trio h4{margin:0 0 7px;font-size:13px;color:#aebdd2}
+@media(max-width:980px){.grid,.trio{grid-template-columns:1fr}}
+@media(max-width:560px){header{position:relative}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.panelhead h2{font-size:15px}}
+</style></head><body>
+<header><div class="head"><div class="brand"><small>PHYSICSLAB · PHÒNG THÍ NGHIỆM ẢO · 2.5D</small><h1>VẬT LÍ 11 · BÀI 16: LỰC TƯƠNG TÁC GIỮA HAI ĐIỆN TÍCH</h1><p>Kết nối tri thức với cuộc sống · Hút – đẩy giữa các điện tích và định luật Coulomb</p></div>
+<button class="pill active" id="helpBtn">❔ Hướng dẫn</button></div></header>
+<main>
+<div id="help" class="explain hidden" style="margin:0 0 16px"><b>Cách thao tác</b>• <b style="display:inline;color:#fff">Kéo vật</b> (khăn len/lụa, thanh B, C, điện tích, đầu mũi tên) bằng chuột hoặc ngón tay. • <b style="display:inline;color:#fff">Kéo vào nền trống</b> để xoay góc nhìn, <b style="display:inline;color:#fff">lăn chuột</b> để phóng to/thu nhỏ. • Tab 1: cọ xát bằng cách kéo khăn qua lại trên đầu thanh. • Tab 2: kéo mũi tên về đúng hướng rồi bấm “Kiểm tra”. • Tab 3: kéo hai quả cầu trên thước để đổi khoảng cách.</div>
+<nav class="tabs"><button class="tab active" data-t="t1">01 · Thí nghiệm thanh nhựa (Hình 16.1)</button><button class="tab" data-t="t2">02 · Vẽ vectơ lực (Hình 16.2)</button><button class="tab" data-t="t3">03 · Độ lớn lực – định luật Coulomb</button></nav>
+
+<section id="t1"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Sự hút, đẩy của các điện tích</h2><span class="tag">SGK · HÌNH 16.1</span></div>
+<div class="stage"><canvas id="c1" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>Đầu thanh A đã cọ xát</span><strong id="s1a">trung hòa</strong></div><div class="stat"><span>Đầu thanh đưa lại gần</span><strong id="s1b">trung hòa</strong></div><div class="stat"><span>Tương tác</span><strong id="s1c" class="cyan">—</strong></div></div>
+<div class="explain"><b>Hiện tượng</b><span id="ex1">Kéo khăn len qua lại trên một đầu thanh nhựa A để cọ xát.</span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="btnrow"><button class="btn secondary" id="v1a">Góc nhìn xiên</button><button class="btn secondary" id="v1b">Nhìn từ trên</button></div>
+<div class="btnrow"><button class="btn secondary" id="d1A">Xả điện thanh A</button><button class="btn secondary" id="d1B">Xả điện thanh B</button><button class="btn secondary" id="d1C">Xả điện thanh C</button></div>
+<div class="btnrow"><button class="btn" id="r1">Đặt lại thí nghiệm</button></div>
+<div class="readouts"><div class="readout"><small>Vật liệu cọ xát</small><strong>Nhựa + len → âm</strong></div><div class="readout"><small>Vật liệu cọ xát</small><strong>Thủy tinh + lụa → dương</strong></div></div>
+</div>
+<div class="right-section"><h3>Nhiệm vụ khám phá (theo SGK)</h3><ul class="task" id="tk1">
+<li id="k1">Dùng len cọ xát một đầu thanh nhựa A.</li>
+<li id="k2">Cọ xát đầu thanh nhựa B bằng len, đưa lại gần đầu đã cọ xát của A → quan sát.</li>
+<li id="k3">Cọ xát đầu thanh thủy tinh C bằng lụa, đưa lại gần đầu đã cọ xát của A → quan sát.</li></ul>
+<div class="note" id="concl" style="display:none"><b class="green">Kết luận:</b> Có hai loại điện tích: dương và âm. Các điện tích cùng loại đẩy nhau, khác loại hút nhau.</div></div>
+<div class="right-section"><h3>Giả thiết của mô hình</h3><p>Điện tích tập trung tại đầu được cọ xát, coi như điện tích điểm; lực tính theo định luật Coulomb. Thanh A treo bằng dây chỉ, quay tự do trong mặt phẳng ngang, bỏ qua độ xoắn của dây; lực cản không khí chỉ để A dừng lại. Thanh trung hòa không tương tác.</p></div></aside></div></section>
+
+<section id="t2" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Vẽ vectơ lực tương tác giữa các điện tích</h2><span class="tag">SGK · HÌNH 16.2</span></div>
+<div class="stage"><canvas id="c2" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>Dấu hai điện tích</span><strong id="s2a">—</strong></div><div class="stat"><span>Tương tác</span><strong id="s2b" class="cyan">—</strong></div><div class="stat"><span>Vectơ đúng</span><strong id="s2c">0</strong></div></div>
+<div class="explain"><b>Gợi ý</b><span id="ex2"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Chọn tình huống</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls"><div class="btnrow"><button class="btn secondary on" data-m="a">Hình 16.2a</button><button class="btn secondary" data-m="b">Hình 16.2b</button><button class="btn secondary" data-m="c">Hình 16.2c</button><button class="btn secondary" data-m="d">Tam giác đều</button></div>
+<div class="btnrow"><button class="btn" id="chk2">Kiểm tra</button><button class="btn secondary" id="ans2">Xem đáp án</button><button class="btn secondary" id="rst2">Làm lại</button></div>
+<div class="note" id="msg2">Kéo đầu mỗi mũi tên (chấm vàng) để vẽ vectơ lực. F⃗ᵢⱼ là lực do qᵢ tác dụng lên qⱼ.</div></div>
+<div class="right-section"><h3>Cách làm</h3><ul><li>Xác định hai điện tích cùng dấu hay khác dấu.</li><li>Cùng dấu: lực đẩy, mỗi vectơ hướng ra xa điện tích còn lại. Khác dấu: lực hút, hướng về điện tích còn lại.</li><li>Lực có phương là đường nối hai điện tích; hai lực trong cùng một cặp có độ dài bằng nhau.</li></ul></div></aside></div></section>
+
+<section id="t3" class="hidden"><div class="grid">
+<div class="panel"><div class="panelhead"><h2>Độ lớn lực tương tác giữa hai điện tích điểm</h2><span class="tag add">MÔ HÌNH BỔ SUNG</span></div>
+<div class="stage"><canvas id="c3" width="1000" height="560"></canvas></div>
+<div class="stats"><div class="stat"><span>Khoảng cách r</span><strong id="s3a">—</strong></div><div class="stat"><span>Lực F</span><strong id="s3b" class="cyan">—</strong></div><div class="stat"><span>Tương tác</span><strong id="s3c">—</strong></div></div>
+<div class="explain"><b>Nhận xét</b><span id="ex3"></span></div></div>
+<aside class="panel"><div class="panelhead"><h2>Bảng điều khiển</h2><span class="tag">THAO TÁC</span></div>
+<div class="controls">
+<div class="control"><label for="q1">Độ lớn |q₁| <output id="q1o"></output></label><input id="q1" type="range" min="0.5" max="5" step="0.5" value="2"></div>
+<div class="control"><label for="q2">Độ lớn |q₂| <output id="q2o"></output></label><input id="q2" type="range" min="0.5" max="5" step="0.5" value="3"></div>
+<div class="btnrow"><button class="btn secondary" id="sg1">Đổi dấu q₁</button><button class="btn secondary" id="sg2">Đổi dấu q₂</button></div>
+<div class="btnrow"><button class="btn" id="rec">Ghi số liệu</button><button class="btn secondary" id="clr">Xóa bảng</button><button class="btn secondary" id="r3">Đặt lại</button></div>
+<div class="readouts"><div class="readout"><small>q₁</small><strong id="ro1"></strong></div><div class="readout"><small>q₂</small><strong id="ro2"></strong></div></div>
+<div class="note" id="calc3"></div></div>
+<div class="right-section"><h3>Nhiệm vụ khám phá</h3><ul><li>Kéo q₂ lại gần q₁ để r giảm một nửa: F thay đổi thế nào?</li><li>Giữ nguyên r, tăng gấp đôi |q₁|: F thay đổi thế nào?</li><li>Đổi dấu một điện tích: phương, chiều lực thay đổi ra sao?</li></ul>
+<p><b>Định luật Coulomb:</b> F = k·|q₁q₂| / r², k = 9·10⁹ N·m²/C² (điện tích điểm đứng yên trong chân không).</p>
+<div class="note">Phần này do PhysicsLab thiết kế bổ sung để khám phá độ lớn lực; trang SGK được cung cấp (trang 61) mới đến mục I.</div></div></aside></div>
+<div class="panel wide"><div class="panelhead"><h2>Số liệu và đồ thị</h2><span class="tag">TỪ MÔ PHỎNG</span></div>
+<div class="trio"><div><h4>Bảng số liệu</h4><table><thead><tr><th>Lần</th><th>r (cm)</th><th>q₁ (µC)</th><th>q₂ (µC)</th><th>F (N)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div><h4>Đồ thị F theo r (cùng |q₁q₂|)</h4><canvas id="g1" width="480" height="320"></canvas></div>
+<div><h4>Đồ thị F theo |q₁q₂| (cùng r)</h4><canvas id="g2" width="480" height="320"></canvas></div></div></div></section>
+</main><footer>PhysicsLab · Bài 16 – Lực tương tác giữa hai điện tích (Kết nối tri thức) · Vật lí 11</footer>
+<script>
+"use strict";
+/* ===== Tiện ích chung ===== */
+const $=id=>document.getElementById(id);
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return mul(a,1/l)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fx=(x,d)=>x.toFixed(d).replace('.',',');
+function fmtF(F){if(F>=100)return fx(F,1);if(F>=1)return fx(F,2);if(F>=0.01)return fx(F,3);if(F===0)return '0';const e=Math.floor(Math.log10(F));return fx(F/Math.pow(10,e),2)+'·10'+String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);}
+
+/* ===== MÔ HÌNH VẬT LÍ: định luật Coulomb (SI) =====
+   F = k|q1 q2| / r^2 ; k = 9.10^9 N.m^2/C^2 ; q1q2>0: đẩy, q1q2<0: hút */
+const K=9e9;
+const Phys={coulomb:(q1,q2,r)=>K*Math.abs(q1*q2)/(r*r)};
+/* Lực tác dụng lên điện tích tại P do điện tích Q tại S gây ra (vectơ, mặt phẳng ngang) */
+function forceOn(qP,P,qS,S,rmin){let d=[P[0]-S[0],0,P[2]-S[2]];let r=Math.hypot(d[0],d[2]);if(r<1e-9){d=[1,0,0];r=1e-9}
+  const F=Phys.coulomb(qP,qS,Math.max(r,rmin||0.02));const s=Math.sign(qP*qS); /* s>0: đẩy P ra xa S */
+  return [d[0]/r*F*s,0,d[2]/r*F*s];}
+
+/* ===== Camera 2.5D (phối cảnh) ===== */
+class View{
+  constructor(cv,o){this.cv=cv;this.g=cv.getContext('2d');Object.assign(this,{yaw:o.yaw,pitch:o.pitch,dist:o.dist,f:o.f||900,T:o.T||[0,0,0],cx:500,cy:o.cy||290,home:Object.assign({},o)});this.setup();
+    const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=1000*dpr;cv.height=560*dpr;this.dpr=dpr;}
+  setup(){const cp=Math.cos(this.pitch);this.C=[this.T[0]+this.dist*cp*Math.sin(this.yaw),this.T[1]+this.dist*Math.sin(this.pitch),this.T[2]+this.dist*cp*Math.cos(this.yaw)];
+    this.fw=norm(sub(this.T,this.C));this.rt=norm(cross(this.fw,[0,1,0]));this.up=cross(this.rt,this.fw);}
+  reset(){Object.assign(this,{yaw:this.home.yaw,pitch:this.home.pitch,dist:this.home.dist});this.setup();}
+  preset(p,y){this.pitch=p;this.yaw=y;this.setup();}
+  p(P){const v=sub(P,this.C),zc=dot(v,this.fw),s=this.f/zc;return{x:this.cx+s*dot(v,this.rt),y:this.cy-s*dot(v,this.up),s,d:zc}}
+  ray(sx,sy,H){const a=(sx-this.cx)/this.f,b=-(sy-this.cy)/this.f,d=add(this.fw,add(mul(this.rt,a),mul(this.up,b)));
+    if(Math.abs(d[1])<1e-6)return null;const t=(H-this.C[1])/d[1];if(t<0)return null;return add(this.C,mul(d,t))}
+  begin(){this.g.setTransform(this.dpr,0,0,this.dpr,0,0);this.g.clearRect(0,0,1000,560)}
+}
+/* Gắn chuột/cảm ứng: kéo vật (hit/down/move/up) hoặc kéo nền để xoay, lăn để zoom */
+function bind(v,H){const cv=v.cv;let mode=null,last=null,obj=null;
+  const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1000/r.width,(e.clientY-r.top)*560/r.height]};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const[x,y]=P(e);obj=H.hit(x,y);if(obj){mode='obj';H.down(obj,x,y)}else{mode='cam';last=[x,y]}cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',e=>{const[x,y]=P(e);if(mode==='obj')H.move(obj,x,y);else if(mode==='cam'){v.yaw-=(x-last[0])*0.006;v.pitch=clamp(v.pitch+(y-last[1])*0.005,0.15,1.45);last=[x,y];v.setup()}else cv.style.cursor=H.hit(x,y)?'pointer':'grab'});
+  const up=()=>{if(mode==='obj'&&H.up)H.up(obj);mode=null;obj=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();v.dist=clamp(v.dist*Math.exp(e.deltaY*0.001),v.home.dist*0.5,v.home.dist*1.8);v.setup()},{passive:false});}
+
+/* ===== Hình khối 2.5D ===== */
+function txt(g,s,x,y,col,sz,al){g.font='700 '+(sz||13)+'px Segoe UI,Arial,sans-serif';g.fillStyle=col||'#fff';g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y)}
+function shadow(v,P,r,a){const q=v.p([P[0],0,P[2]]),g=v.g;g.save();g.fillStyle='rgba(0,0,0,'+(a||.35)+')';g.beginPath();g.ellipse(q.x,q.y,r*q.s,Math.max(2,r*q.s*Math.sin(v.pitch)),0,0,7);g.fill();g.restore()}
+function cyl(v,a,b,r,c,alpha){const A=v.p(a),B=v.p(b),g=v.g,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,ra=r*A.s,rb=r*B.s;
+  g.save();g.globalAlpha=alpha==null?1:alpha;const gr=g.createLinearGradient(A.x+nx*ra,A.y+ny*ra,A.x-nx*ra,A.y-ny*ra);gr.addColorStop(0,c[0]);gr.addColorStop(.3,c[2]);gr.addColorStop(1,c[0]);
+  g.fillStyle=gr;g.beginPath();g.moveTo(A.x+nx*ra,A.y+ny*ra);g.lineTo(B.x+nx*rb,B.y+ny*rb);g.lineTo(B.x-nx*rb,B.y-ny*rb);g.lineTo(A.x-nx*ra,A.y-ny*ra);g.closePath();g.fill();
+  g.fillStyle=c[1];g.beginPath();g.arc(A.x,A.y,ra,0,7);g.fill();g.beginPath();g.arc(B.x,B.y,rb,0,7);g.fill();g.restore()}
+function sphere(v,P,r,col,sign){const q=v.p(P),R=r*q.s,g=v.g;shadow(v,[P[0],0,P[2]],r*1.1,.4);
+  const gr=g.createRadialGradient(q.x-R*.35,q.y-R*.4,R*.1,q.x,q.y,R);gr.addColorStop(0,col[0]);gr.addColorStop(.6,col[1]);gr.addColorStop(1,col[2]);
+  g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,R,0,7);g.fill();if(sign)txt(g,sign,q.x,q.y+1,'#fff',Math.max(12,R*1.1))}
+const POS=['#ff9aa4','#ee3d4f','#7a1220'],NEG=['#9ec8ff','#2f6fe0','#102a6b'];
+function arrow(v,a,b,col,label,w){const A=v.p(a),B=v.p(b),g=v.g,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);if(L<3)return;const ux=dx/L,uy=dy/L,h=Math.min(16,L*.6);
+  g.save();g.lineCap='round';for(const[c,k]of[['#000a',3],[col,0]]){g.strokeStyle=c;g.fillStyle=c;g.lineWidth=(w||4)+k;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(B.x-ux*h*.6,B.y-uy*h*.6);g.stroke();
+    g.beginPath();g.moveTo(B.x+ux*(k?1.5:0),B.y+uy*(k?1.5:0));g.lineTo(B.x-ux*h-uy*h*.5,B.y-uy*h+ux*h*.5);g.lineTo(B.x-ux*h+uy*h*.5,B.y-uy*h-ux*h*.5);g.closePath();g.fill()}
+  if(label)txt(g,label,B.x+ux*16-uy*12,B.y+uy*16+ux*12,col,15);g.restore()}
+function table(v,x0,x1,z0,z1,step,th){const g=v.g,Q=[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]].map(p=>v.p(p)),D=[[x0,-th,z1],[x1,-th,z1],[x1,-th,z0]].map(p=>v.p(p));
+  g.fillStyle='#16233a';g.beginPath();g.moveTo(Q[3].x,Q[3].y);g.lineTo(Q[2].x,Q[2].y);g.lineTo(D[1].x,D[1].y);g.lineTo(D[0].x,D[0].y);g.fill();
+  g.fillStyle='#101a2c';g.beginPath();g.moveTo(Q[2].x,Q[2].y);g.lineTo(Q[1].x,Q[1].y);g.lineTo(D[2].x,D[2].y);g.lineTo(D[1].x,D[1].y);g.fill();
+  const gr=g.createLinearGradient(0,Q[0].y,0,Q[3].y);gr.addColorStop(0,'#1b2c47');gr.addColorStop(1,'#24395a');g.fillStyle=gr;g.beginPath();Q.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.fill();
+  g.strokeStyle='#ffffff14';g.lineWidth=1;g.beginPath();for(let x=x0;x<=x1+1e-9;x+=step){const a=v.p([x,0,z0]),b=v.p([x,0,z1]);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}
+  for(let z=z0;z<=z1+1e-9;z+=step){const a=v.p([x0,0,z]),b=v.p([x1,0,z]);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}g.stroke()}
+function runItems(items){items.sort((a,b)=>b.d-a.d);items.forEach(i=>i.fn())}
+function sortKey(v,P){return v.p(P).d}
+</script>
+<script>
+/* ================= TAB 1: Thí nghiệm thanh nhựa (SGK Hình 16.1) ================= */
+const T1=(()=>{
+  const H=0.24,LR=0.30,QL=20e-9,QMAX=100e-9,I=1.5e-4,CD=3e-4; /* I: mômen quán tính thanh A; CD: cản (chỉ để A dừng lại) */
+  const v=new View($('c1'),{yaw:0,pitch:0.5,dist:1.6,f:900,T:[0,0.14,0],cy:300});
+  let S,hint=0,flags;
+  const OR=['#7a3a08','#e0861f','#ffc069'],GL=['#5f93a8','#a9dcef','#f0fbff'],SKIN=['#9a6a4a','#e2a98a','#ffd9c2'];
+  function reset(){S={A:{th:-0.35,w:0,q:[0,0]},B:{tip:[0.42,H,0.17],q:0,dir:[1,0,0]},C:{tip:[-0.42,H,0.17],q:0,dir:[-1,0,0]},
+    len:{p:[0.20,H,0.33],a:0.3},silk:{p:[-0.20,H,0.33],a:-0.3},rub:0,msg:''};flags=[false,false,false];refreshTasks();}
+  const endPos=i=>[(i?-1:1)*LR/2*Math.cos(S.A.th),H,(i?-1:1)*LR/2*Math.sin(S.A.th)];
+  function points(){const p=[];[0,1].forEach(i=>{if(S.A.q[i])p.push({o:'A',pos:endPos(i),q:S.A.q[i],i})});
+    if(S.B.q)p.push({o:'B',pos:S.B.tip,q:S.B.q});if(S.C.q)p.push({o:'C',pos:S.C.tip,q:S.C.q});
+    p.forEach(a=>{a.F=[0,0,0];p.forEach(b=>{if(a.o!==b.o){const f=forceOn(a.q,a.pos,b.q,b.pos);a.F=add(a.F,f)}})});return p;}
+  function step(dt){dt=Math.min(dt,1/30);const n=8,h=dt/n;
+    for(let k=0;k<n;k++){const P=points();let tau=0;P.forEach(p=>{if(p.o==='A'){const r=sub(p.pos,[0,H,0]);tau+=r[0]*p.F[2]-r[2]*p.F[0]}});
+      S.A.w+=(tau-CD*S.A.w)/I*h;S.A.th+=S.A.w*h;}
+    ['B','C'].forEach(k=>{const o=S[k],d=[o.tip[0],0,o.tip[2]],l=Math.hypot(d[0],d[2]);if(l>0.05)o.dir=[d[0]/l,0,d[2]/l]});
+    updateUI();}
+  function bodyEnd(o){return add(o.tip,mul(o.dir,0.28))}
+  function drawRod(o,col,alpha,name){const e=bodyEnd(o),g=v.g;shadow(v,mul(add(o.tip,e),.5),.03,.18);cyl(v,o.tip,e,0.008,col,alpha);
+    cyl(v,add(o.tip,mul(o.dir,0.2)),e,0.0115,SKIN);const q=v.p(add(e,mul(o.dir,0.03)));txt(g,name,q.x,q.y-10,'#fff',17)}
+  function signs(pos,dir,q,at){const n=Math.min(5,Math.ceil(Math.abs(q)/QL-1e-6)),g=v.g,s=q<0?'−':'+';
+    const p0=v.p(pos),R=26*p0.s/700;const gr=g.createRadialGradient(p0.x,p0.y,2,p0.x,p0.y,R*4);gr.addColorStop(0,q<0?'#4d8dff88':'#ff4d6088');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.beginPath();g.arc(p0.x,p0.y,R*4,0,7);g.fill();
+    for(let k=0;k<n;k++){const P=add(pos,add(mul(dir,0.015+0.022*k),[0,(k%2?-1:1)*0.018,0])),q2=v.p(P);g.fillStyle=q<0?'#2f6fe0':'#ee3d4f';g.beginPath();g.arc(q2.x,q2.y,8,0,7);g.fill();txt(g,s,q2.x,q2.y+1,'#fff',13)}}
+  function clothQuad(c){const w=0.055,hh=0.04,ca=Math.cos(c.a),sa=Math.sin(c.a);return[[-w,-hh],[w,-hh],[w,hh],[-w,hh]].map(([x,z])=>v.p([c.p[0]+x*ca-z*sa,H,c.p[2]+x*sa+z*ca]))}
+  function drawCloth(c,name,wool){const g=v.g,Q=clothQuad(c);shadow(v,c.p,.055,.22);
+    const gr=g.createLinearGradient(Q[0].x,Q[0].y,Q[2].x,Q[2].y);if(wool){gr.addColorStop(0,'#d8bf98');gr.addColorStop(1,'#a88660')}else{gr.addColorStop(0,'#ffd0e4');gr.addColorStop(.5,'#f08cb8');gr.addColorStop(1,'#ffc6de')}
+    g.fillStyle=gr;g.strokeStyle='#0006';g.lineWidth=1.5;g.beginPath();Q.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.fill();g.stroke();
+    if(wool){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();for(let k=0;k<14;k++){const a=Q[0],b=Q[2],x=a.x+(b.x-a.x)*((k*37%100)/100),y=a.y+(Q[3].y-a.y)*((k*53%100)/100)*.8+(b.y-a.y)*.1;g.moveTo(x,y);g.lineTo(x+4,y+2)}g.stroke()}
+    const m=v.p(c.p);txt(g,name,m.x,m.y,'#2a1a10',13)}
+  function pip(P,A,B,C){const s=(P.x-C.x)*(A.y-C.y)-(A.x-C.x)*(P.y-C.y);return s}
+  function inQuad(Q,x,y){let sg=0;for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],c=(b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x);if(Math.abs(c)>1e-9){const s=Math.sign(c);if(sg&&s!==sg)return false;sg=s}}return true}
+  function segD(a,b,x,y){const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(a.x+t*dx-x,a.y+t*dy-y)}
+  function draw(){v.begin();const g=v.g;table(v,-0.6,0.6,-0.4,0.4,0.1,0.03);const items=[],C=[0,H,0];
+    const bs=[-0.30,0,-0.22],top=[0,0.5,0];
+    items.push({d:sortKey(v,bs),fn:()=>{cyl(v,[-0.30,0.004,-0.22],[-0.30,0.016,-0.22],0.07,['#222c3c','#3a4a63','#5b6f8e']);cyl(v,[-0.30,0.01,-0.22],[-0.30,0.5,-0.22],0.008,['#555','#999','#ddd']);cyl(v,[-0.30,0.5,-0.22],top,0.006,['#555','#999','#ddd'])}});
+    const a0=endPos(0),a1=endPos(1),u=[Math.cos(S.A.th),0,Math.sin(S.A.th)];
+    items.push({d:sortKey(v,C)-0.001,fn:()=>{shadow(v,C,.15,.2);g.strokeStyle='#e6edf7';g.lineWidth=1.2;const t=v.p(top);[.06,-.06].forEach(o=>{const q=v.p(add(C,mul(u,o)));g.beginPath();g.moveTo(t.x,t.y);g.lineTo(q.x,q.y);g.stroke()});
+      cyl(v,a1,a0,0.008,OR);if(S.A.q[0])signs(a0,mul(u,-1),S.A.q[0]);if(S.A.q[1])signs(a1,u,S.A.q[1]);const l=v.p(add(a0,mul(u,.03)));txt(g,'A',l.x,l.y-10,'#fff',17)}});
+    items.push({d:sortKey(v,S.B.tip),fn:()=>{drawRod(S.B,OR,1,'B');if(S.B.q)signs(S.B.tip,S.B.dir,S.B.q)}});
+    items.push({d:sortKey(v,S.C.tip),fn:()=>{drawRod(S.C,GL,.8,'C (thủy tinh)');if(S.C.q)signs(S.C.tip,S.C.dir,S.C.q)}});
+    items.push({d:sortKey(v,S.len.p),fn:()=>drawCloth(S.len,'Len',true)});items.push({d:sortKey(v,S.silk.p),fn:()=>drawCloth(S.silk,'Lụa',false)});
+    points().forEach(p=>{const F=len(p.F);if(F<1e-5)return;const L=Math.min(0.2,F*30),e=add(p.pos,mul(norm(p.F),L));items.push({d:sortKey(v,e)-0.5,fn:()=>arrow(v,p.pos,e,'#ffd25a','F')})});
+    runItems(items);if(S.rub>0){const m=v.p(S.len.p);}
+    txt(g,'Kéo nền để xoay góc nhìn · lăn chuột để phóng to/thu nhỏ',500,540,'#6f819c',12);
+    if(S.msg&&performance.now()<hint)txt(g,S.msg,500,22,'#ffd25a',14);}
+  const tgts=()=>[{k:'A',i:0,pos:endPos(0),m:'plastic'},{k:'A',i:1,pos:endPos(1),m:'plastic'},{k:'B',pos:S.B.tip,m:'plastic'},{k:'C',pos:S.C.tip,m:'glass'}];
+  let off=null;
+  bind(v,{hit(x,y){for(const k of['len','silk'])if(inQuad(clothQuad(S[k]),x,y))return{t:'cloth',k};
+      for(const k of['B','C'])if(segD(v.p(S[k].tip),v.p(bodyEnd(S[k])),x,y)<16)return{t:'rod',k};return null},
+    down(o,x,y){const r=v.ray(x,y,H),q=o.t==='cloth'?S[o.k].p:S[o.k].tip;off=r?[q[0]-r[0],q[2]-r[2]]:[0,0]},
+    move(o,x,y){const r=v.ray(x,y,H);if(!r)return;const nx=clamp(r[0]+off[0],-0.58,0.58),nz=clamp(r[2]+off[1],-0.38,0.38);
+      if(o.t==='rod'){S[o.k].tip=[nx,H,nz];return}
+      const c=S[o.k],d=Math.hypot(nx-c.p[0],nz-c.p[2]);c.p=[nx,H,nz];
+      let best=null,bd=0.06;tgts().forEach(t=>{const dd=Math.hypot(t.pos[0]-nx,t.pos[2]-nz);if(dd<bd){bd=dd;best=t}});
+      if(best){const ok=(o.k==='len'&&best.m==='plastic')||(o.k==='silk'&&best.m==='glass');
+        if(!ok){S.msg='Theo SGK: thanh nhựa cọ xát với len; thanh thủy tinh cọ xát với lụa.';hint=performance.now()+2500;return}
+        const sg=o.k==='len'?-1:1,dq=sg*d/0.06*QL,add1=(q0)=>clamp(q0+dq,-QMAX,QMAX);
+        if(best.k==='A')S.A.q[best.i]=add1(S.A.q[best.i]);else S[best.k].q=add1(S[best.k].q);}}});
+  function desc(q){return q<-1e-12?'âm (−)':q>1e-12?'dương (+)':'trung hòa'}
+  function refreshTasks(){['k1','k2','k3'].forEach((id,i)=>$(id).classList.toggle('done',!!flags[i]));$('concl').style.display=flags[1]&&flags[2]?'block':'none'}
+  function updateUI(){const P=points(),ch=S.A.q[0]||S.A.q[1];
+    const ends=[0,1].filter(i=>S.A.q[i]).map(i=>desc(S.A.q[i]));$('s1a').textContent=ends.length?ends[0]:'trung hòa';
+    const tips=[['B',S.B.q],['C',S.C.q]].filter(a=>a[1]).map(a=>a[0]+' '+desc(a[1]).replace(/.*\(/,'(').replace('hòa',''));$('s1b').textContent=tips.length?tips.join(', '):'trung hòa';
+    let best=null;P.forEach(a=>{if(a.o!=='A')return;P.forEach(b=>{if(b.o==='A')return;const F=len(forceOn(a.q,a.pos,b.q,b.pos));if(!best||F>best.F)best={F,a,b,rep:a.q*b.q>0}})});
+    const act=best&&best.F>2e-4,el=$('s1c');el.textContent=act?(best.rep?'ĐẨY':'HÚT'):'—';el.className=act?(best.rep?'red':'yellow'):'cyan';
+    if(ch&&!flags[0]){flags[0]=true}if(act){if(best.rep&&best.b.o==='B')flags[1]=true;if(!best.rep&&best.b.o==='C')flags[2]=true}refreshTasks();
+    const sg=q=>q<0?'−':'+';let t;
+    if(!P.length)t='Kéo khăn len qua lại trên một đầu thanh nhựa A để cọ xát; đầu đó sẽ nhiễm điện âm.';
+    else if(act)t='Đầu A ('+sg(best.a.q)+') và đầu thanh '+best.b.o+' ('+sg(best.b.q)+') '+(best.rep?'mang điện cùng dấu → ĐẨY nhau: A quay ra xa.':'mang điện khác dấu → HÚT nhau: A quay lại gần.')+' Hai lực cùng phương, ngược chiều, cùng độ lớn.';
+    else if(!ch)t='Hãy cọ xát một đầu thanh nhựa A bằng len trước.';
+    else if(!S.B.q&&!S.C.q)t='Đầu A đã nhiễm điện. Cọ xát đầu thanh B (len) hoặc thanh C (lụa) rồi đưa lại gần đầu A.';
+    else t='Đưa đầu thanh đã nhiễm điện lại gần đầu đã cọ xát của A.';$('ex1').textContent=t;}
+  $('v1a').onclick=()=>v.preset(0.5,0);$('v1b').onclick=()=>v.preset(1.35,0);
+  $('d1A').onclick=()=>{S.A.q=[0,0];S.A.w=0};$('d1B').onclick=()=>S.B.q=0;$('d1C').onclick=()=>S.C.q=0;$('r1').onclick=()=>{reset();v.reset()};
+  reset();
+  return{step,draw,S:()=>S,points,reset,flags:()=>flags,view:v};
+})();
+</script>
+<script>
+/* ================= TAB 2: Vẽ vectơ lực (SGK Hình 16.2 + ba điện tích ở đỉnh tam giác đều) ================= */
+const T2=(()=>{
+  const R=0.04,UL=0.2,v=new View($('c2'),{yaw:0,pitch:0.95,dist:1.5,f:900,T:[0,0,0],cy:300}),SUB=['₁','₂','₃'];
+  const MODES={a:{q:[1,1],p:[[-0.25,0,0],[0.25,0,0]]},b:{q:[-1,-1],p:[[-0.25,0,0],[0.25,0,0]]},c:{q:[1,-1],p:[[-0.25,0,0],[0.25,0,0]]},
+    d:{q:[1,1,1],p:[[0,0,-0.29],[-0.25,0,0.145],[0.25,0,0.145]]}};
+  let m='a',arrows=[],solved=false,checked=null;
+  const ctr=i=>[MODES[m].p[i][0],R,MODES[m].p[i][2]];
+  /* chiều đúng của lực do qi tác dụng lên qj: cùng dấu đẩy (xa i), trái dấu hút (về i) — theo định luật về lực hút, đẩy */
+  function expect(i,j){const M=MODES[m],d=[M.p[j][0]-M.p[i][0],M.p[j][2]-M.p[i][2]],l=Math.hypot(d[0],d[1]),s=Math.sign(M.q[i]*M.q[j]);return[d[0]/l*s,d[1]/l*s]}
+  function build(){arrows=[];const n=MODES[m].q.length;let k=0;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(i!==j){const e=expect(i,j),a=Math.atan2(e[1],e[0])+(100+50*k)*Math.PI/180;
+      arrows.push({i,j,e,vec:[Math.cos(a)*0.12,Math.sin(a)*0.12],ok:null});k++}solved=false;checked=null;ui()}
+  const tip=a=>{const c=ctr(a.j);return[c[0]+a.vec[0],R,c[2]+a.vec[1]]};
+  function net(j){let s=[0,0];arrows.forEach(a=>{if(a.j===j){s[0]+=a.e[0]*UL;s[1]+=a.e[1]*UL}});return s}
+  function draw(){v.begin();const g=v.g;table(v,-0.6,0.6,-0.4,0.4,0.1,0.03);const items=[],M=MODES[m];
+    M.p.forEach((p,i)=>items.push({d:sortKey(v,ctr(i)),fn:()=>{sphere(v,ctr(i),R,M.q[i]>0?POS:NEG,M.q[i]>0?'+':'−');const q=v.p([p[0],R+0.07,p[2]]);txt(g,'q'+SUB[i],q.x,q.y,'#fff',16)}}));
+    arrows.forEach(a=>{const col=a.ok===true?'#28d49a':a.ok===false?'#ff5d6c':'#ffd25a';items.push({d:sortKey(v,tip(a))-0.3,fn:()=>{arrow(v,ctr(a.j),tip(a),col,'F'+SUB[a.i]+SUB[a.j],4);
+      const q=v.p(tip(a));g.strokeStyle='#fff';g.lineWidth=2;g.fillStyle=col+'99';g.beginPath();g.arc(q.x,q.y,9,0,7);g.fill();g.stroke()}})});
+    if(solved&&m==='d')M.p.forEach((p,j)=>{const s=net(j),e=[p[0]+s[0],R,p[2]+s[1]];items.push({d:-1,fn:()=>arrow(v,ctr(j),e,'#00c5df','F',6)})});
+    runItems(items);
+    txt(g,'Fᵢⱼ: lực do qᵢ tác dụng lên qⱼ · kéo chấm ở đầu mũi tên',500,540,'#6f819c',12)}
+  let off;
+  bind(v,{hit(x,y){let b=null,bd=16;arrows.forEach(a=>{const q=v.p(tip(a)),d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=a}});return b},
+    down(a,x,y){a.ok=null;checked=null},
+    move(a,x,y){const r=v.ray(x,y,R);if(!r)return;const c=ctr(a.j);let d=[r[0]-c[0],r[2]-c[2]],l=Math.hypot(d[0],d[1]);if(l<0.04){d=[0.04,0];l=0.04}if(l>0.45)d=[d[0]/l*0.45,d[1]/l*0.45];a.vec=d;ui()}});
+  function check(){let good=0;const mean=arrows.reduce((s,a)=>s+Math.hypot(a.vec[0],a.vec[1]),0)/arrows.length;let dirBad=0,lenBad=0;
+    arrows.forEach(a=>{const l=Math.hypot(a.vec[0],a.vec[1]),ang=Math.acos(clamp((a.vec[0]*a.e[0]+a.vec[1]*a.e[1])/l,-1,1))*180/Math.PI,dOK=ang<=12&&l>=0.06,lOK=Math.abs(l-mean)/mean<=0.25;
+      a.ok=dOK&&lOK;if(a.ok)good++;if(!dOK)dirBad++;else if(!lOK)lenBad++});
+    checked=good;solved=good===arrows.length;ui();const q=MODES[m].q,same=q.every(x=>x===q[0]);
+    $('msg2').innerHTML=solved?'<b class="green">Chính xác!</b> '+(m==='d'?'Mỗi điện tích chịu hai lực bằng nhau về độ lớn; hợp lực (mũi tên xanh lam) hướng ra xa tâm tam giác.':same?'Hai điện tích cùng dấu nên đẩy nhau.':'Hai điện tích khác dấu nên hút nhau.')+' Hai lực cùng phương, độ lớn bằng nhau.':
+      dirBad?'<b class="red">Chưa đúng hướng</b> ở '+dirBad+' vectơ. Nhớ: cùng dấu thì đẩy (hướng ra xa), khác dấu thì hút (hướng về phía điện tích kia); phương nằm trên đường nối hai điện tích.':'<b class="yellow">Hướng đúng</b> nhưng độ dài chưa bằng nhau — lực trong cùng một cặp có độ lớn bằng nhau.'}
+  function reveal(){arrows.forEach(a=>{a.vec=[a.e[0]*UL,a.e[1]*UL];a.ok=true});checked=arrows.length;solved=true;ui();$('msg2').innerHTML='<b class="cyan">Đáp án:</b> '+(m==='d'?'ba điện tích cùng dấu đẩy nhau; lực của mỗi cặp nằm dọc cạnh tam giác, hướng ra xa. Hợp lực lên mỗi điện tích (mũi tên xanh lam) hướng ra xa tâm.':'cùng dấu: đẩy nhau; khác dấu: hút nhau.')}
+  function ui(){const q=MODES[m].q,same=q.every(x=>x===q[0]);$('s2a').textContent=q.map(x=>x>0?'+':'−').join(' ');$('s2b').textContent=same?'ĐẨY':'HÚT';$('s2b').className=same?'red':'yellow';
+    $('s2c').textContent=(checked==null?'?':checked)+' / '+arrows.length;
+    $('ex2').textContent=m==='d'?'Ba điện tích cùng dấu, cùng độ lớn ở ba đỉnh tam giác đều: mỗi điện tích chịu hai lực từ hai điện tích còn lại (6 vectơ).':'Hãy xác định dấu của hai điện tích, suy ra chúng hút hay đẩy nhau rồi vẽ hai vectơ lực.'}
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('msg2').textContent='Kéo đầu mỗi mũi tên (chấm vàng) để vẽ vectơ lực.';build()});
+  $('chk2').onclick=check;$('ans2').onclick=reveal;$('rst2').onclick=()=>{$('msg2').textContent='Kéo đầu mỗi mũi tên (chấm vàng) để vẽ vectơ lực.';build()};
+  build();
+  return{draw,step(){},arrows:()=>arrows,check,reveal,setMode(x){m=x;build()},view:v,expect};
+})();
+</script>
+<script>
+/* ================= TAB 3: Độ lớn lực tương tác – định luật Coulomb (mô hình bổ sung) ================= */
+const T3=(()=>{
+  const HY=0.05,R=0.028,v=new View($('c3'),{yaw:-0.18,pitch:0.42,dist:0.8,f:900,T:[0,0.03,0],cy:300});
+  let S,rec=[];
+  const X=cm=>(cm-30)/100;
+  function reset(){S={x1:20,x2:38,m1:2,m2:3,s1:1,s2:1};$('q1').value=2;$('q2').value=3;upd()}
+  /* Mô hình: q (C) có dấu, r (m). F tính từ Phys.coulomb */
+  const model=()=>{const q1=S.s1*S.m1*1e-6,q2=S.s2*S.m2*1e-6,r=(S.x2-S.x1)/100;return{q1,q2,r,F:Phys.coulomb(q1,q2,r),rep:q1*q2>0}};
+  function scaleFor(F){for(let k=-3;k<=3;k++)for(const b of[1,2,5]){const s=b*Math.pow(10,k);if(F/s*0.12<=0.18)return s}return 1000}
+  function draw(){v.begin();const g=v.g,M=model();table(v,-0.55,0.55,-0.3,0.3,0.1,0.03);
+    table(v,-0.30,0.30,-0.04,0.04,1,0.012);
+    g.strokeStyle='#dfe9f7';g.lineWidth=1;g.beginPath();for(let cm=0;cm<=60;cm++){const L=cm%10===0?0.02:cm%5===0?0.014:0.008,a=v.p([X(cm),0,0.04]),b=v.p([X(cm),0,0.04-L]);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}g.stroke();
+    for(let cm=0;cm<=60;cm+=10){const q=v.p([X(cm),0,0.062]);txt(g,String(cm),q.x,q.y,'#b9c8dd',12)}txt(g,'cm',v.p([0.335,0,0.062]).x,v.p([0.335,0,0.062]).y,'#b9c8dd',12);
+    const items=[],P=[[X(S.x1),HY,0],[X(S.x2),HY,0]],Q=[S.s1,S.s2];
+    P.forEach((p,i)=>items.push({d:sortKey(v,p),fn:()=>{cyl(v,[p[0],0.012,0],[p[0],HY-R*.8,0],0.006,['#555','#999','#ddd']);sphere(v,p,R,Q[i]>0?POS:NEG,Q[i]>0?'+':'−');
+      const q=v.p([p[0],HY+0.06,0]);txt(g,'q'+SUB3[i]+' = '+(Q[i]>0?'+':'−')+fx(i?S.m2:S.m1,1)+' µC',q.x,q.y,'#fff',13)}}));
+    runItems(items);
+    const sc=scaleFor(M.F),L=M.F/sc*0.12,d1=M.rep?-1:1;
+    arrow(v,[P[0][0]-d1*R,HY,0.0],[P[0][0]+d1*(L-R),HY,0.0],'#ffd25a','F₂₁',5);arrow(v,[P[1][0]+d1*R,HY,0.0],[P[1][0]-d1*(L-R),HY,0.0],'#ffd25a','F₁₂',5);
+    const a=v.p([P[0][0],0,0.1]),b=v.p([P[1][0],0,0.1]);g.strokeStyle='#00c5df';g.lineWidth=2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.moveTo(a.x,a.y-6);g.lineTo(a.x,a.y+6);g.moveTo(b.x,b.y-6);g.lineTo(b.x,b.y+6);g.stroke();txt(g,'r = '+fx(S.x2-S.x1,1)+' cm',(a.x+b.x)/2,a.y+14,'#00c5df',14);
+    const s0=v.p([-0.28,0,-0.2]),s1=v.p([-0.28+0.12,0,-0.2]);g.strokeStyle='#ffd25a';g.lineWidth=3;g.beginPath();g.moveTo(s0.x,s0.y);g.lineTo(s1.x,s1.y);g.stroke();txt(g,'thang vẽ lực: đoạn này ứng với '+fmtF(sc)+' N',s0.x,s0.y-14,'#ffd25a',12,'left');
+    txt(g,'Kéo hai quả cầu dọc theo thước · kéo nền để xoay góc nhìn',500,540,'#6f819c',12)}
+  const SUB3=['₁','₂'];
+  bind(v,{hit(x,y){let b=null,bd=1e9;[0,1].forEach(i=>{const q=v.p([X(i?S.x2:S.x1),HY,0]),d=Math.hypot(q.x-x,q.y-y);if(d<R*q.s+10&&d<bd){bd=d;b=i}});return b===null?null:{i:b}},
+    down(){},move(o,x,y){const r=v.ray(x,y,HY);if(!r)return;const cm=Math.round((r[0]*100+30)*2)/2;if(o.i===0)S.x1=clamp(cm,2,S.x2-5);else S.x2=clamp(cm,S.x1+5,58);upd()}});
+  const sg=(s)=>s>0?'+':'−';
+  function upd(){const M=model();S.m1=+$('q1').value;S.m2=+$('q2').value;const M2=model();
+    $('q1o').textContent=fx(S.m1,1)+' µC';$('q2o').textContent=fx(S.m2,1)+' µC';$('ro1').textContent=sg(S.s1)+fx(S.m1,1)+' µC';$('ro2').textContent=sg(S.s2)+fx(S.m2,1)+' µC';
+    $('s3a').textContent=fx(S.x2-S.x1,1)+' cm';$('s3b').textContent=fmtF(M2.F)+' N';$('s3c').textContent=M2.rep?'ĐẨY':'HÚT';$('s3c').className=M2.rep?'red':'yellow';
+    const e=(x)=>x.toExponential(1).replace('e-6','').replace('.',',');
+    $('calc3').innerHTML='F = k·|q₁q₂| / r² = 9·10⁹ × |'+fx(M2.q1*1e6,1)+'·10⁻⁶ × '+fx(M2.q2*1e6,1)+'·10⁻⁶| / ('+fx(M2.r,3)+')² = <b>'+fmtF(M2.F)+' N</b>';
+    let t=(M2.rep?'q₁, q₂ cùng dấu → hai lực đẩy nhau. ':'q₁, q₂ trái dấu → hai lực hút nhau. ')+'Hai lực có cùng độ lớn, cùng phương (đường nối hai điện tích), ngược chiều.';
+    if(rec.length){const L=rec[rec.length-1],rr=M2.r*100/L.r,qq=Math.abs(M2.q1*M2.q2)/Math.abs(L.q1*L.q2),ff=M2.F/L.F;t+=' So với lần ghi gần nhất: r ×'+fx(rr,2)+'; |q₁q₂| ×'+fx(qq,2)+' ⇒ F ×'+fx(ff,2)+'.'}
+    $('ex3').textContent=t;graphs();}
+  function tick(x){return String(+x.toPrecision(3)).replace('.',',')}
+  function nice(x){const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1?1:f<=2?2:f<=5?5:10)*e}
+  function graph(cv,c){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=480*dpr;cv.height=320*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const l=62,r=16,t=16,b=48,W=480-l-r,Hh=320-t-b,X=x=>l+x/c.xmax*W,Y=y=>t+Hh-y/c.ymax*Hh;
+    g.strokeStyle='#26354b';g.fillStyle='#9fb0c8';g.lineWidth=1;g.font='11px Segoe UI,Arial';g.textAlign='right';g.textBaseline='middle';
+    const sy=nice(c.ymax/5),sx=nice(c.xmax/6);for(let y=0;y<=c.ymax+1e-9;y+=sy){g.beginPath();g.moveTo(l,Y(y));g.lineTo(l+W,Y(y));g.stroke();g.fillText(tick(y),l-6,Y(y))}
+    g.textAlign='center';g.textBaseline='top';for(let x=0;x<=c.xmax+1e-9;x+=sx){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),t+Hh);g.stroke();g.fillText(tick(x),X(x),t+Hh+5)}
+    g.strokeStyle='#cfe3ff';g.lineWidth=1.6;g.strokeRect(l,t,W,Hh);g.fillStyle='#cfe3ff';g.font='12px Segoe UI,Arial';g.fillText(c.xl,l+W/2,320-18);g.save();g.translate(14,t+Hh/2);g.rotate(-Math.PI/2);g.fillText(c.yl,0,0);g.restore();
+    g.strokeStyle='#00c5df';g.lineWidth=2;g.beginPath();let st=false;for(let i=0;i<=160;i++){const x=c.x0+(c.xmax-c.x0)*i/160,y=c.f(x);if(y>c.ymax*1.02){st=false;continue}g[st?'lineTo':'moveTo'](X(x),Y(y));st=true}g.stroke();
+    g.fillStyle='#ffd25a';c.pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,7);g.fill()});
+    const lp=c.live;g.setLineDash([4,4]);g.strokeStyle='#ff5d6c';g.beginPath();g.moveTo(X(lp[0]),Y(lp[1]));g.lineTo(X(lp[0]),t+Hh);g.moveTo(X(lp[0]),Y(lp[1]));g.lineTo(l,Y(lp[1]));g.stroke();g.setLineDash([]);
+    g.fillStyle='#ff5d6c';g.beginPath();g.arc(X(lp[0]),Y(lp[1]),6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+  function graphs(){const M=model(),q=Math.abs(M.q1*M.q2),k2=Math.abs(M.q1*M.q2)*1e12;
+    graph($('g1'),{xmax:60,x0:5,ymax:nice(Phys.coulomb(M.q1,M.q2,0.05)*1.05),xl:'r (cm)',yl:'F (N)',f:x=>Phys.coulomb(M.q1,M.q2,x/100),live:[M.r*100,M.F],pts:rec.filter(p=>Math.abs(Math.abs(p.q1*p.q2)-q)<1e-20).map(p=>[p.r,p.F])});
+    graph($('g2'),{xmax:25,x0:0,ymax:nice(Phys.coulomb(5e-6,5e-6,M.r)*1.05),xl:'|q₁q₂| (µC²)',yl:'F (N)',f:x=>K*x*1e-12/(M.r*M.r),live:[k2,M.F],pts:rec.filter(p=>Math.abs(p.r/100-M.r)<1e-9).map(p=>[Math.abs(p.q1*p.q2)*1e12,p.F])})}
+  function table_(){$('tb').innerHTML=rec.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+fx(p.r,1)+'</td><td>'+(p.q1>0?'+':'−')+fx(Math.abs(p.q1)*1e6,1)+'</td><td>'+(p.q2>0?'+':'−')+fx(Math.abs(p.q2)*1e6,1)+'</td><td>'+fmtF(p.F)+'</td></tr>').join('')}
+  $('q1').oninput=$('q2').oninput=upd;$('sg1').onclick=()=>{S.s1*=-1;upd()};$('sg2').onclick=()=>{S.s2*=-1;upd()};
+  $('rec').onclick=()=>{const M=model();if(rec.length>=10)rec.shift();rec.push({r:M.r*100,q1:M.q1,q2:M.q2,F:M.F});table_();upd()};
+  $('clr').onclick=()=>{rec=[];table_();upd()};$('r3').onclick=()=>{rec=[];table_();reset();v.reset()};
+  reset();
+  return{draw,step(){},S:()=>S,model,rec:()=>rec,view:v,upd,scaleFor};
+})();
+
+/* ===== Điều khiển chung: tab, hướng dẫn, vòng lặp ===== */
+let active='t1';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{active=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x===b);$(x.dataset.t).classList.toggle('hidden',x!==b)})});
+$('helpBtn').onclick=()=>$('help').classList.toggle('hidden');
+let last=performance.now();
+function loop(t){const dt=(t-last)/1000;last=t;const T={t1:T1,t2:T2,t3:T3}[active];try{T.step(dt);T.draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
